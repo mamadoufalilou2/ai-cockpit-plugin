@@ -1,0 +1,17 @@
+{
+  "name": "ai-cockpit",
+  "owner": {
+    "name": "AI Cockpit"
+  },
+  "metadata": {
+    "description": "Cockpits AI Cockpit pour dirigeants de PME : données réelles, données du client stockées dans son compte Claude."
+  },
+  "plugins": [
+    {
+      "name": "ai-cockpit",
+      "source": "./plugin",
+      "description": "AI Cockpit : un cockpit pour votre entreprise. Entreprises suivies (concurrents, clients, prospects, fournisseurs, partenaires), marchés publics (derniers avis, marchés suivis, qui gagne quoi), actualités de la semaine et optimisation des frais généraux. Données réelles uniquement ; vos données restent dans l'espace privé de votre compte Claude.",
+      "version": "1.26.0"
+    }
+  ]
+}

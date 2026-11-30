@@ -1,0 +1,34 @@
+{
+  "db": {},
+  "user": {},
+  "mcp": {
+    "servers": [
+      {
+        "server": "ai-cockpit",
+        "tools": [
+          "aicockpit_recherche_entreprises_v1",
+          "aicockpit_entreprise_v1",
+          "aicockpit_info_v1",
+          "aicockpit_marches_ouverts_v1",
+          "aicockpit_rechercher_attributions_v1",
+          "aicockpit_marches_a_relancer_v1",
+          "aicockpit_titulaires_en_procedure_v1",
+          "aicockpit_sante_tiers_v1",
+          "aicockpit_attributions_entreprise_v1",
+          "aicockpit_entreprises_similaires_v1",
+          "aicockpit_achats_groupes_v1",
+          "aicockpit_demande_v1",
+          "aicockpit_statut_demandes_v1",
+          "aicockpit_attributions_boamp_v1",
+          "aicockpit_indice_v1",
+          "aicockpit_analyse_attributions_v1",
+          "aicockpit_bodacc_v1"
+        ]
+      }
+    ]
+  },
+  "sample": {
+    "images": true
+  },
+  "downloads": true
+}

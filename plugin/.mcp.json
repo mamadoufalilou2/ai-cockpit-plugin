@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ai-cockpit": {
+      "type": "http",
+      "url": "https://ai-cockpits.spring-morning-332e.workers.dev/mcp"
+    }
+  }
+}
