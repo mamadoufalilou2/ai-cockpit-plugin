@@ -13,7 +13,7 @@ Pour le fondateur, qui installe le plugin comme un client, et pour les clients. 
 
 Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui contient `.claude-plugin/marketplace.json` et le dossier du plugin. Le dépôt AI-Business-Cockipt est privé : un client ne peut pas s'en servir. Il faut un dépôt **public** qui ne contient **que** le plugin.
 
-1. Sur GitHub, créez un dépôt public, par exemple `ai-cockpit-plugin`.
+1. Le dépôt public est `mamadoufalilou2/ai-cockpit-plugin` (choix du fondateur du 30 novembre 2026, à déplacer plus tard dans une organisation). La conversation principale le met à jour à chaque version.
 2. Copiez-y, depuis AI-Business-Cockipt, le fichier `.claude-plugin/marketplace.json` et le dossier `plugin/` en entier (sans rien d'autre du dépôt) :
 
    ```
@@ -36,7 +36,7 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 
 ## 4. Ajouter la marketplace et installer le plugin
 
-1. **Customize** › **Plugins** › **Add** › **Add marketplace** › « Add from a repository » : saisissez `<compte GitHub>/ai-cockpit-plugin` (le dépôt public de la section 2).
+1. **Customize** › **Plugins** › **Add** › **Add marketplace** › « Add from a repository » : saisissez `mamadoufalilou2/ai-cockpit-plugin` (le dépôt public de la section 2).
 2. **Customize** › **Plugins** › **Discover** : choisissez « ai-cockpit », puis **Add**.
 
 ## 5. Vérifier le connecteur
