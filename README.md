@@ -4,8 +4,17 @@ Le cockpit des dirigeants de PME, installé dans votre propre compte Claude : en
 
 Pour l'installer, suivez le guide : [plugin/INSTALLATION.md](plugin/INSTALLATION.md).
 
-En bref :
-1. Dans Claude, ajoutez ce dépôt aux plugins : `mamadoufalilou2/ai-cockpit-plugin`.
+## Installation par téléchargement (le plus simple)
+
+1. Téléchargez le fichier : [ai-cockpit.plugin](https://github.com/mamadoufalilou2/ai-cockpit-plugin/raw/main/ai-cockpit.plugin) (version 1.26.0).
+2. Dans Claude (ordinateur ou web) : **Personnaliser › Plugins › Ajouter › Upload plugin**, puis choisissez le fichier téléchargé.
+3. Dans une nouvelle conversation, tapez `/ai-cockpit:installer-cockpit`.
+
+Un plugin installé par fichier ne se met pas à jour tout seul : pour une nouvelle version, téléchargez le nouveau fichier et installez-le de la même façon.
+
+## Installation par la marketplace (mises à jour automatiques)
+
+1. **Personnaliser › Plugins › Ajouter › Ajouter une marketplace** : saisissez `mamadoufalilou2/ai-cockpit-plugin`.
 2. Installez le plugin « ai-cockpit ».
 3. Tapez `/ai-cockpit:installer-cockpit`.
 
