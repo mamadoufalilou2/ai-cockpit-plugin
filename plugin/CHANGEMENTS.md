@@ -2,6 +2,11 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.26.1 · 1er décembre 2026
+
+- Les commandes `analyser-un-marche` et `go-no-go` passent du format `commands/` au format `skills/*/SKILL.md` (Claude signalait l'ancien format à l'installation). Mêmes noms : `/ai-cockpit:analyser-un-marche`, `/ai-cockpit:go-no-go`.
+- Guide : installation par téléchargement du fichier `ai-cockpit.plugin`.
+
 ## 1.26.0 · 30 novembre 2026
 - Connecteur : le cockpit déclare le connecteur sous le nom « ai-cockpit », clé de `.mcp.json` (il cherchait « AI Cockpit » et restait sur « Branchez les données »). La recherche du connecteur dans le cockpit ignore majuscules, espaces et tirets (`acces/plateforme/runtime.js`, comme `acces/communes/connecteur.js`). Le README et `INSTALLATION.md` donnent le nom exact à saisir à la main.
 - Capacités : `aicockpit_indice_v1`, `aicockpit_analyse_attributions_v1` et `aicockpit_bodacc_v1`, appelés par l'agent du cockpit, sont déclarés (ils étaient refusés `not_in_manifest`). Cockpit embarqué et `capacites.json` réassemblés, même numéro.

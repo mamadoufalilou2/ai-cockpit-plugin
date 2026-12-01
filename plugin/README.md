@@ -1,6 +1,6 @@
 # AI Cockpit (plugin Claude)
 
-Version 1.26.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude.
+Version 1.26.1 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude.
 
 Pas à pas pour installer, vérifier et réinstaller : `INSTALLATION.md`.
 
@@ -28,7 +28,7 @@ Le plugin crée le connecteur **« ai-cockpit »** (clé de `.mcp.json`), à l'a
 | `skills/economies/`, `skills/comparateur/`, `skills/demande-devis/` | `/ai-cockpit:economies`, `/ai-cockpit:comparateur`, `/ai-cockpit:demande-devis` : dans toute conversation, Claude interroge d'abord le connecteur, suit une méthode fixe et n'envoie une demande qu'avec l'accord du client |
 | `skills/trouver-mes-concurrents/` | `/ai-cockpit:trouver-mes-concurrents` : recherche en ligne hors du cockpit, chaque entreprise vérifiée au registre, liste à ajouter page « Concurrents » |
 | `skills/memoire-technique/`, `skills/verification-mensuelle/` | Mémoire technique et vérification mensuelle des marchés publics |
-| `commands/` | `/ai-cockpit:analyser-un-marche` et `/ai-cockpit:go-no-go` (grille rendue dans la conversation) |
+| `skills/analyser-un-marche`, `skills/go-no-go` | `/ai-cockpit:analyser-un-marche` et `/ai-cockpit:go-no-go` (grille rendue dans la conversation) |
 
 ## Règles
 
