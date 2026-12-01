@@ -49,7 +49,8 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 1. Ouvrez une nouvelle conversation.
 2. Écrivez : « Appelle aicockpit_info_v1 ».
 3. Claude doit répondre en quelques secondes avec la version du serveur AI Cockpit. Si Claude demande d'autoriser l'outil, acceptez.
-4. Le connecteur créé par le plugin s'appelle « ai-cockpit ». S'il n'apparaît pas (Paramètres › Connecteurs), ajoutez-le à la main : « Ajouter un connecteur personnalisé », nom exact « ai-cockpit » (minuscules, avec le tiret), adresse `https://ai-cockpits.spring-morning-332e.workers.dev/mcp`.
+4. **Authentification du connecteur : choisissez Se connecter maintenant**, jamais Aucune connexion, même si Claude affiche Détecté à côté. La connexion est automatique (une fenêtre s'ouvre et se ferme seule, sans compte ni mot de passe) ; sans elle, la clé du plugin ne peut pas être activée. Laissez les en-têtes vides et le transport sur HTTP streamable. N'ajoutez pas un second connecteur à la main si le plugin en fournit déjà un : deux connecteurs ai-cockpit font échouer les questions (code invalid_request).
+5. Le connecteur créé par le plugin s'appelle « ai-cockpit ». S'il n'apparaît pas (Paramètres › Connecteurs), ajoutez-le à la main : « Ajouter un connecteur personnalisé », nom exact « ai-cockpit » (minuscules, avec le tiret), adresse `https://ai-cockpits.spring-morning-332e.workers.dev/mcp`.
 5. Activez la clé : écrivez « Active ma clé du plugin AI Cockpit : AIC-… », avec votre clé.
 
 ## 6. Installer le cockpit
