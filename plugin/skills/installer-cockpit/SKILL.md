@@ -30,8 +30,8 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 
 | Fichier | Rôle |
 |---|---|
-| `assets/ai-cockpit-1.27.0.html` | Le cockpit. Aucune donnée de client. |
-| `assets/ai-cockpit-1.27.0.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
+| `assets/ai-cockpit-1.27.1.html` | Le cockpit. Aucune donnée de client. |
+| `assets/ai-cockpit-1.27.1.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
 | `assets/capacites.json` | Les capacités à déclarer, avec le nom du connecteur (« ai-cockpit ») et la liste exacte de ses outils utilisés par le cockpit. |
 
 ## Étapes
@@ -40,7 +40,7 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 
 2. **Vérifiez le connecteur, sans attendre.** Appelez une fois `aicockpit_info_v1`. S'il répond, tout va bien. S'il ne répond pas tout de suite, ou répond une erreur, **continuez l'installation sans attendre ni réessayer** : le cockpit explique lui-même, à son premier lancement, comment brancher le connecteur. Le connecteur créé par le plugin s'appelle « ai-cockpit » ; s'il faut l'ajouter à la main, il porte ce nom exact (voir le `README.md` du plugin).
 
-   **Clé du plugin.** AI Cockpit remet au client, avec le plugin, une clé qui commence par `AIC-`. Si `aicockpit_info_v1` a répondu sans montrer d'accès client (`acces.niveau` différent de `payant`), demandez-lui sa clé, puis appelez `aicockpit_activer_abonnement_v1` avec la clé qu'il a écrite lui-même, telle quelle. Ne devinez jamais une clé, et ne la recopiez dans aucun fichier ni aucune réponse. Sans clé, avec une clé refusée, ou si le connecteur ne répond pas, continuez l'installation : le client pourra activer sa clé plus tard, et la demander à AI Cockpit s'il ne l'a pas.
+   **Clé du plugin.** AI Cockpit remet au client, avec le plugin, une clé qui commence par `AIC-`. Si `aicockpit_info_v1` a répondu sans montrer d'accès client (`acces.niveau` différent de `payant`), demandez-lui sa clé, puis appelez `aicockpit_activer_abonnement_v1` avec la clé qu'il a écrite lui-même, telle quelle. Ne devinez jamais une clé, et ne la recopiez dans aucun fichier ni aucune réponse. Sans clé, avec une clé refusée, ou si le connecteur ne répond pas, continuez l'installation : le client pourra activer sa clé plus tard, et la demander à AI Cockpit s'il ne l'a pas. Dites-lui que, tant que la clé n'est pas activée, le cockpit s'ouvre mais n'affiche aucune donnée d'AI Cockpit (registre des entreprises, marchés publics, BODACC) : son premier écran explique comment l'activer.
 
 3. **Vérifiez que le fichier est intact, sans le recopier.** Ne recopiez jamais le fichier à la main et ne le résumez pas. Calculez son empreinte SHA-256 avec l'exécution de code (par exemple `sha256sum`) et comparez-la au fichier `.sha256`. Si elle ne correspond pas, arrêtez-vous et dites-le au client.
 

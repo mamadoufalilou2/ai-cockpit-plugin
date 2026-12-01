@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.27.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.27.1 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -836,7 +836,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.27.0', date: '2026-11-30' };
+const MAQUETTE = { nom: 'entreprises', version: '1.27.1', date: '2026-11-30' };
 return { MAQUETTE };
 })();
 
@@ -2091,6 +2091,8 @@ function textesMarches(ia) {
         miseAJour: (nom, le) => `${nom} (mis à jour le ${le})`,
         erreurs: {
           server_not_connected: 'Le connecteur AI Cockpit n’est pas branché : ajoutez-le dans les réglages de ' + ia + ', rubrique Connecteurs, puis rechargez la page.',
+          // Serveur 1.44.0 : données réservées aux clients ; sans clé du plugin activée sur la connexion (ou clé suspendue).
+          abonnement_requis: 'Votre clé du plugin n’est pas encore activée, ou elle est suspendue : les données d’AI Cockpit s’afficheront dès qu’elle sera active. Reconnectez « ai-cockpit » dans les réglages de ' + ia + ', rubrique Connecteurs, et collez votre clé dans la fenêtre AI Cockpit.',
           source_indisponible: 'Impossible d’afficher le résultat pour le moment. Réessayez dans quelques minutes.',
           rate_limited: 'Trop de demandes en même temps. Réessayez dans une minute.',
           inconnue: 'Lecture impossible pour le moment. Réessayez plus tard.'
@@ -2446,6 +2448,15 @@ function textesAccueil(ia) {
         'Revenez ici et rechargez la page.'
       ],
       connecteurAdresse: 'Adresse du connecteur',
+      // Serveur 1.44.0 : connecteur branché sans clé du plugin activée (données réservées aux clients).
+      cleTitre: 'Activez votre clé du plugin',
+      cleEtapes: [
+        `Ouvrez les réglages de ${ia}, rubrique Connecteurs, et choisissez « ai-cockpit ».`,
+        'Déconnectez-le, puis choisissez Se connecter maintenant.',
+        'Collez votre clé du plugin (AIC-…) dans la fenêtre AI Cockpit, puis Valider.',
+        'Revenez ici et rechargez la page.'
+      ],
+      cleAutre: `Vous pouvez aussi donner votre clé à ${ia} dans une conversation : elle sera activée pour cette connexion. Pas de clé ? Demandez-la à AI Cockpit.`,
       importer: 'Importer une copie de sécurité',
       importee: 'Copie importée',
       importInvalide: 'Ce fichier n’est pas une copie de sécurité AI Cockpit lisible.'
@@ -5966,6 +5977,13 @@ function creerAccueilSociete(o) {
       <p class="acc-m">${A.connecteurAdresse}</p><code class="acc-code">${o.adresseConnecteur}</code></div>`);
   }
 
+  /** Serveur 1.44.0 : connecteur branché, clé du plugin pas encore activée (ou suspendue) : dire quoi faire. */
+  function montrerCle() {
+    montrer(html`<div class="acc-cx"><b>${A.cleTitre}</b><p>${o.tx.marches.publics.erreurs.abonnement_requis}</p>
+      <ol>${A.cleEtapes.map((e) => brut(html`<li>${e}</li>`))}</ol>
+      <p class="acc-m">${A.cleAutre}</p></div>`);
+  }
+
   async function chercher(q) {
     const t = String(q || '').trim();
     if (t.length < 2) return;
@@ -5978,7 +5996,9 @@ function creerAccueilSociete(o) {
       if (!l.length) { message(A.aucune); return; }
       montrer(html`<p class="acc-m">${A.trop(l.length)}</p><ul class="acc-l">${l.map((x) => brut(html`<li><div><b>${x.nom || sirenLisible(x.siren)}</b><span>${[x.commune, A.siren(sirenLisible(x.siren)), x.naf].filter(Boolean).join(' · ')}</span></div><button type="button" class="btn sm" data-choisir="${x.siren}">${A.choisir}</button></li>`))}</ul><p class="acc-src">${A.source}</p>`);
     } catch (e) {
-      if (e && e.code === 'server_not_connected') montrerConnecteur(); else message(A.erreur, 'acc-m acc-err');
+      if (e && e.code === 'server_not_connected') montrerConnecteur();
+      else if (e && e.code === 'abonnement_requis') montrerCle();
+      else message(A.erreur, 'acc-m acc-err');
     }
   }
 
@@ -5989,7 +6009,7 @@ function creerAccueilSociete(o) {
       const vous = vousDepuisRegistre(env.donnees, o.aujourdhui(), sourceDe(env));
       if (!vous) { message(A.erreur, 'acc-m acc-err'); return; }
       o.surChoix(vous);
-    } catch (e) { message(A.erreur, 'acc-m acc-err'); }
+    } catch (e) { if (e && e.code === 'abonnement_requis') montrerCle(); else message(A.erreur, 'acc-m acc-err'); }
   }
 
   el.querySelector('[data-chercher]').onsubmit = (ev) => { ev.preventDefault(); chercher(champ.value); };
@@ -17278,7 +17298,7 @@ function creerPageFiche(c, e) {
       candidats.innerHTML = l.length
         ? html`<p class="acc-m">${L.nombre(l.length)}</p><ul class="acc-l">${l.map((x) => brut(html`<li><div><b>${x.nom || x.siren}</b><span>${[x.commune, tx.accueil.siren(x.siren.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')), x.naf].filter(Boolean).join(' · ')}</span></div><button type="button" class="btn sm" data-confirmer="${x.siren}">${L.choisir}</button></li>`))}</ul>`
         : html`<p class="acc-m">${L.aucune}</p>`;
-    } catch (err) { candidats.innerHTML = html`<p class="acc-m acc-err">${err && err.code === 'server_not_connected' ? L.sansConnecteur : L.erreur}</p>`; }
+    } catch (err) { candidats.innerHTML = html`<p class="acc-m acc-err">${err && err.code === 'server_not_connected' ? L.sansConnecteur : err && err.code === 'abonnement_requis' ? tx.marches.publics.erreurs.abonnement_requis : L.erreur}</p>`; }
   };
   deleguer(conf, 'click', '[data-confirmer]', async (b) => {
     candidats.innerHTML = html`<p class="acc-m attente">${L.enCours}</p>`;

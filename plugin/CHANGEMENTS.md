@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.27.1 · 1er décembre 2026
+
+- Sans clé activée, le cockpit affiche « Activez votre clé du plugin » avec les étapes (les données sont réservées aux clients, serveur 1.44.0, décision 124). Compétences `agent-ai-cockpit` et `installer-cockpit` alignées.
+
 ## 1.27.0 · 1er décembre 2026
 
 - Copie en ligne du cockpit (décision 122) : avec la clé du plugin activée, le cockpit garde une copie de ses données dans l'espace de l'entreprise sur les serveurs européens d'AI Cockpit, par deux nouveaux outils du connecteur (`aicockpit_espace_v1`, `aicockpit_espace_ecrire_v1`, contrat 21), déclarés dans `capacites.json`. Veille du dimanche et e-mail du lundi comme pour le site ; passage Abonnement → Propriété sans perte. Sans clé : inchangé, en local.
