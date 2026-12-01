@@ -1,6 +1,6 @@
 {
   "name": "ai-cockpit",
-  "version": "1.27.1",
+  "version": "1.27.2",
   "description": "AI Cockpit : un cockpit pour votre entreprise. Entreprises suivies (concurrents, clients, prospects, fournisseurs, partenaires), marchés publics (derniers avis, marchés suivis, qui gagne quoi), actualités de la semaine et optimisation des frais généraux. Données réelles uniquement ; vos données restent dans l'espace privé de votre compte Claude.",
   "author": {
     "name": "AI Cockpit"

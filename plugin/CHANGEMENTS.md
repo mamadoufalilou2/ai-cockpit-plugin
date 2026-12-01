@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.27.2 · 1er décembre 2026
+
+- Correction : « Claude n’a pas pu répondre (invalid_request) » dans les zones d’IA du cockpit. La fonction `lire_autre_page` avait une description de 1 209 octets, au-delà de la limite de 1 Ko de Claude, qui refusait alors tout l’appel ; le détail des lectures passe dans son paramètre. Un échange sans réponse n’est plus redit à Claude, et les options vides ne sont plus envoyées.
+
 ## 1.27.1 · 1er décembre 2026
 
 - Sans clé activée, le cockpit affiche « Activez votre clé du plugin » avec les étapes (les données sont réservées aux clients, serveur 1.44.0, décision 124). Compétences `agent-ai-cockpit` et `installer-cockpit` alignées.

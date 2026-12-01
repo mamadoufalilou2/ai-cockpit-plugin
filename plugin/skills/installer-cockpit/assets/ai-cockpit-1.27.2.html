@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.27.1 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.27.2 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -836,7 +836,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.27.1', date: '2026-11-30' };
+const MAQUETTE = { nom: 'entreprises', version: '1.27.2', date: '2026-11-30' };
 return { MAQUETTE };
 })();
 
@@ -3773,7 +3773,8 @@ function creerRedaction() {
      */
     async rediger(demande, o = {}) {
       if (!fn || refuse) throw indisponible();
-      const options = { modelTier: 'default', signal: o.signal, onText: o.onText ? ({ text }) => o.onText(text) : undefined };
+      // Seules les options présentes partent : `sample` refuse un `signal` ou un `onText` qui ne sont pas du bon type.
+      const options = { modelTier: 'default', ...(o.signal ? { signal: o.signal } : {}), ...(o.onText ? { onText: ({ text }) => o.onText(text) } : {}) };
       if (o.cache !== undefined) options.cache = o.cache;
       if (o.images) options.images = o.images;
       try { const r = await fn(demande, options); return { texte: String(r.text || ''), coupe: !!r.truncated }; }
@@ -3798,7 +3799,7 @@ function creerRedaction() {
      */
     async questionner(demande, o = {}) {
       if (!fn || refuse || typeof fn.json !== 'function') throw indisponible();
-      try { return await fn.json(demande, { modelTier: 'default', signal: o.signal, tools: o.outils || [] }); }
+      try { return await fn.json(demande, { modelTier: 'default', ...(o.signal ? { signal: o.signal } : {}), tools: o.outils || [] }); }
       catch (e) {
         if (e && e.code === 'tools_unavailable') { const err = indisponible(); throw err; }
         throw erreurRedaction(e);
@@ -3807,7 +3808,7 @@ function creerRedaction() {
     /** Demande des DONNÉES (`sample.json`) : rien n'est validé ici, l'appelant vérifie chaque champ. */
     async analyserJson(demande, o = {}) {
       if (!fn || refuse || typeof fn.json !== 'function') throw indisponible();
-      try { return await fn.json(demande, { modelTier: 'default', signal: o.signal }); }
+      try { return await fn.json(demande, { modelTier: 'default', ...(o.signal ? { signal: o.signal } : {}) }); }
       catch (e) { throw erreurRedaction(e); }
     }
   };
@@ -11170,8 +11171,10 @@ function definitionsDuSocle() {
   const fiches = fichesValidees();
   return [
     { name: LIRE_AUTRE_PAGE,
-      description: `Lit, en lecture seule, les données d’une autre page du cockpit du patron, quand vos autres fonctions ne les lisent pas. Ne modifie jamais rien. lecture : ${Object.entries(LECTURES_PARTAGEES).map(([n, d]) => `${n} (${d})`).join(' ; ')}. entree : les paramètres de cette lecture, s’il y en a.`,
-      inputSchema: { type: 'object', properties: { lecture: { type: 'string', enum: Object.keys(LECTURES_PARTAGEES) }, entree: { type: 'object' } }, required: ['lecture'] } },
+      // La description d'une fonction est limitée à 1 Ko par Claude (sinon tout l'appel est refusé, invalid_request) :
+      // le détail de chaque lecture est dans le paramètre `lecture` (schéma limité à 4 Ko).
+      description: 'Lit, en lecture seule, les données d’une autre page du cockpit du patron, quand vos autres fonctions ne les lisent pas. Ne modifie jamais rien. lecture : le nom de la lecture (voir la liste du paramètre). entree : les paramètres de cette lecture, s’il y en a.',
+      inputSchema: { type: 'object', properties: { lecture: { type: 'string', enum: Object.keys(LECTURES_PARTAGEES), description: Object.entries(LECTURES_PARTAGEES).map(([n, d]) => `${n} : ${d}`).join(' ; ') }, entree: { type: 'object' } }, required: ['lecture'] } },
     { name: LIRE_SAVOIR,
       description: `Rend une fiche de savoir métier validée par AI Cockpit, avec ses sources, pour expliquer au patron comment les choses se passent en général. Présentez-la toujours comme un savoir général, hors de ses données (« en général », « hors de vos données »), jamais comme un fait sur son cas. sujet : ${fiches.map((f) => `${f.sujet} (${f.titre})`).join(' ; ')}.`,
       inputSchema: { type: 'object', properties: { sujet: { type: 'string', enum: sujetsValides() } }, required: ['sujet'] } },
@@ -11820,6 +11823,8 @@ function creerAssistant(o) {
           let debut = auServeur ? '' : `${entete()}\n${C.resoudre(ctx)}\n\n`;
           if (relu.resume) debut += `${C.PHRASES.resumeConversation(relu.resume)}\n\n`;
           for (const x of relu.echanges) {
+            // Un tour vide est refusé par Claude (invalid_request) : un échange sans réponse n'est pas redit.
+            if (!String(x.r || '').trim() || !String(x.q || '').trim()) continue;
             const cle = x.a || `${x.q}\u0000${x.r}`;
             if (!redits.has(cle)) { redits.add(cle); dits.push(x.q); }
             const contenu = (x.a && contenus.get(x.a)) || `${x.page ? `${C.PHRASES.pageEcrite(nomDeLaPage(x.page))}\n` : ''}${C.PHRASES.patron(x.q)}`;
@@ -12181,6 +12186,8 @@ function traduire(e) {
   const code = e && typeof e.code === 'string' ? e.code : '';
   if (e && (e.name === 'AbortError' || code === 'cancelled' || code === 'aborted')) return erreurIA('arret', message, texte, code);
   if (NON_AUTORISE.includes(code)) return erreurIA('nonAutorise', message, '', code);
+  // La raison exacte d'un refus est dans le message de la plateforme : gardée dans la console pour le support.
+  if (code === 'invalid_request' && globalThis.console) console.warn('[assistant] demande refusée par Claude :', message);
   if (code === 'rate_limited') return erreurIA('tropDeDemandes', message, texte, code);
   if (INDISPONIBLE.includes(code)) return erreurIA('indisponible', message, texte, code);
   return erreurIA('autre', message, texte, code || (e && e.name) || '');
@@ -12215,7 +12222,8 @@ function creerFournisseurClaude(sample) {
         const r = await sample(messages, {
           tools: outils.map(({ name, description, inputSchema, execute }) => ({ name, description, inputSchema, execute })),
           cache: false,
-          signal: o.signal,
+          // Une option absente n'est pas envoyée : `signal: undefined` peut être refusé (« signal not an AbortSignal »).
+          ...(o.signal ? { signal: o.signal } : {}),
           ...(o.images && o.images.length ? { images: o.images } : {}),
           onText: ({ text }) => { if (text && !REFLEXION.test(text) && o.surTexte) o.surTexte(text); }
         });
