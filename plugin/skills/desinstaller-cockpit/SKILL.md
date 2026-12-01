@@ -18,6 +18,8 @@ Entrée unique : `/ai-cockpit:desinstaller-cockpit`. Désinstaller, c'est **supp
    > **Attention : toutes les données de votre cockpit seront perdues.**
    > Votre entreprise, les entreprises que vous suivez, vos actions et vos ventes, vos recherches et vos marchés suivis, vos frais généraux et vos factures, vos réglages et vos notifications seront supprimés définitivement. Personne, pas même AI Cockpit, ne pourra les récupérer.
 
+   Copie en ligne (décision 122) : appelez une fois `aicockpit_info_v1`. Si elle montre l'accès client (`acces.niveau` vaut `payant` : clé du plugin activée), le cockpit a une copie en ligne ; ajoutez alors, juste après l'avertissement : « Une copie en ligne de votre cockpit reste sur les serveurs européens d'AI Cockpit : vous la retrouvez sur le site, ou dans un cockpit réinstallé avec votre clé. Pour la supprimer aussi, écrivez à AI Cockpit. » Sans réponse du connecteur, dites seulement l'avertissement.
+
 3. **Proposez de télécharger une copie de ses données, et attendez la réponse.** Posez la question, seule, avant toute confirmation : « Voulez-vous d'abord télécharger une copie de vos données ? Elle se garde sur votre ordinateur et permet de tout retrouver dans un nouveau cockpit. »
    - S'il répond oui : ouvrez son cockpit et dites-lui où cliquer : « Réglages », section « Copie de sécurité », bouton « Télécharger une copie ». Attendez qu'il confirme avoir le fichier avant de passer à l'étape 4.
    - S'il répond non : notez-le dans votre réponse (« Vous n'avez pas gardé de copie. ») et passez à l'étape 4.
@@ -30,6 +32,7 @@ Entrée unique : `/ai-cockpit:desinstaller-cockpit`. Désinstaller, c'est **supp
 6. **Dites ce qui disparaît et ce qui reste, en quelques phrases :**
    - **Disparu** : le cockpit et toutes ses données. S'il réinstalle avec `/ai-cockpit:installer-cockpit`, il repart d'un cockpit neuf, au tout début de l'accueil (« Votre société »), sans aucune de ses anciennes données, sauf s'il remet sa copie (« Importer une copie de sécurité » au premier lancement, ou Réglages › Copie de sécurité, « Importer une copie »).
    - **Le plugin** reste installé : le client peut le retirer lui-même dans les réglages des plugins de Claude (vous ne pouvez pas le faire à sa place).
+   - **Copie en ligne** (seulement si la clé du plugin était activée, voir l'étape 2) : elle reste dans l'espace de son entreprise, sur les serveurs européens d'AI Cockpit ; il la retrouve sur le site, ou dans un cockpit réinstallé avec sa clé. Il peut demander sa suppression à AI Cockpit.
    - **Chez AI Cockpit** : les demandes déjà envoyées (devis, négociations groupées et rappels demandés depuis la page « Optimisation des coûts »), avec le nom et le contact donnés, restent jusqu'à leur traitement puis sont effacées automatiquement au bout de 360 jours ; il peut demander leur effacement plus tôt à AI Cockpit. Le compteur anonyme des ouvertures ne garde aucune donnée sur lui (ni nom, ni SIREN, ni adresse).
    - **Dans Claude** : ses conversations passées, et ce que la mémoire de Claude a retenu s'il l'a activée, ne sont pas touchés ; il peut les effacer lui-même dans Claude.
    - **Sur son ordinateur** : une copie téléchargée reste à lui ; à lui de la garder ou de la supprimer.

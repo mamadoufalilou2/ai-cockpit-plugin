@@ -1,6 +1,6 @@
 # Installer AI Cockpit dans Claude · mode d'emploi
 
-Pour le fondateur, qui installe le plugin comme un client, et pour les clients. Mis à jour le 30 novembre 2026 (plugin 1.25.0).
+Pour le fondateur, qui installe le plugin comme un client, et pour les clients. Mis à jour le 1er décembre 2026 (copie en ligne du cockpit, décision 122 ; numéro du plugin fixé par la conversation principale).
 
 ## 1. Avant de commencer
 
@@ -64,6 +64,18 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 1. Ouvrez l'artefact « AI Cockpit » (lien donné par Claude, ou liste de vos artefacts).
 2. Claude demande une seule fois l'accord pour le stockage, le connecteur, Claude et les téléchargements : acceptez.
 
+## 7 bis. Copie en ligne du cockpit (décision 122)
+
+Dites au client, à l'installation : « Vos données sont aussi gardées sur les serveurs européens d'AI Cockpit (Cloudflare), pour la veille de la semaine, l'e-mail du lundi et pour retrouver votre cockpit sur le site si vous quittez Claude. »
+
+1. La copie en ligne marche dès que la clé du plugin est activée sur la connexion (section 5). Le serveur reconnaît l'entreprise par cette clé, rien d'autre.
+2. À chaque ouverture, le cockpit lit sa copie en ligne et la réunit avec ses données ; à chaque modification, il garde d'abord dans le compte Claude, puis envoie la copie. Sans réseau, il réessaie seul.
+3. Un client qui avait un cockpit sur le site (passage Abonnement → Propriété) retrouve tout dans le plugin à la première ouverture ; ce que le plugin avait déjà est gardé aussi.
+4. Sans clé activée : le cockpit marche comme avant, dans le compte Claude seulement, et la page Réglages le dit en une phrase. La copie démarre à l'ouverture suivante, une fois la clé activée.
+5. L'historique des conversations avec l'agent reste dans le compte Claude : il n'est pas copié.
+6. Pour l'e-mail du lundi : le réglage des destinataires apparaît dans Réglages quand la copie en ligne est active.
+7. Un cockpit installé avant le plugin 1.27.0 n'a pas cette copie : réinstallez-le (`/ai-cockpit:installer-cockpit`) après avoir téléchargé sa copie de sécurité.
+
 ## 8. Contrôles
 
 - L'accueil affiche « Votre société ». Saisissez le nom ou le SIREN, puis « Chercher » : la société apparaît avec son SIREN ; cliquez sur « Choisir ».
@@ -71,6 +83,7 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 - Si l'accueil affiche « Branchez les données » après « Chercher » : le connecteur n'est pas relié. Vérifiez son nom (« ai-cockpit », section 5), rechargez la page.
 - « Marchés publics » › « Recherche » : une recherche par mot-clé et département affiche des avis datés, avec leur source.
 - « Réglages » › « Copie de sécurité » › « Télécharger une copie » : un fichier est téléchargé.
+- « Réglages » › « Brief de la semaine » : avec la clé activée, la phrase sur les serveurs européens d'AI Cockpit et la liste des destinataires de l'e-mail du lundi ; sans clé, une phrase dit que la copie en ligne n'est pas active.
 - Pour une copie existante : « Importer une copie de sécurité » à l'accueil, ou « Réglages » › « Copie de sécurité » › « Importer une copie ».
 
 ## 9. Points encore incertains

@@ -30,8 +30,8 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 
 | Fichier | Rôle |
 |---|---|
-| `assets/ai-cockpit-1.26.1.html` | Le cockpit. Aucune donnée de client. |
-| `assets/ai-cockpit-1.26.1.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
+| `assets/ai-cockpit-1.27.0.html` | Le cockpit. Aucune donnée de client. |
+| `assets/ai-cockpit-1.27.0.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
 | `assets/capacites.json` | Les capacités à déclarer, avec le nom du connecteur (« ai-cockpit ») et la liste exacte de ses outils utilisés par le cockpit. |
 
 ## Étapes
@@ -49,7 +49,7 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
    - titre : « AI Cockpit » ;
    - capacités : celles de `assets/capacites.json`, telles quelles (pour une nouvelle page : publier, puis déclarer les capacités) :
      - `db` et `user` : toutes les données du cockpit vont dans l'**espace privé** de la personne, dans son compte Claude. Personne d'autre ne les voit, même si l'artefact est partagé ;
-     - `mcp` : le connecteur « ai-cockpit » et la liste exacte de ses outils ;
+     - `mcp` : le connecteur « ai-cockpit » et la liste exacte de ses outils (dont la copie en ligne du cockpit, voir l'étape 5) ;
      - `sample` : Claude du compte du client (conversation en haut de chaque page, analyse d'un marché ou d'un acheteur, lecture d'une facture ou d'un contrat), toujours à relire ;
      - `downloads` : « Télécharger une copie » (copie de sécurité).
    - Ne déclarez jamais `permissions` : cette capacité est intégrée.
@@ -59,13 +59,15 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
    - le cockpit demande le nom ou le SIREN de la société (« Votre société »), cherche dans le registre des entreprises et fait choisir la bonne fiche ;
    - un client qui a une copie de sécurité (de ce cockpit ou des anciens artefacts Marchés publics et Concurrents) peut l'importer : sur la page d'accueil (« Importer une copie de sécurité ») ou dans Réglages › Copie de sécurité (« Importer une copie ») ;
    - Claude demande **une seule fois** son accord pour le connecteur, Claude et le stockage. S'il refuse, le cockpit fonctionne quand même et dit ce qui manque.
+   - dites-lui, avec cette phrase exacte : « Vos données sont aussi gardées sur les serveurs européens d'AI Cockpit (Cloudflare), pour la veille de la semaine, l'e-mail du lundi et pour retrouver votre cockpit sur le site si vous quittez Claude. » Cette copie en ligne marche dès que la clé du plugin est activée sur la connexion ; sans clé, le cockpit reste dans son compte Claude et le dit dans Réglages. L'historique de ses conversations avec l'agent reste dans son compte Claude.
 
 ## Règles
 
 - Données réelles uniquement : n'écrivez jamais de données dans le fichier, même « pour montrer ».
 - Pas de mise à jour automatique : la version installée reste celle du client, qui peut la modifier.
 - Installez le fichier à l'identique. Si le client demande une modification du cockpit, dites en une phrase qu'elle peut empêcher l'import de ses copies de sécurité de fonctionner, et attendez son accord.
-- Après l'installation, dites au client en une phrase que ses données n'existent que dans ce cockpit, et montrez-lui « Télécharger une copie » (Réglages › Copie de sécurité). Le cockpit rappelle la copie en orange après 30 jours, en rouge après 60.
+- Après l'installation, montrez au client « Télécharger une copie » (Réglages › Copie de sécurité) : sans clé du plugin activée, ses données n'existent que dans ce cockpit. Le cockpit rappelle la copie en orange après 30 jours, en rouge après 60.
+- N'appelez jamais vous-même `aicockpit_espace_v1` ni `aicockpit_espace_ecrire_v1` : ils sont réservés au cockpit, qui garde lui-même sa copie en ligne.
 - Pour supprimer le cockpit, une seule entrée : `/ai-cockpit:desinstaller-cockpit` (avertissement « toutes les données seront perdues » et confirmation écrite). Ne supprimez jamais un cockpit depuis cette compétence.
 - Ne proposez ni commande `/mon-point`, ni tâche planifiée. Seule exception : le suivi d'une demande de devis, proposé par `/ai-cockpit:demande-devis`.
 - Ton : vouvoiement, français simple, encourageant mais honnête. Pas d'emoji.

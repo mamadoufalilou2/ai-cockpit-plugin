@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.26.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.27.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -824,6 +824,7 @@ button{font:inherit;cursor:pointer}
 .radar.lecture-seule :is(.mp-etape,[data-alerte],.mp-reglages input,.mp-reglages select){pointer-events:none}
 .radar.lecture-seule .mp-etape{appearance:none;-webkit-appearance:none;border-color:transparent;background:none}
 .radar .rg-lecteur{margin:0;padding:12px 16px;font-size:13.5px;color:var(--t2)}
+.radar .rg-enligne{margin:0;padding:12px 16px 0}
 /* Champs : le focus clavier se voit toujours (U13, audit du 30 novembre). */
 .radar :is(input,select,textarea):focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 </style>
@@ -835,7 +836,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.26.0', date: '2026-11-30' };
+const MAQUETTE = { nom: 'entreprises', version: '1.27.0', date: '2026-11-30' };
 return { MAQUETTE };
 })();
 
@@ -2314,6 +2315,12 @@ function textesMarches(ia) {
         sitesInvite: 'https://…',
         erreurs: { email: 'Adresse e-mail illisible.', site: 'Adresse de site illisible.', deja: 'Déjà dans la liste.', maxDestinataires: 'Dix destinataires au plus.', maxSites: 'Dix sites au plus.' }
       },
+      /** Copie en ligne du cockpit du plugin (décision 122), dite dans les Réglages. */
+      enLigne: {
+        active: `Vos données sont aussi gardées sur les serveurs européens d’AI Cockpit (Cloudflare), pour la veille de la semaine, l’e-mail du lundi et pour retrouver votre cockpit sur le site si vous quittez ${ia}.`,
+        sansCle: `La copie en ligne de votre cockpit n’est pas active. Avec la clé du plugin activée dans ${ia}, vos données sont aussi gardées sur les serveurs européens d’AI Cockpit, pour la veille de la semaine et l’e-mail du lundi.`,
+        horsLigne: `La copie en ligne n’a pas pu être mise à jour. Le cockpit réessaie seul ; vos données restent gardées dans votre compte ${ia}.`
+      },
       erreurs: {
         nom: 'Écrivez le nom de votre société.',
         nomLong: 'Nom trop long : 120 caractères au plus.',
@@ -2466,6 +2473,8 @@ function textesAccueil(ia) {
       confirmer: 'Effacer définitivement',
       annuler: 'Annuler',
       avertissement: 'Toutes vos données de cette page seront effacées de votre compte. Téléchargez une copie avant.',
+      /** Cockpit du plugin dont la copie en ligne est active (décision 122). */
+      avertissementEnLigne: 'La copie en ligne sur les serveurs d’AI Cockpit sera effacée aussi.',
       derniere: (le) => `Dernière copie téléchargée le ${le}.`,
       aucune: 'Aucune copie téléchargée.',
       regle: 'Rappel en orange après 30 jours sans copie, en rouge après 60 jours.',
@@ -2768,6 +2777,128 @@ function donneesAGarder(d) {
   return c;
 }
 return { SCHEMA, completerEntreprise, rechercheVide, donneesVides, completerDonnees, reprendreDonnees, donneesAGarder };
+})();
+
+/* acces/espace/fusion.js */
+const m_acces_espace_fusion = (() => {
+'use strict';
+/**
+ * Réapplique une modification du cockpit sur des données changées entre-temps dans l'espace (contrôle de version des
+ * parts, 30 novembre 2026). Trois versions d'une même valeur : `base` (ce que le cockpit avait lu), `mienne` (ce qu'il
+ * veut écrire) et `leur` (ce que l'espace a maintenant : un collègue, un autre onglet, la veille du dimanche).
+ * - Ce que le cockpit n'a pas changé prend la valeur de l'espace ; ce qu'il a changé garde sa valeur.
+ * - Un objet se fusionne clé par clé.
+ * - Une liste dont chaque ligne a un identifiant (`id`, `nom`, `email`, `siren`, ou la valeur elle-même pour une liste
+ *   de textes) se fusionne ligne par ligne : une ligne ajoutée ou retirée d'un côté l'est aussi dans le résultat ;
+ *   une ligne modifiée des deux côtés se fusionne à son tour.
+ * - Sinon (valeur simple, liste sans identifiant), la modification du cockpit l'emporte : elle est réappliquée.
+ * Fonctions pures, sans navigateur.
+ */
+
+const objetSimple = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Identifiant d'une ligne de liste, ou `null`. */
+function cleDe(x) {
+  if (typeof x === 'string' || typeof x === 'number') return `v:${x}`;
+  if (!objetSimple(x)) return null;
+  for (const k of ['id', 'nom', 'email', 'siren']) if (typeof x[k] === 'string' || typeof x[k] === 'number') return `${k}:${x[k]}`;
+  return null;
+}
+
+/** Lignes d'une liste par identifiant, ou `null` si une ligne n'en a pas ou si deux lignes ont le même. */
+function parCle(liste) {
+  const m = new Map();
+  for (const x of liste) {
+    const k = cleDe(x);
+    if (k === null || m.has(k)) return null;
+    m.set(k, x);
+  }
+  return m;
+}
+
+function fusionnerListes(base, mienne, leur) {
+  const B = parCle(base); const M = parCle(mienne); const L = parCle(leur);
+  if (!B || !M || !L) return mienne;
+  const sortie = [];
+  // Ordre de la liste du cockpit : ses lignes, sauf celles que l'espace a retirées sans que le cockpit y touche.
+  for (const [k, x] of M) {
+    if (L.has(k)) sortie.push([k, B.has(k) ? fusionner(B.get(k), x, L.get(k)) : egal(x, L.get(k)) ? x : L.get(k)]);
+    else if (!B.has(k) || !egal(x, B.get(k))) sortie.push([k, x]); // ajoutée, ou modifiée par le cockpit : gardée
+  }
+  // Lignes de l'espace que le cockpit ne connaît pas : ajoutées là-bas. Celles que le cockpit a retirées sans que
+  // l'espace les modifie restent retirées. Une ligne ajoutée des deux côtés avec le même identifiant garde celle de l'espace.
+  const cles = new Set(sortie.map(([k]) => k));
+  let avant = null;
+  for (const [k, x] of L) {
+    if (cles.has(k)) { avant = k; continue; }
+    if (B.has(k) && !M.has(k) && egal(x, B.get(k))) continue;
+    const i = avant === null ? 0 : sortie.findIndex(([c]) => c === avant) + 1;
+    sortie.splice(i, 0, [k, x]);
+    cles.add(k);
+    avant = k;
+  }
+  return sortie.map(([, x]) => x);
+}
+
+/**
+ * @param {unknown} base valeur lue par le cockpit (`undefined` : absente)
+ * @param {unknown} mienne valeur que le cockpit veut écrire (`undefined` : retirée)
+ * @param {unknown} leur valeur actuelle dans l'espace (`undefined` : absente)
+ * @returns {unknown} la valeur à écrire (`undefined` : retirer)
+ */
+function fusionner(base, mienne, leur) {
+  if (egal(mienne, base)) return leur;
+  if (egal(leur, base) || egal(mienne, leur)) return mienne;
+  if (objetSimple(mienne) && objetSimple(leur) && (base === undefined || objetSimple(base))) {
+    const b = base || {};
+    const sortie = {};
+    for (const k of new Set([...Object.keys(mienne), ...Object.keys(leur), ...Object.keys(b)])) {
+      const v = fusionner(b[k], mienne[k], leur[k]);
+      if (v !== undefined) sortie[k] = v;
+    }
+    return sortie;
+  }
+  if (Array.isArray(mienne) && Array.isArray(leur) && (base === undefined || Array.isArray(base))) return fusionnerListes(base || [], mienne, leur);
+  return mienne;
+}
+
+const vide = (v) => v === undefined || v === null || v === '';
+
+/**
+ * Réunit deux versions d'une même valeur sans version commune connue (premier branchement du cockpit du plugin sur
+ * l'espace du serveur, décision 122) : `prioritaire` (ce que l'espace garde déjà) l'emporte, `complement` (ce que le
+ * cockpit avait) le complète, comme au premier lancement du site. Rien n'est perdu :
+ * - un objet se réunit clé par clé ; une valeur vide (absente, `null`, texte vide) prend celle de l'autre côté ;
+ * - une liste dont chaque ligne a un identifiant garde les lignes de `prioritaire` (réunies avec celles de même
+ *   identifiant), puis ajoute celles que seul `complement` a ; une liste sans identifiant ajoute les lignes de
+ *   `complement` qui n'y sont pas déjà ;
+ * - sinon (deux valeurs simples différentes), `prioritaire` l'emporte.
+ * @param {unknown} prioritaire
+ * @param {unknown} complement
+ * @returns {unknown}
+ */
+function completer(prioritaire, complement) {
+  if (vide(prioritaire)) return vide(complement) ? prioritaire : complement;
+  if (vide(complement) || egal(prioritaire, complement)) return prioritaire;
+  if (objetSimple(prioritaire) && objetSimple(complement)) {
+    const sortie = { ...prioritaire };
+    for (const [k, v] of Object.entries(complement)) sortie[k] = completer(prioritaire[k], v);
+    return sortie;
+  }
+  if (Array.isArray(prioritaire) && Array.isArray(complement)) {
+    const P = parCle(prioritaire); const C = parCle(complement);
+    if (P && C) {
+      const sortie = [...P].map(([k, x]) => (C.has(k) ? completer(x, C.get(k)) : x));
+      for (const [k, x] of C) if (!P.has(k)) sortie.push(x);
+      return sortie;
+    }
+    const vus = new Set(prioritaire.map((x) => JSON.stringify(x)));
+    return [...prioritaire, ...complement.filter((x) => !vus.has(JSON.stringify(x)))];
+  }
+  return prioritaire;
+}
+return { fusionner, completer };
 })();
 
 /* coeur/src/dates.js */
@@ -3774,22 +3905,26 @@ const m_acces_espace_stockage_compte = (() => {
  * Stockage des données du client dans l'espace privé de son compte Claude (capacités `db` et `user`) :
  * `data/users/<id>/entreprises` (un document). Personne d'autre ne les voit, même si l'artefact est partagé.
  * Sans stockage du compte (page ouverte hors de Claude), repli sur ce navigateur ; la page le dit.
- * Jamais sur le serveur AI Cockpit (CLAUDE.md, règle 2).
+ * Ce fichier n'écrit jamais sur le serveur AI Cockpit : la copie en ligne du cockpit du plugin (décision 122) est faite
+ * par `stockage-synchro.js`, qui garde ce stockage comme copie locale.
  * @module entreprises/infra/stockage-client
  */
 const { capacite } = m_acces_plateforme_runtime;
 
 /** Espace de cet artefact dans le stockage privé. */
 const ESPACE = 'entreprises';
-const CLE_LOCALE = 'ai-cockpit-entreprises';
+const CLE_LOCALE_DONNEES = 'ai-cockpit-entreprises';
 
-/** Chemin du document des données du client. */
-function cheminDonnees(idUtilisateur) { return `data/users/${idUtilisateur}/${ESPACE}`; }
+/** Chemin du document des données du client (`nom` : un autre document du même espace privé). */
+function cheminDonnees(idUtilisateur, nom = ESPACE) { return `data/users/${idUtilisateur}/${nom}`; }
 
 /**
- * @param {{db?: any, user?: any, local?: Storage|null}} [opt] capacités et stockage du navigateur injectés (tests)
+ * @param {{db?: any, user?: any, local?: Storage|null, nom?: string}} [opt] capacités et stockage du navigateur injectés
+ *   (tests) ; `nom` : document à part dans le même espace privé (état de la copie en ligne du plugin, décision 122)
  */
 function creerStockageClient(opt = {}) {
+  const nom = opt.nom || ESPACE;
+  const CLE_LOCALE = nom === ESPACE ? CLE_LOCALE_DONNEES : `${CLE_LOCALE_DONNEES}-${nom}`;
   let local = opt.local;
   if (local === undefined) { try { local = globalThis.localStorage || null; } catch (e) { local = null; } }
   const lireLocal = () => { try { const t = local && local.getItem(CLE_LOCALE); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
@@ -3803,7 +3938,7 @@ function creerStockageClient(opt = {}) {
     try {
       const id = await user.id();
       if (!id) return false;
-      doc = db.doc(cheminDonnees(id));
+      doc = db.doc(cheminDonnees(id, nom));
       return true;
     } catch (e) { return false; }
   });
@@ -3843,6 +3978,335 @@ function creerStockageClient(opt = {}) {
   };
 }
 return { ESPACE, cheminDonnees, creerStockageClient };
+})();
+
+/* acces/espace/stockage-synchro.js */
+const m_acces_espace_stockage_synchro = (() => {
+'use strict';
+/**
+ * Espace du cockpit du plugin (décision 122) : les données restent dans le stockage privé du compte Claude, qui sert de
+ * copie locale (le cockpit marche hors ligne et sans serveur), et une copie est gardée dans l'espace de l'entreprise sur
+ * le serveur d'AI Cockpit (serveurs européens), par deux outils du connecteur : `aicockpit_espace_v1` (lire) et
+ * `aicockpit_espace_ecrire_v1` (écrire, contrat section 21). Le serveur reconnaît l'entreprise par la clé du plugin
+ * activée sur la connexion ; sans clé active, rien ne part et le cockpit marche comme avant, en local.
+ *
+ * - À l'ouverture : le serveur est lu, puis réuni avec la copie locale. Chaque part se réunit à trois versions
+ *   (`fusion.js`) : la dernière version reçue du serveur (gardée dans le compte, document à part), celle du cockpit et
+ *   celle du serveur. Ce qui a changé de chaque côté est gardé ; rien n'est écrasé en silence.
+ * - Premier branchement (aucune version commune : nouvelle installation, passage Abonnement → Propriété, ou clé d'une
+ *   autre entreprise), ou un des deux côtés vide : ce que le serveur garde l'emporte et la copie locale le complète
+ *   (`completer`), comme au premier lancement du site. Un serveur vide ne vide jamais la copie locale, et inversement.
+ * - À chaque enregistrement : écrit d'abord dans le compte, puis envoie au serveur les parts changées, avec la version
+ *   connue de chacune (`_versions`). Conflit (une part a changé entre-temps : un collègue sur le site, la veille du
+ *   dimanche) : le cockpit relit, réunit et renvoie ; l'écran reçoit les données réunies (`quandFusion`). Serveur qui ne
+ *   répond pas : l'envoi est gardé et repart plus tard, puis à la prochaine ouverture.
+ * - Jamais envoyées : `aujourdhui` (recalculée à chaque ouverture) et `conversations` (historique personnel, décision
+ *   106 : plusieurs personnes peuvent partager la clé) ; elles restent dans la copie locale.
+ * - `surServeur` vaut vrai quand la copie en ligne est active : le serveur envoie alors l'e-mail du lundi, et le réglage
+ *   réapparaît dans le cockpit. `synchro()` dit où elle en est (Réglages).
+ */
+const { completer, fusionner } = m_acces_espace_fusion;
+const { creerStockageClient } = m_acces_espace_stockage_compte;
+
+const OUTIL_LIRE = 'aicockpit_espace_v1';
+const OUTIL_ECRIRE = 'aicockpit_espace_ecrire_v1';
+/** Document à part dans le stockage privé : dernière version reçue du serveur, versions et envoi en attente. */
+const NOM_ETAT = 'entreprises-synchro';
+/** Clés jamais envoyées au serveur (voir plus haut). */
+const NON_SYNCHRONISEES = Object.freeze(new Set(['aujourdhui', 'conversations']));
+/** Champ des versions connues (miroir de `CHAMP_VERSIONS`, `serveur/espaces/depot.ts`). */
+const CHAMP_VERSIONS = '_versions';
+/** Essais d'une synchronisation refusée pour un conflit de version, relecture comprise. */
+const ESSAIS_CONFLIT = 3;
+/** Refus du serveur qui veulent dire « pas de copie en ligne pour cette connexion » (sans clé, clé suspendue…). */
+const CODES_SANS_CLE = new Set(['abonnement_requis', 'droit_insuffisant', 'acces_bloque']);
+/** Nouvel essai d'un envoi qui n'est pas parti, par défaut. */
+const RELANCE_MS = 60000;
+/** Attente du serveur à l'ouverture, au plus ; ensuite la copie locale s'affiche et les données réunies suivent. */
+const DELAI_LECTURE_MS = 10000;
+const ATTENTE_DEPASSEE = Symbol('attente');
+
+const copie = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const texte = (v) => JSON.stringify(v);
+const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+
+/** Parts synchronisées d'une donnée du cockpit (sans les clés gardées en local seulement). */
+function partsDe(d) {
+  const sortie = {};
+  for (const [k, v] of Object.entries(objet(d) || {})) if (!NON_SYNCHRONISEES.has(k) && v !== undefined) sortie[k] = v;
+  return sortie;
+}
+
+/**
+ * Réunit la copie locale et celle du serveur (fonction pure). `base` : parts reçues du serveur à la dernière
+ * synchronisation, ou `null` au premier branchement. Les clés gardées en local seulement viennent de `locale`.
+ * @param {object|null} locale @param {Record<string, unknown>} serveur @param {Record<string, unknown>|null} base
+ * @returns {object}
+ */
+function reunir(locale, serveur, base) {
+  const mien = partsDe(locale);
+  const premiere = base === null || Object.keys(serveur).length === 0 || Object.keys(mien).length === 0;
+  const sortie = {};
+  for (const [k, v] of Object.entries(objet(locale) || {})) if (NON_SYNCHRONISEES.has(k)) sortie[k] = v;
+  for (const k of new Set([...Object.keys(serveur), ...Object.keys(mien)])) {
+    const m = mien[k]; const s = Object.prototype.hasOwnProperty.call(serveur, k) ? serveur[k] : undefined;
+    const r = premiere ? (m === undefined ? s : s === undefined ? m : completer(s, m)) : fusionner(base[k], m, s);
+    if (r !== undefined) sortie[k] = r;
+  }
+  return copie(sortie);
+}
+
+/**
+ * @param {{
+ *   connecteur: {appeler: (outil: string, entree?: object) => Promise<{donnees: any}>},
+ *   local?: object, etat?: object, relancerApresMs?: number, delaiLectureMs?: number
+ * }} opt `local` : la copie locale (un espace, par défaut le stockage privé du compte Claude) ; `etat` : le document de
+ *   l'état de la synchronisation (même forme, par défaut `entreprises-synchro`) ; `relancerApresMs` : 0 pour ne pas relancer
+ */
+function creerStockageSynchro(opt) {
+  const connecteur = opt.connecteur;
+  const local = opt.local || creerStockageClient();
+  const etatDoc = opt.etat || creerStockageClient({ nom: NOM_ETAT });
+  const relance = opt.relancerApresMs === undefined ? RELANCE_MS : opt.relancerApresMs;
+  const delaiLecture = opt.delaiLectureMs > 0 ? opt.delaiLectureMs : DELAI_LECTURE_MS;
+
+  /** État gardé : `{ entreprise, versions, base, enAttente }`, ou `null` avant le premier branchement. */
+  let suivi = null;
+  let suiviLu = false;
+  /** « inconnu » (pas encore essayé), « active », « sans-cle » (refusée par le serveur), « hors-ligne » (pas de réponse). */
+  let statut = 'inconnu';
+  /** Dernières données du cockpit qui attendent leur envoi, ou `null`. */
+  let aEnvoyer = null;
+  let minuterie = null;
+  const fusions = new Set();
+  /** Opérations avec le serveur, une à la fois (l'état gardé ne change que dans cette file). */
+  let fileServeur = Promise.resolve();
+  const enchainer = (f) => { const p = fileServeur.then(f); fileServeur = p.catch(() => undefined); return p; };
+
+  async function lireSuivi() {
+    if (suiviLu) return suivi;
+    const s = objet(await etatDoc.lire());
+    suivi = s && typeof s.entreprise === 'string' && objet(s.base) && objet(s.versions) ? s : null;
+    suiviLu = true;
+    return suivi;
+  }
+  async function garderSuivi(s) { suivi = s; suiviLu = true; await etatDoc.ecrire(s || {}); }
+
+  /** Classe une erreur du connecteur : refus (sans clé), conflit, ou pas de réponse. */
+  function classer(e) {
+    const code = String((e && e.code) || '');
+    if (code === 'conflit') return 'conflit';
+    if (CODES_SANS_CLE.has(code)) return 'sans-cle';
+    return 'hors-ligne';
+  }
+
+  async function lireServeur() {
+    const r = await connecteur.appeler(OUTIL_LIRE, {});
+    const d = objet(r && r.donnees);
+    if (!d || typeof d.entreprise !== 'string' || !objet(d.parts)) throw Object.assign(new Error('réponse illisible'), { code: 'reponse_invalide' });
+    return { entreprise: d.entreprise, parts: d.parts, etat: objet(d.etat) || {} };
+  }
+
+  const versionsDe = (etat) => Object.fromEntries(Object.entries(etat || {}).map(([k, v]) => [k, Number.isSafeInteger(v && v.version) ? v.version : 0]));
+
+  async function envoyerParts(parts, versions, entreprise) {
+    const corps = { ...parts, [CHAMP_VERSIONS]: Object.fromEntries(Object.keys(parts).map((k) => [k, versions[k] || 0])) };
+    const r = await connecteur.appeler(OUTIL_ECRIRE, { parts: corps, entreprise });
+    const d = objet(r && r.donnees) || {};
+    return { etat: objet(d.etat) || {}, refusees: Array.isArray(d.refusees) ? d.refusees : [] };
+  }
+
+  /**
+   * Lit le serveur, réunit avec `locale`, envoie ce que le serveur n'a pas ; recommence après un conflit. Garde les
+   * données réunies dans la copie locale et l'état. Rend les données réunies ; lève l'erreur classée sinon.
+   */
+  async function synchroniser(locale) {
+    let derniere = null;
+    for (let essai = 1; essai <= ESSAIS_CONFLIT; essai += 1) {
+      const lu = await lireServeur();
+      const s = await lireSuivi();
+      // Clé d'une autre entreprise : aucune version commune, c'est un premier branchement.
+      const base = s && s.entreprise === lu.entreprise ? s.base : null;
+      const reunies = reunir(locale, lu.parts, base);
+      const voulues = partsDe(reunies);
+      const parts = {};
+      for (const [k, v] of Object.entries(voulues)) if (texte(v) !== texte(lu.parts[k])) parts[k] = v;
+      for (const k of Object.keys(lu.parts)) if (!Object.prototype.hasOwnProperty.call(voulues, k)) parts[k] = null;
+      let etatServeur = lu.etat;
+      let gardees = voulues;
+      if (Object.keys(parts).length) {
+        try {
+          const r = await envoyerParts(parts, versionsDe(lu.etat), lu.entreprise);
+          etatServeur = r.etat;
+          // Part refusée pour une limite du niveau : le serveur garde la sienne, qui reste la version commune.
+          for (const x of r.refusees) if (x && typeof x.part === 'string') { gardees = { ...gardees }; if (lu.parts[x.part] === undefined) delete gardees[x.part]; else gardees[x.part] = lu.parts[x.part]; }
+        } catch (e) {
+          if (classer(e) === 'conflit') { derniere = e; continue; }
+          throw e;
+        }
+      }
+      await garderSuivi({ entreprise: lu.entreprise, versions: versionsDe(etatServeur), base: copie(gardees), enAttente: false });
+      statut = 'active';
+      // Rien des deux côtés : c'est un premier lancement.
+      if (locale === null && Object.keys(reunies).length === 0) return null;
+      if (texte(reunies) !== texte(locale)) await local.ecrire(reunies);
+      return reunies;
+    }
+    throw derniere;
+  }
+
+  function relancerPlusTard() {
+    if (minuterie || !(relance > 0)) return;
+    minuterie = setTimeout(() => { minuterie = null; espace.envoyerEnAttente(); }, relance);
+    if (minuterie && typeof minuterie.unref === 'function') minuterie.unref();
+  }
+
+  async function noterEnAttente() {
+    const s = await lireSuivi();
+    if (s && !s.enAttente) await garderSuivi({ ...s, enAttente: true });
+  }
+
+  /** Envoie `d` au serveur : parts changées depuis la dernière version reçue ; conflit → relire, réunir, renvoyer. */
+  async function envoyer(d) {
+    const s = await lireSuivi();
+    // Jamais branché, ou copie en ligne refusée : rien ne part (le cockpit marche en local, comme avant).
+    if (!s || statut === 'sans-cle') return;
+    const mien = partsDe(d);
+    if (Object.keys(mien).length === 0) return; // une copie locale vide ne vide jamais le serveur
+    const parts = {};
+    for (const [k, v] of Object.entries(mien)) if (texte(v) !== texte(s.base[k])) parts[k] = v;
+    for (const k of Object.keys(s.base)) if (!Object.prototype.hasOwnProperty.call(mien, k)) parts[k] = null;
+    if (Object.keys(parts).length === 0) { if (s.enAttente) await garderSuivi({ ...s, enAttente: false }); return; }
+    try {
+      const r = await envoyerParts(parts, s.versions, s.entreprise);
+      const base = { ...s.base };
+      const exclues = new Set(r.refusees.map((x) => x && x.part));
+      for (const [k, v] of Object.entries(parts)) { if (exclues.has(k)) continue; if (v === null) delete base[k]; else base[k] = copie(v); }
+      await garderSuivi({ entreprise: s.entreprise, versions: versionsDe(r.etat), base, enAttente: false });
+      statut = 'active';
+    } catch (e) {
+      const c = classer(e);
+      if (c === 'sans-cle') { statut = 'sans-cle'; return; }
+      if (c === 'conflit') {
+        try {
+          const reunies = await synchroniser(d);
+          if (texte(reunies) !== texte(d)) for (const f of fusions) { try { f(copie(reunies)); } catch (x) { /* l'écran ne casse pas l'envoi */ } }
+          return;
+        } catch (x) {
+          if (classer(x) === 'sans-cle') { statut = 'sans-cle'; return; }
+        }
+      }
+      statut = 'hors-ligne';
+      await noterEnAttente();
+      relancerPlusTard();
+    }
+  }
+
+  /** Envoie les dernières données en attente, une file à la fois (seules les plus récentes partent). */
+  function planifierEnvoi(d) {
+    aEnvoyer = d;
+    return enchainer(async () => {
+      if (aEnvoyer === null) return;
+      const x = aEnvoyer; aEnvoyer = null;
+      await envoyer(x);
+    });
+  }
+
+  const espace = {
+    pret: local.pret,
+    duCompte: () => local.duCompte(),
+    /** Vrai quand la copie en ligne est active : le serveur envoie l'e-mail du lundi de cet espace (décision 117). */
+    get surServeur() { return statut === 'active' || (statut === 'hors-ligne' && Boolean(suivi)); },
+    /**
+     * Où en est la copie en ligne, pour les Réglages : `etat` vaut « active », « sans-cle » (pas de clé active sur cette
+     * connexion), « hors-ligne » (le serveur n'a pas répondu) ou « inconnu » ; `aEnvoyer` : une modification attend.
+     */
+    synchro: () => ({ etat: statut, branche: Boolean(suivi), aEnvoyer: Boolean(suivi && suivi.enAttente) || aEnvoyer !== null }),
+    /** Lit la copie locale, puis la réunit avec le serveur (si la copie en ligne est active). */
+    async lire() {
+      await local.pret;
+      const locale = await local.lire();
+      if (locale === null && typeof local.lectureEchouee === 'function' && local.lectureEchouee()) {
+        // Le compte n'a pas pu être lu : ce n'est pas un premier lancement. Rien n'est réuni.
+        return null;
+      }
+      const synchro = enchainer(async () => {
+        try {
+          return await synchroniser(locale);
+        } catch (e) {
+          const c = classer(e);
+          statut = c === 'sans-cle' ? 'sans-cle' : 'hors-ligne';
+          await lireSuivi();
+          if (statut === 'hors-ligne' && suivi && suivi.enAttente) relancerPlusTard();
+          return locale;
+        }
+      });
+      // Un connecteur qui tarde ne bloque pas l'ouverture : la copie locale s'affiche, et les données réunies arrivent
+      // ensuite à l'écran (`quandFusion`).
+      let minuterieLecture = null;
+      const attente = new Promise((r) => { minuterieLecture = setTimeout(() => r(ATTENTE_DEPASSEE), delaiLecture); });
+      const premier = await Promise.race([synchro, attente]);
+      clearTimeout(minuterieLecture);
+      if (premier !== ATTENTE_DEPASSEE) return premier;
+      synchro.then((reunies) => {
+        if (reunies && texte(reunies) !== texte(locale)) for (const f of fusions) { try { f(copie(reunies)); } catch (x) { /* rien */ } }
+      }, () => undefined);
+      return locale;
+    },
+    lectureEchouee: () => (typeof local.lectureEchouee === 'function' ? local.lectureEchouee() : false),
+    /** Prévient l'écran quand un envoi a réuni ses données avec celles changées sur le serveur. */
+    quandFusion(f) { fusions.add(f); return () => fusions.delete(f); },
+    /** Écrit dans le compte (vrai si c'est gardé), puis envoie au serveur sans faire attendre l'écran. */
+    async ecrire(d) {
+      const c = copie(d);
+      const ok = await local.ecrire(c);
+      if (ok) planifierEnvoi(c);
+      return ok;
+    },
+    /** Renvoie la copie locale au serveur si une modification n'est pas partie. Vrai si rien n'attend plus. */
+    envoyerEnAttente() {
+      return enchainer(async () => {
+        const s = await lireSuivi();
+        if (!s || !s.enAttente || statut === 'sans-cle') return !s || !s.enAttente;
+        const locale = await local.lire();
+        if (!locale) return false;
+        try { await synchroniser(locale); return true; } catch (e) {
+          statut = classer(e) === 'sans-cle' ? 'sans-cle' : 'hors-ligne';
+          if (statut === 'hors-ligne') relancerPlusTard();
+          return false;
+        }
+      });
+    },
+    /** Attend la fin des envois en cours (tests, et avant de relire). */
+    attendreEnvois: () => enchainer(async () => undefined),
+    /**
+     * Efface les données (Réglages › Effacer mes données) : la copie locale, et la copie en ligne quand elle est active
+     * (ses parts sont retirées, avec leur version). Vrai si la copie locale est effacée.
+     */
+    async effacer() {
+      aEnvoyer = null;
+      const ok = await local.effacer();
+      await enchainer(async () => {
+        const s = await lireSuivi();
+        if (s && statut !== 'sans-cle') {
+          try {
+            for (let essai = 1; essai <= ESSAIS_CONFLIT; essai += 1) {
+              const lu = await lireServeur();
+              if (lu.entreprise !== s.entreprise) break;
+              const parts = Object.fromEntries(Object.keys(lu.parts).map((k) => [k, null]));
+              if (!Object.keys(parts).length) break;
+              try { await envoyerParts(parts, versionsDe(lu.etat), lu.entreprise); break; } catch (e) { if (classer(e) !== 'conflit') throw e; }
+            }
+          } catch (e) { /* la copie en ligne n'a pas pu être effacée : elle reste sur le serveur */ }
+        }
+        await garderSuivi(null);
+      });
+      return ok;
+    }
+  };
+  return espace;
+}
+return { OUTIL_LIRE, OUTIL_ECRIRE, NOM_ETAT, NON_SYNCHRONISEES, RELANCE_MS, DELAI_LECTURE_MS, reunir, creerStockageSynchro };
 })();
 
 /* acces/espace/interface.js */
@@ -3974,7 +4438,10 @@ const OUTILS = Object.freeze([
   // capacités, ils étaient refusés (`not_in_manifest`). Un test vérifie que tout outil appelé est déclaré ici.
   'aicockpit_indice_v1',
   'aicockpit_analyse_attributions_v1',
-  'aicockpit_bodacc_v1'
+  'aicockpit_bodacc_v1',
+  // Décision 122 (serveur 1.43.0, contrat 21) : copie en ligne du cockpit du plugin (`acces/espace/stockage-synchro.js`).
+  'aicockpit_espace_v1',
+  'aicockpit_espace_ecrire_v1'
 ]);
 
 /** Pauses avant chaque nouvel essai quand la source limite les appels. */
@@ -12741,8 +13208,8 @@ const m_fonctions_commun_ui_page_reglages = (() => {
  * Page « Réglages » : les réglages communs, réduits au nécessaire. L'entreprise du patron (nom, affiché dans le menu ;
  * SIREN, qui repère ses marchés parmi les marchés attribués) et la zone des marchés publics (elle remplit la zone
  * d'une nouvelle recherche) : rien n'est enregistré avant « Enregistrer ». Puis le brief de la semaine : destinataires
- * de l'e-mail du lundi (seulement pour un espace sur le serveur : dans Claude, aucun e-mail ne part, les données restent
- * dans le compte du client) et sites de marché à lire, enregistrés à chaque changement. La préparation du brief n'est
+ * de l'e-mail du lundi (seulement pour un espace sur le serveur : site, ou cockpit du plugin dont la copie en ligne est
+ * active, décision 122 ; sinon, dans Claude, aucun e-mail ne part) et sites de marché à lire, enregistrés à chaque changement. La préparation du brief n'est
  * plus un choix (décision 117 : la veille est faite par le serveur). L'accord
  * unique de négociation de l'Optimisation des coûts n'est plus demandé ici (décision du 30 novembre 2026 : le clic sur
  * « Être rappelé » ou « Rejoindre le groupe » transmet la demande ; l'accord se recueille au téléphone). En mode réel,
@@ -12775,6 +13242,7 @@ function creerPageReglages(c) {
     </form>
     <div class="pn r-liste mp-reglages rg-brief">
       <div class="r-h"><h2>${G.brief.titre}</h2></div>
+      ${brut(c.synchro ? '<p class="r-s rg-enligne" data-en-ligne></p>' : '')}
       <div class="rg-sec" data-email-lundi${brut(c.emailDuLundi === false ? ' hidden' : '')}><span class="mp-l">${G.brief.destinataires}</span><ul class="rg-l" data-destinataires></ul>
         <form class="rg-aj" data-ajout="destinataire" novalidate><input type="email" placeholder="${G.brief.invite}" aria-label="${G.brief.destinataires}" autocomplete="off"><button class="btn sm">${G.brief.ajouter}</button></form>
         <small class="r-s">${G.brief.destinatairesAide}</small></div>
@@ -12789,7 +13257,7 @@ function creerPageReglages(c) {
       <div class="rg-copie-a"><button type="button" class="btn sm" data-copie-telecharger>${tx.copie.telecharger}</button>
         <label class="btn sm">${tx.copie.importer}<input type="file" accept="application/json,.json" hidden data-copie-importer></label>
         <button type="button" class="lk" data-copie-effacer>${tx.copie.effacer}</button></div>
-      <div class="rg-sec" data-copie-confirmer hidden><small class="r-s">${tx.copie.avertissement}</small>
+      <div class="rg-sec" data-copie-confirmer hidden><small class="r-s">${tx.copie.avertissement}<span data-avertissement-en-ligne hidden> ${tx.copie.avertissementEnLigne}</span></small>
         <div class="rg-copie-b"><button type="button" class="btn sm" data-copie-annuler>${tx.copie.annuler}</button><button type="button" class="btn sm rg-danger" data-copie-oui>${tx.copie.confirmer}</button></div></div>
       <div class="pr-pied"><span class="pr-msg" role="status" data-msg-copie></span></div>
     </div>` : '')}</main>`);
@@ -12874,12 +13342,27 @@ function creerPageReglages(c) {
   deleguer(brief, 'click', '[data-retirer-destinataire]', (b) => etat.reglages.retirerDestinataire(b.dataset.retirerDestinataire));
   deleguer(brief, 'click', '[data-retirer-site]', (b) => etat.reglages.retirerSite(b.dataset.retirerSite));
 
+  /**
+   * Cockpit du plugin (décision 122) : une phrase sur la copie en ligne (active, sans clé, ou pas encore à jour) ; le
+   * réglage de l'e-mail du lundi n'apparaît que si elle est active (c'est le serveur qui envoie l'e-mail).
+   */
+  function dessinerEnLigne() {
+    if (!c.synchro) return;
+    const s = c.synchro();
+    const z = el.querySelector('[data-en-ligne]');
+    z.textContent = s.etat === 'active' ? G.enLigne.active : s.surServeur ? G.enLigne.horsLigne : G.enLigne.sansCle;
+    el.querySelector('[data-email-lundi]').hidden = !s.surServeur;
+    const av = el.querySelector('[data-avertissement-en-ligne]');
+    if (av) av.hidden = !s.surServeur;
+  }
+
   remplir();
   dessinerBrief();
+  dessinerEnLigne();
   return {
     element: el,
-    surAffichage() { remplir(); },
-    actualiser() { dessinerBrief(); dessinerCopie(); dessinerRegistre(); }
+    surAffichage() { remplir(); dessinerEnLigne(); },
+    actualiser() { dessinerBrief(); dessinerCopie(); dessinerRegistre(); dessinerEnLigne(); }
   };
 }
 return { creerPageReglages };
@@ -17582,7 +18065,7 @@ const { MAQUETTE } = m_coquilles_claude_src_version;
 const { REGLAGES } = m_interface_reglages;
 const { creerTextes } = m_fonctions_commun_textes;
 const { completerDonnees, donneesAGarder, reprendreDonnees } = m_interface_donnees_vides;
-const { creerStockageClient } = m_acces_espace_stockage_compte;
+const { creerStockageSynchro } = m_acces_espace_stockage_synchro;
 const { creerHistoriquePersonnel } = m_coquilles_commun_historique;
 const { creerConnecteur, ADRESSE_CONNECTEUR } = m_acces_communes_connecteur;
 const { proposerFichier } = m_acces_plateforme_fichiers;
@@ -17650,6 +18133,7 @@ const DELAI_ENREGISTREMENT_MS = 400;
  * @param {boolean} [opt.lectureSeule] rôle sans droit d'écrire (lecteur) : pas de bouton d'ajout
  * @param {boolean} [opt.emailDuLundi] l'espace est sur le serveur, qui envoie l'e-mail du lundi (par défaut : page d'essai seulement)
  * @param {() => number|null} [opt.echangesRelus] échanges que l'IA relit en entier, réglés dans l'administration (décision 112)
+ * @param {() => ({etat: string, surServeur: boolean, aEnvoyer: boolean})} [opt.synchro] cockpit du plugin : état de la copie en ligne (décision 122)
  */
 async function demarrer(racine, donnees, opt = {}) {
   const mode = opt.mode === 'reel' ? 'reel' : 'essai';
@@ -17725,8 +18209,11 @@ async function demarrer(racine, donnees, opt = {}) {
     etat, assistant, stockage, competence, tx, memoire, mode, connecteur: opt.connecteur || null, publics, suivi,
     gratuit: Boolean(opt.figee),
     lectureSeule: Boolean(opt.lectureSeule),
-    // E-mail du lundi : envoyé par le serveur, seulement pour un espace qu'il garde (site). Dans Claude, rien ne part.
+    // E-mail du lundi : envoyé par le serveur, seulement pour un espace qu'il garde (site, ou cockpit du plugin dont la
+    // copie en ligne est active, décision 122). Sinon, dans Claude, rien ne part.
     emailDuLundi: opt.emailDuLundi !== undefined ? Boolean(opt.emailDuLundi) : mode === 'essai',
+    /** Cockpit du plugin : où en est la copie en ligne (Réglages), ou `null` (site, page d'essai). */
+    synchro: opt.synchro || null,
     /** Copie de sécurité (mode réel seulement). */
     copie: mode === 'reel' && opt.copie ? {
       telecharger: () => telechargerCopie(),
@@ -17880,8 +18367,10 @@ const VERIFIER_JOUR_MS = 3600000;
  */
 async function lancer(racine, opt = {}) {
   const tx = creerTextes(opt.textes || 'Claude');
-  const stockage = opt.stockage || creerStockageClient();
   const connecteur = opt.connecteur || creerConnecteur();
+  // Cockpit du plugin : données dans le compte Claude, copiées dans l'espace de l'entreprise sur le serveur quand la clé
+  // du plugin est active (décision 122). Le site passe son propre espace.
+  const stockage = opt.stockage || creerStockageSynchro({ connecteur });
   verifierAcces({ espace: stockage, communes: connecteur }); // chaque branchement respecte son contrat (acces/*/interface.js)
   const jour = opt.jour || (() => jourLocal());
   let courant = null;
@@ -17897,6 +18386,7 @@ async function lancer(racine, opt = {}) {
       enregistrer: async (x) => { const [donnees, conversations] = await Promise.all([stockage.ecrire(historique.partagees(x)), historique.garder(x)]); return donnees && conversations; },
       lieu: opt.lieu || (stockage.duCompte() ? tx.lieu.compte : tx.lieu.navigateur),
       raisonEchec: typeof stockage.raisonEchec === 'function' ? () => stockage.raisonEchec() : null,
+      synchro: typeof stockage.synchro === 'function' ? () => ({ ...stockage.synchro(), surServeur: Boolean(stockage.surServeur) }) : null,
       copie: {
         importer: (texte) => { const c = lireCopie(texte, jour(), courant && courant.etat ? courant.etat.donnees : null); if (!c) return false; garderEtOuvrir(c.donnees); return true; },
         effacer: async () => { await stockage.effacer(); ouvrirDepart(); }

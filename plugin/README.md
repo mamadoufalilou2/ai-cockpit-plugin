@@ -1,6 +1,6 @@
 # AI Cockpit (plugin Claude)
 
-Version 1.26.1 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude.
+Version 1.27.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
 
 Pas à pas pour installer, vérifier et réinstaller : `INSTALLATION.md`.
 
@@ -20,7 +20,7 @@ Le plugin crée le connecteur **« ai-cockpit »** (clé de `.mcp.json`), à l'a
 | Chemin | Rôle |
 |---|---|
 | `.claude-plugin/plugin.json` | Nom, version (la même que le cockpit embarqué), licence |
-| `.mcp.json` | Connecteur « ai-cockpit » (serveur des données et des demandes de service) |
+| `.mcp.json` | Connecteur « ai-cockpit » (serveur des données, des demandes de service et de la copie en ligne du cockpit) |
 | `skills/installer-cockpit/` | `/ai-cockpit:installer-cockpit` : publie le cockpit comme artefact dans le compte du client |
 | `skills/installer-cockpit/assets/` | Le fichier du cockpit, son empreinte SHA-256 et `capacites.json` |
 | `skills/desinstaller-cockpit/` | `/ai-cockpit:desinstaller-cockpit` : supprime le cockpit, après l'avertissement « toutes les données seront perdues » et une confirmation écrite |
@@ -32,7 +32,7 @@ Le plugin crée le connecteur **« ai-cockpit »** (clé de `.mcp.json`), à l'a
 
 ## Règles
 
-- Données réelles uniquement ; les données du client restent dans son compte Claude.
+- Données réelles uniquement ; les données du client restent dans son compte Claude ; avec la clé du plugin activée, le cockpit en garde une copie sur les serveurs européens d'AI Cockpit (veille de la semaine, e-mail du lundi, cockpit retrouvé sur le site).
 - Le cockpit installé n'est jamais mis à jour : le client garde sa version et peut la modifier.
 - Le fichier de `assets/` est l'artefact AI Cockpit, produit par `node outils/assembler-artefact.mjs entreprises` à la racine du dépôt (avec `capacites.json` et l'empreinte). Ne le modifiez jamais à la main.
 - `.mcp.json` donne l'adresse du serveur. Elle est écrite dans chaque installation : si le serveur change d'adresse, l'ancienne doit continuer de répondre.

@@ -2,6 +2,13 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.27.0 · 1er décembre 2026
+
+- Copie en ligne du cockpit (décision 122) : avec la clé du plugin activée, le cockpit garde une copie de ses données dans l'espace de l'entreprise sur les serveurs européens d'AI Cockpit, par deux nouveaux outils du connecteur (`aicockpit_espace_v1`, `aicockpit_espace_ecrire_v1`, contrat 21), déclarés dans `capacites.json`. Veille du dimanche et e-mail du lundi comme pour le site ; passage Abonnement → Propriété sans perte. Sans clé : inchangé, en local.
+- `/ai-cockpit:installer-cockpit` : la phrase sur les serveurs européens est dite à l'installation ; Claude n'appelle jamais lui-même les deux outils de la copie en ligne.
+- `INSTALLATION.md` : section 7 bis (copie en ligne) et contrôle dans Réglages.
+- Cockpit embarqué et `capacites.json` réassemblés.
+
 ## 1.26.1 · 1er décembre 2026
 
 - Les commandes `analyser-un-marche` et `go-no-go` passent du format `commands/` au format `skills/*/SKILL.md` (Claude signalait l'ancien format à l'installation). Mêmes noms : `/ai-cockpit:analyser-un-marche`, `/ai-cockpit:go-no-go`.
