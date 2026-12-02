@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.28.0 · 2 décembre 2026
+
+- Cockpit embarqué réassemblé : agents de la section Marchés publics (bandeau et couleur, agent de recherche qui remplit les filtres, agent d’analyse réduit par défaut), bloc « Optimisation des coûts » de la Vue d’ensemble en bannière ambre. Voir `coquilles/claude/CHANGEMENTS.md`.
+
 ## 1.27.2 · 1er décembre 2026
 
 - Correction : « Claude n’a pas pu répondre (invalid_request) » dans les zones d’IA du cockpit. La fonction `lire_autre_page` avait une description de 1 209 octets, au-delà de la limite de 1 Ko de Claude, qui refusait alors tout l’appel ; le détail des lectures passe dans son paramètre. Un échange sans réponse n’est plus redit à Claude, et les options vides ne sont plus envoyées.

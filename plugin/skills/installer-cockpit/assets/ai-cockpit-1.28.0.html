@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.27.2 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.28.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -632,10 +632,11 @@ button{font:inherit;cursor:pointer}
 .radar .br-fi{display:block;font-weight:400;font-size:12.5px;margin-top:2px;white-space:normal}
 .radar .br-fi b{color:var(--acc)}
 
-/* Bloc « Optimisation des coûts » de la Vue d'ensemble */
-.radar .vx-couts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-left:3px solid var(--terre)}
-.radar .vx-c-t{flex:1 1 320px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--t2)}
-.radar .vx-c-t b{font-size:13.5px;color:var(--tx)}
+/* Bloc « Optimisation des coûts » de la Vue d'ensemble : bannière d'information, ambre comme le lien du menu (2 décembre). */
+.radar .vx-couts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 14px;padding:8px 14px;border:0;background:#fef3c7;box-shadow:inset 0 0 0 1px #fcd34d}
+.radar .vx-c-t{flex:1 1 320px;display:flex;flex-direction:column;gap:1px;font-size:12.5px;color:#92400e}
+.radar .vx-c-t b{font-size:13px;color:#78350f}
+.radar .vx-couts .btn{background:#b45309;border-color:#b45309;color:#fff;font-size:12.5px}
 
 /* Optimisation des coûts (préfixe ct-) */
 .radar .btn.terre{background:var(--terre);border-color:var(--terre);color:#fff}
@@ -761,6 +762,37 @@ button{font:inherit;cursor:pointer}
 .radar .cet.actif::before{content:"";width:14px;height:14px;flex:none;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E") center/contain no-repeat;animation:etoile-tourne 1.2s linear infinite}
 @keyframes etoile-tourne{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.radar .mp-analyser-a .etoile,.radar .cet.actif::before{animation:none}}
+/* Agents (étape 1, maquette validée le 2 décembre) : une couleur par agent, posée sur la boîte de l'IA (`assistant/ui/agent.js`) ;
+   --acc local colore le bouton d'envoi et les étoiles des questions proposées. Bandeau clair, bordure de 1 px, état réduit. */
+.radar .ag-central{--ag-fond:#E1F5EE;--ag-texte:#085041;--acc:#0F6E56}
+.radar .ag-veille{--ag-fond:#E6F1FB;--ag-texte:#042C53;--acc:#0C447C}
+.radar .ag-commercial{--ag-fond:#FAECE7;--ag-texte:#712B13;--acc:#993C1D}
+.radar .ag-marches{--ag-fond:#EEEDFE;--ag-texte:#3C3489;--acc:#3C3489}
+.radar .ag-achats{--ag-fond:#fef3c7;--ag-texte:#92400e;--acc:#b45309}
+.radar .clb.hero.agent{padding-top:0;border-color:var(--acc)}
+.radar .clb.hero.agent>.agh{display:flex;align-items:center;gap:8px;width:calc(100% + 52px);max-width:none;margin:0 -26px 4px;padding:10px 26px;border:0;background:var(--ag-fond);color:var(--ag-texte);font:inherit;font-size:14px;text-align:left}
+.radar .clb.hero.agent>button.agh{cursor:pointer}
+.radar .clb.hero.agent>.agh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.radar .agn{font-weight:600}
+.radar .agp{font-size:12.5px;color:var(--acc)}
+.radar .agch{margin-left:auto;font-size:13px;font-weight:500;white-space:nowrap}
+.radar .agst{width:16px;height:16px;flex:none;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E") center/contain no-repeat;animation:etoile-q 4s ease-in-out infinite}
+.radar .clb.hero.agent.reduit{padding-bottom:0;gap:0}
+.radar .clb.hero.agent.reduit>.agh{margin-bottom:0}
+.radar .clb.hero.agent.reduit>:not(.agh){display:none!important}
+.radar .clb.agent .envoi:not(.stop):hover{background:var(--acc);filter:brightness(.85)}
+.radar .agrep{margin:0;font-size:13.5px;color:var(--tx)}
+.radar .clb.agent .agrep b{color:var(--acc);font-weight:600}
+.radar .agmarque{font-size:12.5px;font-weight:500;color:var(--acc)}
+.radar .agportee{align-items:center;gap:6px;padding:0 0 10px;font-size:13px;color:var(--t2)}
+.radar .clb.agent .agportee .chip.f{background:var(--acc);border-color:var(--acc);color:#fff}
+/* Filtres remplis par l'agent : arrivée animée, sans bordure qui reste (refusée par le fondateur). */
+.radar .mp-arrive{animation:agarrive .9s ease-out}
+@keyframes agarrive{0%{opacity:0;transform:translateY(-4px) scale(.9);box-shadow:0 0 0 2px rgba(60,52,137,.5)}55%{opacity:1;transform:none;box-shadow:0 0 0 2px rgba(60,52,137,.5)}100%{box-shadow:0 0 0 2px rgba(60,52,137,0)}}
+/* Colonne Avis de la Recherche : trois lignes au plus, texte complet au survol (`title`). */
+.radar .mp-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.radar .agst,.radar .mp-arrive{animation:none}}
+@media (max-width:600px){.radar .clb.hero.agent>.agh{flex-wrap:wrap;width:calc(100% + 28px);margin:0 -14px 4px;padding:10px 14px}}
 .radar .cet.actif[hidden]{display:none}
 .radar .rg-registre{margin:0;padding:0 16px 10px}
 /* Action en cours : un reflet lumineux passe de droite à gauche sur le texte d'attente (« Lecture de la fiche… »).
@@ -836,7 +868,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.27.2', date: '2026-11-30' };
+const MAQUETTE = { nom: 'entreprises', version: '1.28.0', date: '2026-11-30' };
 return { MAQUETTE };
 })();
 
@@ -1326,6 +1358,8 @@ function textesIA(ia) {
       envoyer: 'Envoyer',
       arreter: 'Arrêter',
       masquer: 'Masquer',
+      /** Bandeau d'un agent (`ui/agent.js`) : la boîte réduite à son bandeau s'ouvre d'un clic. */
+      agent: { ouvrir: 'Ouvrir ▾', reduire: 'Réduire ▴' },
       afficher: 'Afficher la réponse',
       reflexion: 'Réflexion…',
       lecture: `${Ia} lit vos données…`,
@@ -2056,7 +2090,7 @@ function textesMarches(ia) {
           titre: (nom) => `Analyser les marchés attribués par ${nom}`,
           question: (nom) => `Analyse les marchés attribués par ${nom} : qui les gagne, à quels montants, avec combien d’offres, et ce que cela veut dire pour nous.`,
           attente: (nom) => `${Ia} analyse les marchés attribués par ${nom}…`,
-          aide: `« Analyser » : ${ia} analyse les marchés de cet acheteur en haut de la page`,
+          aide: `« Analyser » : ${ia} analyse les marchés de cet acheteur dans l’agent d’analyse, en haut de la page`,
           piece: (nom) => `Marchés attribués par ${nom}`,
           faits: {
             filtres: (x) => `Filtres affichés : ${x}`,
@@ -2125,9 +2159,23 @@ function textesMarches(ia) {
         tropLong: 'Note trop longue : 2 000 caractères au plus.'
       },
 
+      /** Agents des pages Marchés publics (étape 1 des agents) : nom et phrase du bandeau de la boîte de l'IA. */
+      agents: {
+        recherche: { nom: 'Marchés publics · Agent de recherche', phrase: 'Il remplit les filtres de votre recherche, vous la lancez' },
+        analyse: { nom: 'Marchés publics · Agent d’analyse', phrase: 'Posez une question sur vos marchés' },
+        /** Orientation de l'agent d'analyse, sous la conversation. */
+        portee: { libelle: 'Analyser :', recherche: 'Sur ma recherche', generale: 'Analyse générale' }
+      },
       recherche: {
         champ: 'Décrire votre activité ou ce que vous cherchez',
         questions: ['Je décris mon activité', 'Quels mots ajouter ou retirer ?', 'Quels avis me correspondent ?'],
+        /** Après un remplissage des filtres par l'agent : questions qui redemandent un remplissage différent. */
+        questionsApresRemplissage: ['Plus large', 'Plus précise', 'Autres départements'],
+        rempli: {
+          fort: '✓ Filtres remplis ci-dessous',
+          suite: (c) => ` : ${c.mots} ${pluriel(c.mots, 'mot-clé', 'mots-clés')}, ${c.exclus} ${pluriel(c.exclus, 'mot', 'mots')} à exclure, ${c.toute ? 'toute la France' : `${c.departements} ${pluriel(c.departements, 'département', 'départements')}`}. Vérifiez-les, puis cliquez sur Chercher les marchés.`,
+          marque: '✦ Rempli par l’agent'
+        },
         filtresTitre: 'Filtres de la recherche',
         mots: 'Mots-clés',
         motsInvite: 'Tapez un mot, puis Entrée',
@@ -9838,9 +9886,9 @@ const m_fonctions_marches_publics_noyau_outils_marches = (() => {
  * l'IA se vérifient.
  */
 const { dateLongue, montant } = m_interface_formats;
-const { nomDepartement } = m_fonctions_marches_publics_noyau_departements;
+const { nomDepartement, departementConnu } = m_fonctions_marches_publics_noyau_departements;
 const { normaliserNom } = m_fonctions_entreprises_noyau_etat_entreprises;
-const { filtrerAvis, testerMots, normaliserMot, trierSuivis, dateDepassee, filtresAttribuesVides, filtrerAttribues, regrouper, aRenouveler, enProcedure, classementVous, PERIODES } = m_fonctions_marches_publics_noyau_marches;
+const { filtrerAvis, testerMots, normaliserMot, trierSuivis, dateDepassee, filtresAttribuesVides, filtrerAttribues, regrouper, aRenouveler, enProcedure, classementVous, PERIODES, NATURES, LIMITES_MARCHES } = m_fonctions_marches_publics_noyau_marches;
 
 const sansVide = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)));
 /** Nombre de mots qu'un seul appel à `tester_mots` peut essayer. */
@@ -10024,6 +10072,47 @@ const PROPOSER_MARCHES = {
   }
 };
 
+/**
+ * Critères que l'agent de recherche remplit (page Recherche, étape 1 des agents) : mots-clés et mots à exclure remplacés,
+ * départements et natures remplacés seulement s'ils sont donnés. Rien n'est lancé : le patron vérifie, puis clique sur
+ * « Chercher les marchés ».
+ */
+function criteresRemplis(c, i) {
+  const liste = (v) => (Array.isArray(v) ? v : []).map(normaliserMot).filter(Boolean);
+  const deps = Array.isArray(i.departements) ? i.departements.map((x) => String(x).trim().toUpperCase().replace(/^(\d)$/, '0$1')).filter(Boolean) : null;
+  return {
+    ...c,
+    mots: liste(i.mots),
+    exclus: liste(i.exclus),
+    departements: deps && deps.length ? deps : c.departements,
+    toute: typeof i.toute === 'boolean' ? i.toute : deps && deps.length ? false : c.toute,
+    natures: Array.isArray(i.natures) && i.natures.length ? NATURES.filter((n) => i.natures.includes(n)) : c.natures
+  };
+}
+
+/**
+ * Modifications appliquées sans carte : `remplir` (vrai) les distingue des propositions. L'agent de recherche remplit les
+ * filtres de la recherche en cours, que le patron voit, corrige et lance lui-même (rien n'est enregistré ni lancé).
+ */
+const REMPLIR_MARCHES = {
+  remplir_filtres: {
+    remplir: true,
+    verifier: (_etat, i, err) => {
+      const mots = (Array.isArray(i.mots) ? i.mots : []).map(normaliserMot).filter(Boolean);
+      const deps = Array.isArray(i.departements) ? i.departements.map((x) => String(x).trim().toUpperCase().replace(/^(\d)$/, '0$1')).filter(Boolean) : [];
+      if (!mots.length && !deps.length && i.toute !== true) return err.filtresVides;
+      if (mots.length > LIMITES_MARCHES.mots || (Array.isArray(i.exclus) && i.exclus.length > LIMITES_MARCHES.mots)) return err.tropDeMots(LIMITES_MARCHES.mots);
+      const inconnus = deps.filter((x) => !departementConnu(x));
+      if (inconnus.length) return err.departementsInconnus(inconnus);
+      if (deps.length > LIMITES_MARCHES.departements) return err.tropDeDepartements(LIMITES_MARCHES.departements);
+    },
+    appliquer: (etat, i, cr) => {
+      const k = etat.marches.changerCriteres(criteresRemplis(etat.marches.criteres(), i));
+      return { compteRendu: cr.filtresRemplis(k.mots, k.exclus, k.toute ? [] : k.departements), compte: { mots: k.mots.length, exclus: k.exclus.length, departements: k.departements.length, toute: k.toute } };
+    }
+  }
+};
+
 /** Tout ce que les pages Marchés publics permettent à l'IA de citer. */
 function lisibleMarches(etat, tx) {
   const d = etat.donnees; const M = tx.marches;
@@ -10036,7 +10125,7 @@ function lisibleMarches(etat, tx) {
     JSON.stringify(d.marches.attribues.map((m) => marcheLisible(m, M)))
   ];
 }
-return { LIRE_MARCHES, PROPOSER_MARCHES, lisibleMarches };
+return { LIRE_MARCHES, PROPOSER_MARCHES, REMPLIR_MARCHES, lisibleMarches };
 })();
 
 /* fonctions/actualites/noyau/outils-brief.js */
@@ -10208,7 +10297,8 @@ const m_fonctions_assistant_noyau_outils = (() => {
  * - `LIRE` : fonctions de lecture ; les valeurs sont mises en forme comme à l'écran, pour que les chiffres
  *   recopiés par l'IA se vérifient.
  * - `PROPOSER` : pour chaque modification, `verifier` (erreur à renvoyer à l'IA, ou rien), `decrire` (ce que
- *   la carte de proposition affiche) et `appliquer` (au clic du patron seulement).
+ *   la carte de proposition affiche) et `appliquer` (au clic du patron seulement). Exception : une entrée marquée
+ *   `remplir` (les filtres de la recherche de marchés, que le patron vérifie puis lance lui-même) s'applique sans carte.
  * - `referentielDe` : tout ce qu'un texte de l'IA a le droit de citer.
  */
 const { dateLongue, montant, montantCourt, pourcent } = m_interface_formats;
@@ -10217,7 +10307,7 @@ const { trierFil } = m_fonctions_actualites_noyau_fil;
 const { ventesDe, ventesEnCours, enRetard, dateValide } = m_fonctions_entreprises_noyau_ventes;
 const { creerReferentiel } = m_fonctions_assistant_noyau_verification;
 const { OFFRE_NEGOCIATION_GROUPEE } = m_coeur_src_offre_negociation;
-const { LIRE_MARCHES, PROPOSER_MARCHES, lisibleMarches } = m_fonctions_marches_publics_noyau_outils_marches;
+const { LIRE_MARCHES, PROPOSER_MARCHES, REMPLIR_MARCHES, lisibleMarches } = m_fonctions_marches_publics_noyau_outils_marches;
 const { LIRE_BRIEF, lisibleBrief } = m_fonctions_actualites_noyau_outils_brief;
 const { LIRE_COUTS, PROPOSER_COUTS, lisibleCouts } = m_fonctions_couts_noyau_outils_couts;
 
@@ -10397,6 +10487,7 @@ const PROPOSER = {
     appliquer: (etat, i, cr) => { const v = venteDe(etat, i).vente; etat.planifierAction(v.id, { type: String(i.type).trim(), date: i.date }); return cr.action(v.entreprise, String(i.type).trim(), dateLongue(i.date)); }
   },
   ...PROPOSER_MARCHES,
+  ...REMPLIR_MARCHES,
   ...PROPOSER_COUTS
 };
 
@@ -11654,7 +11745,7 @@ function creerAssistant(o) {
    * `valeurs` : ce que le patron a rempli sur la carte (son numéro de téléphone), ajouté à l'entrée de l'IA au clic.
    * @param {string[]} faits comptes rendus à redire à l'IA au message suivant
    */
-  const outilsDeProposition = (surProposition, faits, surRecherche) => C.PROPOSITIONS.map((def) => {
+  const outilsDeProposition = (surProposition, faits, surRecherche, surRemplissage) => C.PROPOSITIONS.map((def) => {
     const p = PROPOSER[def.name];
     return {
       ...def,
@@ -11662,6 +11753,13 @@ function creerAssistant(o) {
         const i = entree || {};
         const erreur = p.verifier(etat, i, C.ERREURS, { dits, photo });
         if (erreur) throw new Error(erreur);
+        // Filtres de la recherche de marchés (agent de recherche) : remplis tout de suite, sous les yeux du patron, qui
+        // les vérifie puis lance lui-même la recherche ; rien n'est enregistré ni lancé.
+        if (p.remplir) {
+          const r = p.appliquer(etat, i, C.COMPTES_RENDUS);
+          if (surRemplissage) surRemplissage(r.compte);
+          return { statut: C.PHRASES.filtresRemplis, filtres: r.compteRendu };
+        }
         // Ajout d'une entreprise (règle D6) : la carte lit d'abord le registre des entreprises ; rien n'entre sans SIREN.
         if (p.registre) {
           const roles = i.roles;
@@ -11792,7 +11890,8 @@ function creerAssistant(o) {
       return {
         /**
          * @param {string} question
-         * @param {{surLecture?: (outil: string) => void, surTexte?: (texte: string) => void, surProposition?: Function, surDebut?: (echange: string) => void, signal?: AbortSignal}} [e]
+         * @param {{surLecture?: (outil: string) => void, surTexte?: (texte: string) => void, surProposition?: Function, surRemplissage?: Function, surDebut?: (echange: string) => void, precision?: string, signal?: AbortSignal}} [e]
+         *   `surRemplissage` : filtres de la recherche remplis par l'agent ; `precision` : phrase pour l'IA avant la question, non montrée
          * @returns {Promise<{texte: string, lus: string[], aVerifier: string[], echange: string}>}
          */
         async envoyer(question, e = {}) {
@@ -11835,12 +11934,14 @@ function creerAssistant(o) {
           // La page où il écrit est dite dès qu'il y a un historique ; elle reste notée pour les questions suivantes.
           const page = `${C.PHRASES.pageEcrite(nomDeLaPage(ici))}\n`;
           const rappel = faits.length ? `${C.PHRASES.depuis(faits.splice(0))}\n\n` : '';
-          const corps = `${C.PHRASES.patron(question)}${images.length ? `\n${C.PHRASES.photos(images.length)}` : ''}${pieces.map((x) => `\n\n${C.PHRASES.piece(x.nom, x.texte)}`).join('')}`;
+          // Orientation choisie par le patron sous la conversation (« Analyser : Sur ma recherche / Analyse générale »).
+          const precision = e.precision ? `${e.precision}\n` : '';
+          const corps = `${precision}${C.PHRASES.patron(question)}${images.length ? `\n${C.PHRASES.photos(images.length)}` : ''}${pieces.map((x) => `\n\n${C.PHRASES.piece(x.nom, x.texte)}`).join('')}`;
           const contenu = `${suite}${rappel}${page}${corps}`;
           historique.push({ role: 'user', content: `${debut}${suite}${rappel}${relu.echanges.length || relu.resume ? page : ''}${corps}` });
           const outils = [
             ...outilsDeLecture((nom) => { if (!lus.includes(nom)) lus.push(nom); if (e.surLecture) e.surLecture(nom); }),
-            ...outilsDeProposition(e.surProposition || (() => {}), faits, e.surRecherche || null),
+            ...outilsDeProposition(e.surProposition || (() => {}), faits, e.surRecherche || null, e.surRemplissage || null),
             ...outilsDeCompetence(contexte, e, appels, noms, question),
             ...outilsDuSocle((nom) => { if (!lus.includes(nom)) lus.push(nom); if (e.surLecture) e.surLecture(nom); }, e)
           ].filter(garder);
@@ -13013,14 +13114,84 @@ function etiqueterTableaux(racine) {
 return { etiqueter, etiqueterTableaux };
 })();
 
+/* fonctions/assistant/ui/agent.js */
+const m_fonctions_assistant_ui_agent = (() => {
+'use strict';
+/**
+ * Habillage « agent » du bloc d'IA (étape 1 des agents, maquette validée par le fondateur le 2 décembre 2026) : un
+ * bandeau en haut de la boîte, avec l'étoile de l'IA qui tourne, le nom de l'agent en gras et une courte phrase, et une
+ * couleur par agent (variables CSS posées sur la boîte : bouton d'envoi, étoiles des questions proposées, bordure,
+ * bandeau clair). La boîte elle-même ne change pas (`chat.js`).
+ * Une boîte « réduisible » peut ne montrer que son bandeau (« Ouvrir ▾ ») ; un clic l'ouvre (« Réduire ▴ »). L'état est
+ * gardé pour la visite, par page. Une question posée par la page (« Analyser ») ou une demande reprise d'une autre page
+ * ouvre la boîte.
+ */
+const { creer, html, brut } = m_interface_ui_dom;
+
+/** Classe de couleur de chaque agent (palette validée ; les couleurs sont dans `interface/styles.css`). */
+const AGENTS = Object.freeze({
+  central: 'ag-central',
+  veille: 'ag-veille',
+  commercial: 'ag-commercial',
+  marches: 'ag-marches',
+  achats: 'ag-achats'
+});
+
+/** État réduit ou ouvert de chaque boîte réduisible, pour la visite (clé : la page). */
+const REDUITS = new Map();
+
+/**
+ * @param {{element: HTMLElement, demander?: Function, remplir?: Function}} chat bloc d'IA (`creerChat`)
+ * @param {object} o
+ * @param {keyof AGENTS} o.agent couleur de l'agent
+ * @param {string} o.nom nom de l'agent, en gras
+ * @param {string} o.phrase courte phrase après le nom
+ * @param {{ouvrir: string, reduire: string}} o.tx textes `TX.ia.agent`
+ * @param {{cle: string, defaut?: boolean}} [o.reduisible] la boîte peut se réduire à son bandeau (réduite par défaut)
+ * @returns {{bandeau: HTMLElement, ouvrir: () => void, reduire: () => void, estReduit: () => boolean}}
+ */
+function habillerAgent(chat, o) {
+  const el = chat.element;
+  const classe = AGENTS[o.agent] || AGENTS.central;
+  el.classList.add('agent', classe);
+  const contenu = html`<span class="agst" aria-hidden="true"></span><b class="agn">${o.nom}</b> <small class="agp">${o.phrase}</small>`;
+  const bandeau = o.reduisible
+    ? creer(html`<button type="button" class="agh" aria-expanded="true">${brut(contenu)} <span class="agch"></span></button>`)
+    : creer(html`<div class="agh">${brut(contenu)}</div>`);
+  el.prepend(bandeau);
+  const fleche = bandeau.querySelector('.agch');
+  const estReduit = () => el.classList.contains('reduit');
+  function poser(reduit) {
+    if (!o.reduisible) return;
+    el.classList.toggle('reduit', reduit);
+    bandeau.setAttribute('aria-expanded', String(!reduit));
+    fleche.textContent = reduit ? o.tx.ouvrir : o.tx.reduire;
+    REDUITS.set(o.reduisible.cle, reduit);
+  }
+  if (o.reduisible) {
+    poser(REDUITS.has(o.reduisible.cle) ? REDUITS.get(o.reduisible.cle) : o.reduisible.defaut !== false);
+    bandeau.onclick = () => poser(!estReduit());
+    // Une question préparée par la page ou une demande reprise d'une autre page ouvre la boîte.
+    for (const k of ['demander', 'remplir']) {
+      const f = chat[k];
+      if (typeof f === 'function') chat[k] = (...a) => { poser(false); return f(...a); };
+    }
+  }
+  return { bandeau, ouvrir: () => poser(false), reduire: () => poser(true), estReduit };
+}
+return { AGENTS, habillerAgent };
+})();
+
 /* fonctions/marches-publics/ui/marches-commun.js */
 const m_fonctions_marches_publics_ui_marches_commun = (() => {
 'use strict';
 /**
  * Morceaux communs aux pages Marchés publics et Réglages : champ de mots-clés, champ de zone (départements), nom
- * d'entreprise avec lien vers sa fiche, échéance d'une date limite, résumé d'une recherche, bandeau avec « Annuler ».
+ * d'entreprise avec lien vers sa fiche, échéance d'une date limite, résumé d'une recherche, bandeau avec « Annuler »,
+ * agent d'analyse des pages Recherches enregistrées, Marchés suivis et Marchés attribués.
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { nomDepartement, proposerDepartements } = m_fonctions_marches_publics_noyau_departements;
 const { joursEntre, normaliserMot } = m_fonctions_marches_publics_noyau_marches;
 const { dateCourte, heure } = m_interface_formats;
@@ -13200,7 +13371,30 @@ function etatLecture(l, tx) {
   const sources = l.sources.map((s) => (s.miseAJour ? P.miseAJour(s.nom, dateCourte(s.miseAJour)) : s.nom)).join(' ; ');
   return { texte: P.lu(sources, l.le ? `${dateCourte(l.le)} à ${heure(l.le)}` : ''), erreur: false };
 }
-return { nomLie, echeanceDe, celluleDate, zoneTexte, resumeRecherche, naturesTexte, creerChampMots, creerChampZone, bandeau, etatLecture };
+
+/**
+ * Agent d'analyse (étape 1 des agents) : la boîte de l'IA reste en haut de la page, réduite à son bandeau par défaut.
+ * Ouverte, une ligne « Analyser : Sur ma recherche / Analyse générale » oriente ce qui est dit à l'IA avant chaque
+ * question (`precision`).
+ * @param {{element: HTMLElement}} chat bloc d'IA (`creerChat`) @param {object} tx textes
+ * @param {{recherche: string, generale: string}} phrases phrases pour l'IA (`PHRASES.porteeRecherche`, `porteeGenerale`)
+ * @param {string} cle page (état réduit gardé pour la visite)
+ * @returns {{precision: () => string}}
+ */
+function agentDAnalyse(chat, tx, phrases, cle) {
+  const A = tx.marches.agents;
+  habillerAgent(chat, { agent: 'marches', nom: A.analyse.nom, phrase: A.analyse.phrase, tx: tx.ia.agent, reduisible: { cle } });
+  let portee = 'recherche';
+  const ligne = creer(html`<div class="agportee fchips" role="group" aria-label="${A.portee.libelle}"><span>${A.portee.libelle}</span>${['recherche', 'generale'].map((p) => brut(html`<button type="button" class="chip${p === portee ? ' f' : ''}" data-portee="${p}" aria-pressed="${String(p === portee)}">${A.portee[p]}</button>`))}</div>`);
+  const formulaire = chat.element.querySelector('form.clf');
+  formulaire.parentNode.insertBefore(ligne, formulaire);
+  deleguer(ligne, 'click', '[data-portee]', (b) => {
+    portee = b.dataset.portee;
+    for (const x of ligne.querySelectorAll('[data-portee]')) { const on = x === b; x.classList.toggle('f', on); x.setAttribute('aria-pressed', String(on)); }
+  });
+  return { precision: () => (portee === 'generale' ? phrases.generale : phrases.recherche) };
+}
+return { nomLie, echeanceDe, celluleDate, zoneTexte, resumeRecherche, naturesTexte, creerChampMots, creerChampZone, bandeau, etatLecture, agentDAnalyse };
 })();
 
 /* fonctions/entreprises/ui/fraicheur.js */
@@ -13808,6 +14002,9 @@ function messageErreur(tx, code) { return tx.erreurs[code] || tx.erreurs.autre; 
  *   par défaut, `assistant.gratuit`
  * @param {object} [o.joindre] textes du bouton « Joindre une facture en PDF » (et photo) : un PDF est lu dans la page
  *   (`noyau/pdf-texte.js`) et son texte part avec la question ; une photo part telle quelle si l'IA sait les lire
+ * @param {(compte: object) => {fort: string, suite: string}|null} [o.surRemplissage] filtres de la page remplis par
+ *   l'agent (`remplir_filtres`) : la page se met à jour et rend la ligne de confirmation écrite sous la réponse
+ * @param {() => string} [o.precision] phrase pour l'IA avant chaque question, non montrée (orientation choisie par le patron)
  */
 /** Fichiers joints à une question, au plus (même limite que l'assistant). */
 const MAX_PHOTOS = 3;
@@ -14008,7 +14205,12 @@ function creerChat(o) {
         surTexte: (texte) => { finAttente(); if (etat.textContent === attente) etat.hidden = true; flux.pousser(texte); },
         surProposition: (p) => carteDeProposition(zoneProps, p),
         surRecherche: (x) => cartesDeRecherche(zoneProps, x),
-        surOrientation: (x) => carteDOrientation(zoneProps, x)
+        surOrientation: (x) => carteDOrientation(zoneProps, x),
+        surRemplissage: (x) => {
+          const m = o.surRemplissage ? o.surRemplissage(x) : null;
+          if (m) zoneProps.appendChild(creer(html`<p class="agrep"><b>${m.fort}</b>${m.suite}</p>`));
+        },
+        ...(o.precision && o.precision() ? { precision: o.precision() } : {})
       });
       await flux.finir();
       finAttente();
@@ -14090,7 +14292,11 @@ function creerChat(o) {
   };
   champ.addEventListener('input', () => { ecriture++; finInvitation(); });
   arreter.onclick = () => { if (enCours) enCours.abort(); };
-  deleguer(el, 'click', '.clsug .chip:not([data-joindre])', (b) => { champ.classList.remove('propose'); remplirChamp(champ, b.textContent); });
+  // Une question proposée remplit le champ, sans envoyer ; celles marquées `data-envoyer` (« Plus large »…) partent tout de suite.
+  deleguer(el, 'click', '.clsug .chip:not([data-joindre])', (b) => {
+    if (b.hasAttribute('data-envoyer')) { finInvitation(); poser(b.textContent); return; }
+    champ.classList.remove('propose'); remplirChamp(champ, b.textContent);
+  });
   deleguer(el, 'click', '.cn', (b) => { if (o.surNom) o.surNom(b.dataset.nom); });
 
   // ——— historique gardé : les échanges des visites précédentes, avant le texte d'ouverture de cette visite ———
@@ -14142,6 +14348,17 @@ function creerChat(o) {
     demander(question, extra = {}) { if (!conversation || enCours) return false; montrerLeBas(); poser(question, [], extra); return true; },
     /** Prépare une question dans le champ (en gris tant que le patron n'y touche pas), sans prendre la main au clavier, et signale la flèche d'envoi. */
     proposer(texte) { if (!conversation || (champ.value && !champ.classList.contains('propose'))) return; champ.value = texte; champ.classList.add('propose'); envoyer.classList.add('invite'); },
+    /**
+     * Remplace les questions proposées sous le champ (même composant) ; `envoyer` : un clic pose la question tout de suite
+     * (« Plus large », « Plus précise », « Autres départements » après un remplissage des filtres).
+     */
+    changerQuestions(questions, { envoyer = false } = {}) {
+      const zone = el.querySelector('.clsug');
+      if (!zone) return;
+      for (const b of zone.querySelectorAll('.chip:not([data-joindre])')) b.remove();
+      zone.insertAdjacentHTML('beforeend', questions.map((q) => html`<button type="button" class="chip"${brut(envoyer ? ' data-envoyer' : '')}>${q}</button>`).join(''));
+      if (!conversation) for (const b of zone.querySelectorAll('.chip')) b.disabled = true;
+    },
     /** Écrit une question dans le champ, sans l'envoyer : le patron la complète ou l'envoie lui-même. */
     remplir(texte, { defiler = true } = {}) {
       champ.classList.remove('propose');
@@ -14892,7 +15109,7 @@ function creerPageEntreprises(c) {
     const B = tx.couts.bloc;
     const r = resumeCouts(d().couts, d().aujourdhui);
     const lignes = lignesCouts(r, B, tx.couts.sujets, dateLongue);
-    blocCouts.innerHTML = html`<div class="vx-c-t"><b>${B.titre}</b>${lignes.map((l) => brut(html`<span>${l}</span>`))}</div><button type="button" class="btn sm terre" data-route="${ROUTE_COUTS}">${r.factures ? B.ouvrir : B.deposer}</button>`;
+    blocCouts.innerHTML = html`<div class="vx-c-t"><b>${B.titre}</b>${lignes.map((l) => brut(html`<span>${l}</span>`))}</div><button type="button" class="btn sm" data-route="${ROUTE_COUTS}">${r.factures ? B.ouvrir : B.deposer}</button>`;
   }
 
   const amorcerAjout = () => chat.remplir(T.amorceAjout);
@@ -15365,13 +15582,16 @@ return { LIGNES_DERNIERS, creerPageDerniers };
 const m_fonctions_marches_publics_ui_page_marches_recherche = (() => {
 'use strict';
 /**
- * Page « Recherche » des marchés publics : le bloc d'IA (il propose des mots-clés que le patron applique d'un clic),
+ * Page « Recherche » des marchés publics : le bloc d'IA, habillé en « agent de recherche » (il remplit les filtres, le
+ * patron vérifie puis lance la recherche ; un repère « Rempli par l'agent » reste à côté du titre des filtres tant que le
+ * patron n'y touche pas),
  * les filtres de la recherche, puis les avis trouvés à la dernière recherche lancée (« Suivre », « Ignorer »)
  * et les mots fréquents pour affiner. Les filtres sont la recherche en cours (`etat.marches`) : la page Recherches
  * enregistrées et l'IA les changent aussi. Les avis affichés ne changent qu'au clic sur « Chercher les marchés ».
  */
 const { creer, html, brut, deleguer, lienExterne } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { creerChampMots, creerChampZone, nomLie, celluleDate, bandeau, etatLecture } = m_fonctions_marches_publics_ui_marches_commun;
 const { NATURES, TRIS, aUneZone, filtrerAvis, motsFrequents } = m_fonctions_marches_publics_noyau_marches;
 const { MARCHES } = m_fonctions_commun_routes;
@@ -15391,19 +15611,26 @@ function creerPageRecherche(c) {
     assistant, tx: tx.ia, classe: 'pn clb hero', champ: R.champ, questions: R.questions, icone: 'etoile',
     outils: c.competence.OUTILS_DES_PAGES.marchesRecherche,
     contexte: () => c.competence.CONTEXTES.marchesRecherche(),
-    surNom: c.allerFiche
+    surNom: c.allerFiche,
+    surRemplissage: (compte) => remplisParLAgent(compte)
   });
+  habillerAgent(chat, { agent: 'marches', nom: M.agents.recherche.nom, phrase: M.agents.recherche.phrase, tx: tx.ia.agent });
 
   const filtres = creer(html`<div class="pn r-liste mp-filtres">
-    <div class="r-h"><h2>${R.filtresTitre}</h2><span class="r-outils"><button type="button" class="lk" data-enregistrer>${R.enregistrer}</button></span></div>
+    <div class="r-h"><h2>${R.filtresTitre}</h2><span class="agmarque ag-marches" hidden>${R.rempli.marque}</span></div>
     <div class="mp-grille"></div>
     <div class="mp-ligne">
       <div class="mp-champ"><span class="mp-l">${R.nature}</span><div class="fchips mp-natures">${NATURES.map((n) => brut(html`<button type="button" class="chip" data-nature="${n}" aria-pressed="false">${M.natures[n]}</button>`))}</div></div>
       <label class="mp-champ"><span class="mp-l">${R.tri}</span><select data-tri>${TRIS.map((t) => brut(html`<option value="${t}">${R.tris[t]}</option>`))}</select></label>
     </div>
-    <div class="pr-pied"><span class="pr-msg" role="status"></span><button type="button" class="btn p" data-chercher>${R.chercher}</button></div>
+    <div class="pr-pied"><span class="pr-msg" role="status"></span><button type="button" class="btn" data-enregistrer>${R.enregistrer}</button><button type="button" class="btn p" data-chercher>${R.chercher}</button></div>
   </div>`);
   const grille = filtres.querySelector('.mp-grille');
+  const marque = filtres.querySelector('.agmarque');
+  /** Critères tels que l'agent les a remplis ; toute autre modification efface le repère « Rempli par l'agent ». */
+  let rempli = null;
+  /** Jusqu'à quand les étiquettes redessinées jouent leur animation d'arrivée (remplissage par l'agent). */
+  let arrivee = 0;
   const message = filtres.querySelector('.pr-msg');
   const criteres = () => mk().criteres();
   const changer = (modif) => mk().changerCriteres({ ...criteres(), ...modif });
@@ -15425,7 +15652,7 @@ function creerPageRecherche(c) {
   el.append(chat.element, filtres, resultats);
 
   const ligne = (a, suivi) => html`<tr>
-    <td class="mp-titre"><span class="mp-tt" title="${a.objet || a.titre}">${a.titre}</span><span class="r-s">${brut(nomLie(etat, tx, { nom: a.acheteur }))} · ${a.source}</span></td>
+    <td class="mp-titre"><span class="mp-tt mp-clamp" title="${a.objet && a.objet !== a.titre ? `${a.titre}\n${a.objet}` : a.titre}">${a.titre}</span><span class="r-s">${brut(nomLie(etat, tx, { nom: a.acheteur }))} · ${a.source}</span></td>
     <td class="nw">${a.departement}</td>
     ${brut(celluleDate(a.dateLimite, d().aujourdhui, tx))}
     <td class="num nw">${a.montant != null ? montantCourt(a.montant) : brut(html`<span class="r-an">${M.sansMontant}</span>`)}</td>
@@ -15441,6 +15668,18 @@ function creerPageRecherche(c) {
     champZone.remplir(k);
     for (const b of filtres.querySelectorAll('[data-nature]')) { const on = k.natures.includes(b.dataset.nature); b.classList.toggle('f', on); b.setAttribute('aria-pressed', String(on)); }
     filtres.querySelector('[data-tri]').value = k.tri;
+    if (rempli && rempli !== JSON.stringify(k)) rempli = null;
+    marque.hidden = !rempli;
+    if (Date.now() < arrivee) for (const x of filtres.querySelectorAll('.mp-grille .mp-mot, [data-nature].f')) x.classList.add('mp-arrive');
+  }
+
+  /** Filtres remplis par l'agent : ils arrivent avec une animation, le repère s'affiche, les questions proposées changent. */
+  function remplisParLAgent(compte) {
+    rempli = JSON.stringify(criteres());
+    arrivee = Date.now() + 300;
+    dessinerFiltres();
+    chat.changerQuestions(R.questionsApresRemplissage, { envoyer: true });
+    return { fort: R.rempli.fort, suite: R.rempli.suite(compte) };
   }
 
   function dessinerResultats() {
@@ -15535,7 +15774,7 @@ const m_fonctions_marches_publics_ui_page_marches_enregistrees = (() => {
  */
 const { creer, html, deleguer } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
-const { resumeRecherche, zoneTexte, naturesTexte, bandeau } = m_fonctions_marches_publics_ui_marches_commun;
+const { resumeRecherche, zoneTexte, naturesTexte, bandeau, agentDAnalyse } = m_fonctions_marches_publics_ui_marches_commun;
 const { filtrerAvis } = m_fonctions_marches_publics_noyau_marches;
 const { MARCHES } = m_fonctions_commun_routes;
 const { dateCourte } = m_interface_formats;
@@ -15560,8 +15799,10 @@ function creerPageEnregistrees(c) {
     assistant, tx: tx.ia, classe: 'pn clb hero', champ: E.champ, questions: E.questions, icone: 'etoile',
     outils: c.competence.OUTILS_DES_PAGES.marchesEnregistrees,
     contexte: () => c.competence.CONTEXTES.marchesEnregistrees(),
-    surNom: c.allerFiche
+    surNom: c.allerFiche,
+    precision: () => analyse.precision()
   });
+  const analyse = agentDAnalyse(chat, tx, { recherche: c.competence.PHRASES.porteeRecherche, generale: c.competence.PHRASES.porteeGenerale }, 'marches-enregistrees');
   el.insertBefore(chat.element, el.querySelector('.r-liste'));
   const corps = el.querySelector('tbody');
   const info = bandeau(el.querySelector('.ac-fait'));
@@ -15734,7 +15975,7 @@ const m_fonctions_marches_publics_ui_page_marches_suivis = (() => {
  */
 const { creer, html, brut, deleguer, lienExterne } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
-const { nomLie, celluleDate, bandeau } = m_fonctions_marches_publics_ui_marches_commun;
+const { nomLie, celluleDate, bandeau, agentDAnalyse } = m_fonctions_marches_publics_ui_marches_commun;
 const { ETAPES_SUIVI, ETAPES_A_REMETTRE, trierSuivis, filtrerSuivis, dateDepassee, LIMITES_MARCHES } = m_fonctions_marches_publics_noyau_marches;
 const { MARCHES } = m_fonctions_commun_routes;
 const { nomDepartement } = m_fonctions_marches_publics_noyau_departements;
@@ -15762,8 +16003,10 @@ function creerPageSuivis(c) {
     assistant, tx: tx.ia, classe: 'pn clb hero', champ: S.champ, questions: S.questions, icone: 'etoile', joindre: S.joindre,
     outils: c.competence.OUTILS_DES_PAGES.marchesSuivis,
     contexte: () => c.competence.CONTEXTES.marchesSuivis(),
-    surNom: c.allerFiche
+    surNom: c.allerFiche,
+    precision: () => analyse.precision()
   });
+  const analyse = agentDAnalyse(chat, tx, { recherche: c.competence.PHRASES.porteeRecherche, generale: c.competence.PHRASES.porteeGenerale }, 'marches-suivis');
   const alerte = creer(html`<div class="mp-alerte" role="status" hidden></div>`);
   const panneau = creer(html`<div class="pn r-liste">
     <div class="r-h"><h2>${S.titre}</h2><span class="r-outils"><button type="button" class="lk r-filtrer" aria-expanded="false"></button></span></div>
@@ -15959,7 +16202,7 @@ const m_fonctions_marches_publics_ui_page_marches_attribues = (() => {
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
-const { creerChampMots, creerChampZone, nomLie, zoneTexte, bandeau, etatLecture } = m_fonctions_marches_publics_ui_marches_commun;
+const { creerChampMots, creerChampZone, nomLie, zoneTexte, bandeau, etatLecture, agentDAnalyse } = m_fonctions_marches_publics_ui_marches_commun;
 const { VUES_ATTRIBUES, PERIODES, filtresAttribuesVides, filtresAttribuesValides, filtrerAttribues, regrouper, aRenouveler, enProcedure, classementVous } = m_fonctions_marches_publics_noyau_marches;
 const { lireMontant } = m_fonctions_commun_etat;
 const { faitsAcheteur } = m_fonctions_marches_publics_noyau_analyse_marche;
@@ -15985,8 +16228,10 @@ function creerPageAttribues(c) {
     assistant, tx: tx.ia, classe: 'pn clb hero', champ: A.champ, questions: A.questions, icone: 'etoile',
     outils: c.competence.OUTILS_DES_PAGES.marchesAttribues,
     contexte: () => c.competence.CONTEXTES.marchesAttribues(resume()),
-    surNom: c.allerFiche
+    surNom: c.allerFiche,
+    precision: () => analyse.precision()
   });
+  const analyse = agentDAnalyse(chat, tx, { recherche: c.competence.PHRASES.porteeRecherche, generale: c.competence.PHRASES.porteeGenerale }, 'marches-attribues');
   const duo = creer(html`<div class="r-duo">
     <div class="r-tabs" role="tablist">${VUES_ATTRIBUES.map((v) => brut(html`<button type="button" role="tab" data-vue="${v}">${A.vues[v]}</button>`))}</div>
     <div class="pn r-liste">
@@ -16032,7 +16277,7 @@ function creerPageAttribues(c) {
   const nom = (o) => nomLie(etat, tx, o);
   const T = M.analyse.acheteur;
   /** Nom de l'acheteur suivi de « ✦ Analyser », sur la même ligne (seulement si l'IA répond dans la page). */
-  const acheteur = (n) => html`${brut(nom({ nom: n }))}${chat.disponible ? brut(html` <button type="button" class="lk mp-analyser-a" data-analyser-acheteur="${n}" title="${T.titre(n)}"><span class="etoile"></span>${T.bouton}</button>`) : ''}`;
+  const acheteur = (n) => html`${brut(nom({ nom: n }))}${chat.disponible ? brut(html` <button type="button" class="lk mp-analyser-a ag-marches" data-analyser-acheteur="${n}" title="${T.titre(n)}"><span class="etoile"></span>${T.bouton}</button>`) : ''}`;
   const argent = (n) => (n != null ? montantCourt(n) : M.sansMontant);
   const tete = (cols) => html`<tr>${cols.map(([t, num]) => brut(html`<th${brut(num ? ' class="num"' : '')}>${t}</th>`))}</tr>`;
   const vide = (n, texte) => html`<tr><td colspan="${n}" class="vide-t">${texte}</td></tr>`;
@@ -17560,7 +17805,7 @@ const { CONSIGNE_COMMUNE, consigneRechercheSource } = m_coeur_src_consignes_socl
  * entreprises (cohérent avec `HORS_ROLE`, décision 112) ; Marchés suivis, le dossier de consultation se joint par le bouton
  * « Joindre le dossier de consultation (PDF) ». Socle : l'index INSEE n'est plus annoncé (`lire_indice` retiré).
  */
-const VERSION_CONSIGNES = '1.6.0';
+const VERSION_CONSIGNES = '1.7.0';
 
 /**
  * Une action conseillée par l'IA dit qui agit (relevé du fondateur du 27 novembre) : jamais « Action : » seul.
@@ -17668,7 +17913,7 @@ const ROLES_DES_PAGES = {
   entreprises: () => 'Le patron est sur la Vue d’ensemble, la page d’accueil de son cockpit. Votre rôle : lui dire, en une lecture, ce qui a changé chez ses entreprises et ce qu’il doit faire. Lisez ses entreprises avec lire_entreprises et les actualités avec lire_fil ; pour un tour d’horizon, classez les risques avant les opportunités. Un fait déjà ancien se présente avec sa date, jamais comme une nouvelle. Une entreprise qu’il ne suit pas n’est citée que si les données en parlent.',
   fiche: (nom) => `Le patron est sur la fiche de l’entreprise ${nom} : quand il dit « cette société » ou ne nomme pas d’entreprise, il parle d’elle. Commencez par lire sa fiche et ses actualités avec les fonctions. Quand il demande une analyse, agissez comme un analyste financier : résumez la situation financière de la société, ses forces, ses faiblesses et les points à surveiller. Citez les chiffres avec leur année et faites les calculs utiles. Si les comptes sont anciens ou incomplets, dites-le, tenez-en compte et expliquez ce que vous voyez malgré tout. Pour le risque d’impayé, appuyez-vous sur l’encours saisi par le patron. Ne nommez jamais un dirigeant ni aucune personne.`,
   actions: () => 'Le patron est sur sa page Actions : ses prochaines actions commerciales, une par vente en cours. Votre rôle : l’aider à choisir sa prochaine action et à la préparer. Lisez d’abord ses ventes avec lire_ventes, et les fiches des entreprises concernées si besoin. Classez les ventes par urgence (action en retard, date proche, montant). Pour préparer un appel ou un message, appuyez-vous seulement sur les faits de la vente et de la fiche ; le patron envoie lui-même, vous n’écrivez jamais au client à sa place. Pour planifier ou changer une action, utilisez proposer_action, avec le type et la date qu’il a donnés. N’inventez aucun contact, aucun montant, aucune date.',
-  marchesRecherche: () => 'Le patron est sur la page Recherche des marchés publics : il cherche les avis ouverts qui correspondent à son activité. Votre rôle : trouver les mots-clés qui ramènent ces avis. Partez de la description de son activité (lire_entreprises) : l’activité peut être décrite à plusieurs endroits (description enregistrée, activité au registre) ; croisez-les, mais ce que le patron a décrit doit toujours se retrouver dans les mots-clés. Lisez la recherche en cours et les avis trouvés avec lire_avis. Essayez des mots avec tester_mots (un mot-clé cherche le début d’un mot du titre ou de l’objet, sans accents ni majuscules). Quand le patron décrit son activité ou demande de changer ses mots-clés, proposez les changements avec proposer_filtres, une seule fois par réponse : seulement des mots qui ont trouvé au moins un avis, et écrivez-les dans votre réponse. Quand il demande seulement quels avis lui correspondent, ne proposez rien. Dites pourquoi un avis correspond à son activité. Vous ne lancez aucune recherche vous-même.',
+  marchesRecherche: () => 'Le patron est sur la page Recherche des marchés publics : il cherche les avis ouverts qui correspondent à son activité. Vous êtes son agent de recherche : vous remplissez les filtres de sa recherche, il la lance. Partez de la description de son activité (lire_entreprises) : l’activité peut être décrite à plusieurs endroits (description enregistrée, activité au registre) ; croisez-les, mais ce que le patron a décrit doit toujours se retrouver dans les mots-clés. Lisez la recherche en cours et les avis trouvés avec lire_avis. Vous pouvez essayer des mots avec tester_mots (un mot-clé cherche le début d’un mot du titre ou de l’objet, sans accents ni majuscules). Quand le patron décrit ce qu’il cherche ou son activité, donne une zone, ou demande de changer ses filtres, remplissez les filtres avec remplir_filtres, une seule fois par réponse : mots-clés, mots à exclure, départements s’il dit une zone (une région donne tous ses départements), nature seulement s’il la dit. « Plus large » : des mots plus généraux et moins de mots exclus ; « Plus précise » : des mots plus précis ; « Autres départements » : les départements voisins, ou ceux qu’il indique. Puis répondez en une ou deux phrases : pourquoi ces choix, sans recopier les filtres. Quand il pose une autre question (quels avis lui correspondent, une analyse), répondez sans toucher aux filtres, et dites pourquoi un avis correspond à son activité. Vous ne lancez jamais la recherche vous-même : il vérifie les filtres, puis clique sur Chercher les marchés.',
   marchesEnregistrees: () => 'Le patron est sur la page de ses recherches de marchés publics enregistrées. Votre rôle : lui dire quelles recherches sont utiles et lesquelles revoir. Lisez-les avec lire_recherches (mots-clés, zone, nombre d’avis trouvés) et la description de son activité avec lire_entreprises. Pour changer les mots d’une recherche, il la lance d’abord (elle devient la recherche en cours) ; vous proposez alors les changements avec proposer_filtres. Vous ne supprimez aucune recherche.',
   marchesSuivis: () => 'Le patron est sur la page de ses marchés publics suivis. Votre rôle : lui dire sur quel marché avancer et si un marché mérite son temps. Lisez-les d’abord avec lire_suivis : quoi faire en premier, quelles dates limites approchent, où il en est. Citez chaque marché par son titre et son acheteur, avec son étape et sa date limite. Si le dossier de consultation n’est pas joint, proposez-lui de le joindre avec le bouton « Joindre le dossier de consultation (PDF) », sous le champ, pour une analyse plus précise. S’il est joint, appuyez chaque raison sur le dossier, en citant la page quand elle est indiquée. Ne promettez jamais une chance de gagner, et ne donnez pas de conseil juridique.',
   marchesAttribues: (filtres) => `Le patron est sur la page des marchés publics attribués (DECP) ; filtres affichés : ${filtres}. Votre rôle : montrer qui gagne quoi, chez quels acheteurs, et quels marchés reviennent bientôt. Lisez-les avec lire_attribues, avec les mêmes filtres : qui gagne, à quels montants, chez quels acheteurs, avec combien d’offres, lesquels reviennent bientôt. Le nombre d’offres reçues mesure la concurrence : une seule offre, c’est la plus faible. Une fin de marché est une estimation calculée à partir de sa durée : dites-le. Pour les marchés gagnés par une entreprise précise, suivie ou non, passez son nom ou son SIREN dans titulaire ; pour une entreprise suivie, lisez aussi sa fiche. Si lire_attribues rend plusieurs noms à choisir, montrez-les et demandez « Laquelle voulez-vous ? » avant de répondre. Si lire_attribues rend aConfirmer (un seul titulaire porte exactement ce nom, mais sans SIREN publié), répondez sous ce nom, dites au patron que vous n’avez pas pu comparer les SIREN, et demandez-lui de confirmer ou d’infirmer que c’est bien l’entreprise qu’il cherche (ce n’est pas la sienne, sauf s’il l’a dit).`,
@@ -17860,7 +18105,8 @@ const OUTILS_DES_PAGES = {
   actions: [...OUTILS_ENTREPRISES, 'proposer_action', ORIENTER, ...NOMS_DU_SOCLE],
   role: [...OUTILS_ENTREPRISES, CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
   actualites: [...OUTILS_ENTREPRISES, 'lire_brief', ORIENTER, ...NOMS_DU_SOCLE],
-  marchesRecherche: [...OUTILS_MARCHES, ORIENTER, ...NOMS_DU_SOCLE],
+  // Agent de recherche (étape 1 des agents) : il remplit les filtres (`remplir_filtres`) au lieu de les proposer.
+  marchesRecherche: [...OUTILS_MARCHES.map((n) => (n === 'proposer_filtres' ? 'remplir_filtres' : n)), ORIENTER, ...NOMS_DU_SOCLE],
   marchesEnregistrees: [...OUTILS_MARCHES, ORIENTER, ...NOMS_DU_SOCLE],
   marchesSuivis: [...OUTILS_MARCHES, ORIENTER, ...NOMS_DU_SOCLE],
   marchesAttribues: [...OUTILS_MARCHES, ORIENTER, ...NOMS_DU_SOCLE],
@@ -17934,6 +18180,11 @@ const PHRASES = {
   sansTexte: '(propositions affichées)',
   selonConsigne: T.SELON_CONSIGNE,
   enAttente: 'proposé au patron, en attente de son clic sur Appliquer',
+  /** Agent de recherche des marchés (étape 1 des agents) : filtres remplis, recherche lancée par le patron. */
+  filtresRemplis: 'Filtres remplis sous la conversation : le patron voit combien de mots-clés, de mots à exclure et de départements. Il les vérifie, puis lance lui-même la recherche. Ne les recopiez pas un par un : dites en une ou deux phrases pourquoi ces choix.',
+  /** Agent d’analyse des marchés : orientation choisie sous la conversation (« Analyser : … »). */
+  porteeRecherche: '(Le patron veut une analyse sur sa recherche en cours : ses mots-clés et sa zone.)',
+  porteeGenerale: '(Le patron veut une analyse générale : ne vous limitez pas aux mots-clés ni à la zone de sa recherche en cours.)',
   /** `proposer_ajout` : la carte lit le registre des entreprises (règle D6). */
   ajoutAuRegistre: 'La carte de l’entreprise est affichée au patron sous votre réponse : elle lit le registre des entreprises, il choisit l’établissement et l’ajoute lui-même par son SIREN. Introuvable au registre, elle ne peut pas être ajoutée : ne dites jamais qu’elle est ajoutée.',
   /** Compétences de la conversation (décision 105). */
@@ -17959,6 +18210,9 @@ const ERREURS = {
   roles: `Rôles possibles : ${NOMS_DES_ROLES.join(', ')}`,
   filtresVides: 'Aucun changement : donnez des mots à ajouter, à retirer ou à exclure',
   motsSansAvis: (mots) => `Ces mots ne trouvent aucun avis ouvert dans la zone : ${mots.join(', ')}. Essayez-en d’autres avec tester_mots`,
+  tropDeMots: (max) => `${max} mots au plus par liste`,
+  tropDeDepartements: (max) => `${max} départements au plus`,
+  departementsInconnus: (codes) => `Départements inconnus : ${codes.join(', ')}. Donnez leur code officiel (« 69 », « 2A »)`,
   motsAbsents: (mots) => `Ces mots ne sont pas dans la recherche en cours : ${mots.join(', ')}`,
   sujet: 'Sujet hors frais généraux',
   valeursAbsentes: (champs) => `Ces valeurs ne se lisent pas dans le message du patron : ${champs.join(', ')}. Reprenez-les telles qu’elles sont écrites, ou retirez-les`,
@@ -17987,6 +18241,7 @@ const COMPTES_RENDUS = {
   retrait: (nom) => `${nom} retirée du suivi`,
   surveillance: (nom) => `alertes de ${nom} réglées`,
   note: (nom) => `note ajoutée sur ${nom}`,
+  filtresRemplis: (mots, exclus, departements) => `filtres remplis : mots-clés ${mots.join(', ') || 'aucun'} ; mots exclus ${exclus.join(', ') || 'aucun'} ; départements ${departements.join(', ') || 'toute la France ou inchangés'}`,
   filtres: (mots) => `mots-clés de la recherche : ${mots.join(', ') || 'aucun'} (le patron lance lui-même la recherche)`,
   depense: (sujet, prestataire) => `dépense ajoutée : ${sujet}, ${prestataire} (rien n’est envoyé avant son clic sur « Être rappelé » ou « Rejoindre le groupe »)`,
   rappel: (sujet) => `rappel demandé pour : ${sujet} (demande et numéro transmis à AI Cockpit)`,
@@ -18070,6 +18325,9 @@ const PROPOSITIONS = [
   { name: 'proposer_action',
     description: `Propose de planifier (ou de changer) la prochaine action d’une vente en cours : entreprise, objet de la vente s’il y en a plusieurs, type d’action (${TYPES_ACTION.join(', ')}, ou un autre type donné par le patron) et date (AAAA-MM-JJ) donnée par le patron. Ne modifie rien avant validation.`,
     inputSchema: { type: 'object', properties: { entreprise: NOM, vente: { type: 'string', description: 'Objet de la vente, tel que dans lire_ventes.' }, type: { type: 'string' }, date: { type: 'string' } }, required: ['entreprise', 'type', 'date'] } },
+  { name: 'remplir_filtres',
+    description: 'Page Recherche des marchés publics : remplit tout de suite les filtres de la recherche en cours, sous la conversation, quand le patron décrit ce qu’il cherche. mots : les mots-clés (ils remplacent les actuels) ; exclus : les mots à exclure (ils remplacent les actuels) ; departements : codes officiels (« 75 », « 2A ») s’il dit une zone ; toute : vrai pour toute la France ; natures : seulement s’il les dit. Ne lance pas la recherche : le patron vérifie les filtres, puis clique sur Chercher les marchés.',
+    inputSchema: { type: 'object', properties: { mots: { type: 'array', items: { type: 'string' } }, exclus: { type: 'array', items: { type: 'string' } }, departements: { type: 'array', items: { type: 'string' } }, toute: { type: 'boolean' }, natures: { type: 'array', items: { type: 'string', enum: ['travaux', 'services', 'fournitures'] } } } } },
   { name: 'proposer_filtres',
     description: 'Propose de changer les mots-clés de la recherche de marchés en cours : mots à ajouter (chacun doit avoir trouvé au moins un avis avec tester_mots), mots actuels à retirer, mots à exclure. Ne modifie rien avant validation ; le patron lance ensuite la recherche.',
     inputSchema: { type: 'object', properties: { ajouter: { type: 'array', items: { type: 'string' } }, retirer: { type: 'array', items: { type: 'string' } }, exclure: { type: 'array', items: { type: 'string' } } } } }
