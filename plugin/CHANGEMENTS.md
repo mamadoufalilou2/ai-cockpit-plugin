@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.29.0
+
+- Cockpit embarqué réassemblé : agents, étapes 2 et 3 (décision 126). Cinq agents, chacun avec sa couleur, son bandeau et sa conversation ; carnet commun relu par chaque agent ; passage de relais par une carte « Continuer avec l’agent … » ; l’Agent central confie des tâches aux agents spécialisés, qui préparent des propositions que le client valide d’un clic. Les conversations restent dans le compte Claude du client (jamais copiées sur le serveur). Voir `coquilles/claude/CHANGEMENTS.md`.
+
 ## 1.28.0 · 2 décembre 2026
 
 - Cockpit embarqué réassemblé : agents de la section Marchés publics (bandeau et couleur, agent de recherche qui remplit les filtres, agent d’analyse réduit par défaut), bloc « Optimisation des coûts » de la Vue d’ensemble en bannière ambre. Voir `coquilles/claude/CHANGEMENTS.md`.

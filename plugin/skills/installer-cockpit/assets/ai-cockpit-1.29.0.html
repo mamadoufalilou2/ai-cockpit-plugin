@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.28.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.29.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -793,6 +793,32 @@ button{font:inherit;cursor:pointer}
 .radar .mp-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.radar .agst,.radar .mp-arrive{animation:none}}
 @media (max-width:600px){.radar .clb.hero.agent>.agh{flex-wrap:wrap;width:calc(100% + 28px);margin:0 -14px 4px;padding:10px 14px}}
+/* Agents, étapes 2 et 3 (maquettes validées le 2 décembre). Boîte de la fiche d'entreprise : même bandeau, à sa marge. */
+.radar .clfic.agent{padding-top:0;border-color:var(--acc)}
+.radar .clfic.agent>.agh{display:flex;align-items:center;gap:8px;width:calc(100% + 32px);max-width:none;margin:0 -16px 4px;padding:10px 16px;border:0;background:var(--ag-fond);color:var(--ag-texte);font:inherit;font-size:14px;text-align:left}
+.radar .clfic.agent>button.agh{cursor:pointer}
+.radar .clfic.agent>.agh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.radar .clfic.agent.reduit{padding-bottom:0;gap:0}
+.radar .clfic.agent.reduit>.agh{margin-bottom:0}
+.radar .clfic.agent.reduit>:not(.agh){display:none!important}
+/* Carte d'un agent dans la conversation : tâche confiée par l'Agent central, ou passage de relais (à la couleur de l'agent). */
+.radar .agc{border:1px solid var(--acc);border-radius:10px;overflow:hidden;margin:8px 0;background:#fff;max-width:860px}
+.radar .agc>.agct{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--ag-fond);color:var(--ag-texte);font-size:13px;font-weight:600}
+.radar .agc .agcb{padding:10px 12px;font-size:13.5px;color:var(--tx)}
+.radar .agc .agcb>p,.radar .agc .agcm p{margin:0 0 6px}
+.radar .agc .agcm ul{margin:4px 0 8px 18px;padding:0}
+.radar .agc .agca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.radar .agc .btn{text-decoration:none}
+.radar .agc .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.radar .agc .agcd{margin-top:8px}
+.radar .agrepris{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px;font-weight:500;color:var(--acc)}
+.radar .agrepris .agst{width:13px;height:13px}
+.radar .agpar{font-weight:600}
+/* Liens « ✦ … » de chaque page à la couleur de l'agent de la page (`ag-*` posé sur le lien). */
+.radar .b-act[class*="ag-"],.radar .b-tete[class*="ag-"]{border-color:color-mix(in srgb,var(--acc) 45%,#fff)}
+.radar .b-tete[class*="ag-"] .go{color:var(--acc)}
+.radar .mp-analyser[class*="ag-"]{color:var(--acc)}
+.radar .lk.ff-cl[class*="ag-"]{color:var(--acc)}
 .radar .cet.actif[hidden]{display:none}
 .radar .rg-registre{margin:0;padding:0 16px 10px}
 /* Action en cours : un reflet lumineux passe de droite à gauche sur le texte d'attente (« Lecture de la fiche… »).
@@ -868,7 +894,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.28.0', date: '2026-11-30' };
+const MAQUETTE = { nom: 'entreprises', version: '1.29.0', date: '2026-11-30' };
 return { MAQUETTE };
 })();
 
@@ -1360,6 +1386,34 @@ function textesIA(ia) {
       masquer: 'Masquer',
       /** Bandeau d'un agent (`ui/agent.js`) : la boîte réduite à son bandeau s'ouvre d'un clic. */
       agent: { ouvrir: 'Ouvrir ▾', reduire: 'Réduire ▴' },
+      /**
+       * Les cinq agents (décision 126, maquettes validées le 2 décembre) : nom en gras et courte phrase du bandeau. Les
+       * pages Marchés publics gardent leurs noms d'agent de recherche et d'analyse (`marches.agents`).
+       */
+      agents: {
+        central: { nom: 'Agent central', phrase: 'Il répond sur tout le cockpit et fait travailler les agents spécialisés' },
+        veille: { nom: 'Agent veille entreprises', phrase: 'Suit vos entreprises et leurs actualités' },
+        commercial: { nom: 'Agent commercial', phrase: 'Vos actions, relances et ventes · posez une question' },
+        marches: { nom: 'Agent marchés publics', phrase: 'Vos marchés publics · posez une question' },
+        achats: { nom: 'Agent achats', phrase: 'Il vous aide à payer moins cher vos frais généraux' }
+      },
+      /** Passage de relais (étape 3) : carte à la couleur de l'agent qui prend la suite, puis ligne en tête de sa conversation. */
+      relais: {
+        titre: (nom) => `Continuer avec l’${String(nom).charAt(0).toLowerCase()}${String(nom).slice(1)}`,
+        aide: 'Votre demande y est reprise, rien à retaper.',
+        bouton: 'Continuer',
+        repris: (nom, demande) => `Repris de l’${nom} : ${demande}`
+      },
+      /** Orchestration (étape 3) : une carte par agent à qui l'Agent central a confié une tâche. */
+      confie: {
+        titre: (nom, resultat) => (resultat ? `${nom} · ${resultat}` : nom),
+        enCours: (nom) => `${nom} travaille…`,
+        /** Bouton de la carte : il applique toutes les propositions de l'agent (rien n'est modifié avant ce clic, P4). */
+        toutAppliquer: (n, actions) => (actions ? (n > 1 ? `Créer les ${n} actions` : 'Créer l’action') : (n > 1 ? `Appliquer les ${n} propositions` : 'Appliquer la proposition')),
+        voirDetail: 'Voir le détail',
+        masquerDetail: 'Masquer le détail',
+        demandePar: 'Demandé par l’Agent central :'
+      },
       afficher: 'Afficher la réponse',
       reflexion: 'Réflexion…',
       lecture: `${Ia} lit vos données…`,
@@ -9205,42 +9259,104 @@ const brancherEtat = (d, notifier) => ({ couts: creerEtatCouts(d, notifier) });
 return { brancherEtat };
 })();
 
+/* coeur/src/agents.js */
+const m_coeur_src_agents = (() => {
+'use strict';
+/**
+ * Agents d'AI Cockpit (décision 126, étapes 2 et 3) : qui répond sur chaque page. Lu par le cockpit (couleur, bandeau,
+ * conversation de chaque agent) et par les consignes (identité de l'agent en tête de la consigne de la page) : un seul
+ * endroit pour savoir quel agent tient quelle page (P8). Fonctions pures, sans dépendance.
+ *
+ * - Agent central : la Vue d'ensemble ; il répond sur tout et confie des tâches aux agents spécialisés.
+ * - Agent veille entreprises : les pages de rôle (Concurrents, Clients, Prospects, Fournisseurs, Partenaires), les
+ *   fiches d'entreprise et les Actualités.
+ * - Agent commercial : Actions et ventes.
+ * - Agent marchés publics : les pages Marchés publics (agent de recherche sur Recherche, agent d'analyse ailleurs).
+ * - Agent achats : Optimisation des coûts.
+ */
+
+/** Les cinq agents, dans l'ordre du menu. */
+const AGENTS = Object.freeze(['central', 'veille', 'commercial', 'marches', 'achats']);
+
+/** L'agent qui répond sur chaque endroit de consigne (`page.*`). */
+const AGENT_DES_ENDROITS = Object.freeze({
+  'page.entreprises': 'central',
+  'page.role': 'veille',
+  'page.fiche': 'veille',
+  'page.actualites': 'veille',
+  'page.actions': 'commercial',
+  'page.marchesRecherche': 'marches',
+  'page.marchesEnregistrees': 'marches',
+  'page.marchesSuivis': 'marches',
+  'page.marchesAttribues': 'marches',
+  'page.couts': 'achats'
+});
+
+/** L'agent qui répond sur chaque page de consigne (clés de `CONTEXTES` : « entreprises », « role »…). */
+const agentDeLaPage = (page) => AGENT_DES_ENDROITS[`page.${page}`] || 'central';
+
+/** L'agent d'un endroit de consigne ; l'Agent central par défaut. */
+const agentDeLEndroit = (endroit) => AGENT_DES_ENDROITS[String(endroit || '')] || 'central';
+
+/**
+ * Page dont un agent spécialisé prend la consigne et les fonctions quand l'Agent central lui confie une tâche
+ * (étape 3) : une consigne par page reste la règle (décision 105).
+ */
+const PAGE_DES_AGENTS = Object.freeze({ veille: 'actualites', commercial: 'actions', marches: 'marchesAttribues', achats: 'couts' });
+
+/** Les agents à qui l'Agent central peut confier une tâche ; un agent spécialisé ne confie jamais. */
+const AGENTS_SPECIALISES = Object.freeze(Object.keys(PAGE_DES_AGENTS));
+return { AGENTS, AGENT_DES_ENDROITS, agentDeLaPage, agentDeLEndroit, PAGE_DES_AGENTS, AGENTS_SPECIALISES };
+})();
+
 /* fonctions/assistant/noyau/memoire.js */
 const m_fonctions_assistant_noyau_memoire = (() => {
 'use strict';
 /**
- * Mémoire des conversations (points 11 et 12, décisions 106 et 112). Fonctions pures.
+ * Mémoire des conversations (points 11 et 12, décisions 106, 112 et 126). Fonctions pures.
  *
- * Décision 112 : un seul historique par utilisateur (`commun`), qui le suit sur toutes les pages, sauf Optimisation des
- * coûts, qui garde le sien (`couts`). Chaque échange garde la page où il a été écrit (`page`, la clé de la conversation
- * de cette page). L'IA relit les derniers échanges en entier (20 par défaut, réglé dans l'administration) et un résumé
- * de ce qui précède, écrit par l'IA et gardé avec l'historique (`resumes`) ; ce résumé n'est jamais montré au client.
+ * Décision 126 (agents, étape 2) : une conversation par agent (`central`, `veille`, `commercial`, `marches`, `achats`) au
+ * lieu d'une seule qui suivait l'utilisateur partout (décision 112) ; sur une page, l'écran montre seulement la
+ * conversation de l'agent de cette page. Chaque échange garde la page où il a été écrit (`page`, la clé de la
+ * conversation de cette page). L'IA relit les derniers échanges de son agent en entier (20 par défaut, réglé dans
+ * l'administration) et un résumé de ce qui précède, écrit par l'IA, par agent (`resumes`) ; plus le carnet commun
+ * (`resumes.carnet`), tenu par le même mécanisme à partir de toutes les conversations. Ni le résumé ni le carnet ne sont
+ * montrés au client.
  *
  * Il est propre à chaque utilisateur (décision 106) : sur le site, la coquille le range dans ses parts personnelles,
- * jamais avec les données de l'entreprise que voient ses collègues ; dans le cockpit installé sans compte (un seul
- * utilisateur), il reste avec les autres données. On ne garde que le texte des échanges (question, réponse, date, page),
- * jamais les cartes de proposition ni les pièces jointes.
+ * jamais avec les données de l'entreprise que voient ses collègues, et le cockpit du plugin ne le synchronise jamais vers
+ * le serveur ; dans le cockpit installé sans compte (un seul utilisateur), il reste avec les autres données. On ne garde
+ * que le texte des échanges (question, réponse, date, page), jamais les cartes de proposition ni les pièces jointes.
  * Relevé du 27 novembre (point 7) : la question est gardée dès l'envoi, marquée `attente` ; la réponse la complète à
  * son arrivée. Une question restée en attente (page quittée, réponse coupée) revient seule, avec « Réponse
  * interrompue » ; elle n'est jamais redite à l'IA.
  *
  * Forme gardée (part `conversations`) :
- * `{ commun: Echange[], couts: Echange[], resumes: { commun?: Resume, couts?: Resume } }`, avec
- * `Echange = {q, r, le?, a?, page?, resume?: true, attente?: true}` (`a` : instant de l'envoi, qui sert aussi à
- * reconnaître l'échange ; `resume` : déjà repris dans le résumé) et `Resume = {texte, le, echanges}`.
- * Un historique d'avant la décision 112, rangé par page (`{"page.fiche:X": Echange[], …}`), est repris à la lecture :
- * ses échanges sont fusionnés par date dans `commun` (ceux de la page Optimisation des coûts dans `couts`), chacun avec
- * sa page.
+ * `{ central: Echange[], veille: Echange[], commercial: Echange[], marches: Echange[], achats: Echange[], resumes: { <agent>?: Resume, carnet?: Resume } }`,
+ * avec `Echange = {q, r, le?, a?, page?, resume?: true, carnet?: true, attente?: true, par?: 'central', genre?: 'repris', de?: agent}`
+ * (`a` : instant de l'envoi, qui sert aussi à reconnaître l'échange ; `resume` : déjà repris dans le résumé de l'agent ;
+ * `carnet` : déjà reporté dans le carnet commun ; `par` : tâche confiée par l'Agent central, « Demandé par l'Agent
+ * central » ; `genre: 'repris'` avec `de` : demande reprise d'un autre agent par un passage de relais, sans réponse) et
+ * `Resume = {texte, le, echanges}`.
+ * Compatibilité : les échanges d'avant la décision 126, sans agent, sont rattachés à l'Agent central (`commun`, et
+ * l'historique rangé par page d'avant la décision 112), ceux de la page Optimisation des coûts à l'Agent achats
+ * (`couts`) ; rien n'est perdu. Un cockpit plus ancien qui relirait la forme nouvelle verrait toutes les conversations
+ * fusionnées dans la sienne.
  */
+const { AGENTS, agentDeLEndroit } = m_coeur_src_agents;
 
-/** Les deux historiques d'un utilisateur. */
-const FIL_COMMUN = 'commun';
-const FIL_COUTS = 'couts';
-/** Endroit de la page Optimisation des coûts, qui garde son historique (décision 112). */
+/** Les conversations d'un utilisateur : une par agent. */
+const FILS = AGENTS;
+/** Carnet commun des agents, gardé avec les résumés. */
+const FIL_CARNET = 'carnet';
+/** Anciennes conversations (décision 112), reprises à la lecture. */
+const ANCIEN_COMMUN = 'commun';
+const ANCIEN_COUTS = 'couts';
+/** Endroit de la page Optimisation des coûts. */
 const ENDROIT_COUTS = 'page.couts';
 
-/** Échanges gardés par historique, au plus (les plus récents ; le résumé reprend ce qui précède). */
-const ECHANGES_GARDES = { [FIL_COMMUN]: 100, [FIL_COUTS]: 40 };
+/** Échanges gardés par conversation, au plus (les plus récents ; le résumé reprend ce qui précède). */
+const ECHANGES_GARDES = { central: 100, veille: 100, commercial: 60, marches: 60, achats: 40 };
 /** Longueur gardée d'une question ou d'une réponse. */
 const LONGUEUR_GARDEE = 4000;
 /** Échanges relus en entier par l'IA, par défaut (décision 112 ; réglé dans l'administration, `reglages_ia`). */
@@ -9255,11 +9371,20 @@ const ECHANGES_RELUS_MAX = 50;
 const TRANCHE_RESUME = 10;
 /** Longueur gardée du résumé. */
 const LONGUEUR_RESUME = 6000;
+/**
+ * Carnet commun : mis à jour dès qu'un échange de n'importe quel agent n'y est pas encore reporté (une tranche d'un
+ * échange), avec au plus les derniers `CARNET_ECHANGES_MAX` échanges non reportés (les plus anciens, repris d'avant la
+ * décision 126, sont marqués sans être relus). Court : 3 000 caractères au plus.
+ */
+const TRANCHE_CARNET = 1;
+const CARNET_ECHANGES_MAX = 12;
+const LONGUEUR_CARNET = 3000;
 /** Taille au-delà de laquelle les plus anciens échanges déjà résumés sont retirés (la part du serveur fait 1 Mo au plus). */
 const TAILLE_MAX = 900_000;
 
 const texte = (x, max = LONGUEUR_GARDEE) => (typeof x === 'string' ? x.slice(0, max) : '');
 const court = (x, max) => (typeof x === 'string' && x ? { v: x.slice(0, max) } : null);
+const estAgent = (x) => typeof x === 'string' && FILS.includes(x);
 
 /**
  * Clé de la conversation d'une page : l'endroit, et le rôle ou l'entreprise quand la page en dépend. C'est la page
@@ -9272,35 +9397,54 @@ function cleDeConversation(ref) {
   return `${(ref && ref.endroit) || 'page'}${precision ? `:${precision}` : ''}`;
 }
 
+/** Endroit d'une clé de conversation (« page.fiche:DUPONT » → « page.fiche »). */
+const endroitDe = (cle) => { const i = cle.indexOf(':'); return i < 0 ? cle : cle.slice(0, i); };
+
 /**
- * Historique d'une page ou d'une clé : Optimisation des coûts a le sien, toutes les autres pages partagent le même.
- * @param {string|{endroit: string}} x clé de conversation, nom d'historique, ou référence de la consigne
+ * Conversation d'une page ou d'une clé : celle de l'agent de la page (décision 126).
+ * @param {string|{endroit: string}} x clé de conversation, nom d'agent, ou référence de la consigne
  */
 function filDe(x) {
   const cle = typeof x === 'string' ? x : cleDeConversation(x);
-  return cle === FIL_COUTS || cle === ENDROIT_COUTS || cle.startsWith(`${ENDROIT_COUTS}:`) ? FIL_COUTS : FIL_COMMUN;
+  if (estAgent(cle)) return cle;
+  if (cle === ANCIEN_COUTS) return 'achats';
+  if (cle === ANCIEN_COMMUN) return 'central';
+  return agentDeLEndroit(endroitDe(cle));
 }
+
+/** Conversation d'une clé gardée par un cockpit plus ancien : Agent achats pour la page des coûts, Agent central sinon. */
+function filAncien(cle) {
+  if (estAgent(cle)) return cle;
+  return cle === ANCIEN_COUTS || cle === ENDROIT_COUTS || cle.startsWith(`${ENDROIT_COUTS}:`) ? 'achats' : 'central';
+}
+
+/** Vrai pour une demande reprise d'un autre agent (passage de relais) : une ligne, sans réponse. */
+const estReprise = (x) => Boolean(x && x.genre === 'repris');
 
 /** Un échange lisible, ou `null`. */
 function lireEchange(x, pageParDefaut) {
-  if (!x || typeof x !== 'object' || typeof x.q !== 'string' || typeof x.r !== 'string' || !x.q || !(x.r || x.attente === true)) return null;
+  if (!x || typeof x !== 'object' || typeof x.q !== 'string' || typeof x.r !== 'string' || !x.q) return null;
+  const reprise = x.genre === 'repris' && estAgent(x.de);
+  if (!(x.r || x.attente === true || reprise)) return null;
   const le = court(x.le, 40);
   const a = court(x.a, 40);
   const page = court(x.page, 300) || court(pageParDefaut, 300);
   return {
     q: texte(x.q), r: texte(x.r),
     ...(le ? { le: le.v } : {}), ...(a ? { a: a.v } : {}), ...(page ? { page: page.v } : {}),
-    ...(x.resume === true ? { resume: true } : {}), ...(x.r ? {} : { attente: true })
+    ...(x.resume === true ? { resume: true } : {}), ...(x.carnet === true ? { carnet: true } : {}),
+    ...(estAgent(x.par) ? { par: x.par } : {}), ...(reprise ? { genre: 'repris', de: x.de } : {}),
+    ...(x.r || reprise ? {} : { attente: true })
   };
 }
 
 /**
  * Échanges lisibles d'une valeur gardée (une valeur abîmée donne une liste vide, jamais une erreur).
- * @param {unknown} brut @param {string} [fil] historique (pour sa limite) @param {string} [page] page des échanges qui n'en ont pas
+ * @param {unknown} brut @param {string} [fil] conversation (pour sa limite) @param {string} [page] page des échanges qui n'en ont pas
  */
-function lireEchanges(brut, fil = FIL_COMMUN, page) {
+function lireEchanges(brut, fil = 'central', page) {
   if (!Array.isArray(brut)) return [];
-  return brut.map((x) => lireEchange(x, page)).filter(Boolean).slice(-(ECHANGES_GARDES[fil] || ECHANGES_GARDES[FIL_COMMUN]));
+  return brut.map((x) => lireEchange(x, page)).filter(Boolean).slice(-(ECHANGES_GARDES[fil] || ECHANGES_GARDES.central));
 }
 
 /** Vrai pour une question gardée dont la réponse n'est jamais arrivée. */
@@ -9338,43 +9482,50 @@ function ajouterEchange(liste, echange, fil) {
   return lireEchanges([...l, nouveau], fil);
 }
 
-/** Résumé lisible, ou `null`. */
-function lireResume(x) {
+/** Résumé (ou carnet) lisible, ou `null`. */
+function lireResume(x, max = LONGUEUR_RESUME) {
   if (!x || typeof x !== 'object' || typeof x.texte !== 'string' || !x.texte.trim()) return null;
-  return { texte: texte(x.texte, LONGUEUR_RESUME), le: texte(x.le, 40), echanges: Number.isInteger(x.echanges) && x.echanges > 0 ? x.echanges : 0 };
+  return { texte: texte(x.texte, max), le: texte(x.le, 40), echanges: Number.isInteger(x.echanges) && x.echanges > 0 ? x.echanges : 0 };
 }
 
 /** Clé de tri par date d'un échange : l'instant de l'envoi, sinon le jour (« 2026-11-27 » passe avant « 2026-11-27T… »). */
 const dateDe = (x) => x.a || x.le || '';
+/** Tri stable par date : deux échanges du même jour d'un ancien historique gardent leur ordre. */
+const trierParDate = (l) => l.map((x, i) => ({ x, i })).sort((u, v) => (dateDe(u.x) < dateDe(v.x) ? -1 : dateDe(u.x) > dateDe(v.x) ? 1 : u.i - v.i)).map((u) => u.x);
 
 /**
- * Toutes les conversations gardées, nettoyées (part `conversations` des données). Reprend un historique rangé par page
- * (avant la décision 112) : ses échanges sont fusionnés par date, chacun avec sa page.
- * @returns {{commun?: object[], couts?: object[], resumes?: object}}
+ * Toutes les conversations gardées, nettoyées (part `conversations` des données), une par agent. Reprend les formes
+ * d'avant (décisions 106 et 112) : `commun` et l'historique rangé par page vont à l'Agent central, `couts` à l'Agent
+ * achats ; leurs échanges sont fusionnés par date, chacun avec sa page.
+ * @returns {{central?: object[], veille?: object[], commercial?: object[], marches?: object[], achats?: object[], resumes?: object}}
  */
 function lireConversations(brut) {
   if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return {};
-  const fils = { [FIL_COMMUN]: [], [FIL_COUTS]: [] };
+  const fils = Object.fromEntries(FILS.map((f) => [f, []]));
   for (const [cle, liste] of Object.entries(brut)) {
     if (cle === 'resumes' || !Array.isArray(liste) || cle.length > 300) continue;
-    const fil = filDe(cle);
-    const page = cle === FIL_COMMUN ? undefined : cle === FIL_COUTS ? ENDROIT_COUTS : cle;
+    const fil = filAncien(cle);
+    const page = estAgent(cle) || cle === ANCIEN_COMMUN ? undefined : cle === ANCIEN_COUTS ? ENDROIT_COUTS : cle;
     fils[fil].push(...liste.map((x) => lireEchange(x, page)).filter(Boolean));
   }
   const sortie = {};
-  for (const fil of [FIL_COMMUN, FIL_COUTS]) {
-    // Tri stable : deux échanges du même jour d'un ancien historique gardent l'ordre de leur page.
-    const l = fils[fil].map((x, i) => ({ x, i })).sort((u, v) => (dateDe(u.x) < dateDe(v.x) ? -1 : dateDe(u.x) > dateDe(v.x) ? 1 : u.i - v.i)).map((u) => u.x);
-    const gardes = l.slice(-ECHANGES_GARDES[fil]);
+  for (const fil of FILS) {
+    const gardes = trierParDate(fils[fil]).slice(-ECHANGES_GARDES[fil]);
     if (gardes.length) sortie[fil] = gardes;
   }
   const resumes = {};
   const r = brut.resumes && typeof brut.resumes === 'object' && !Array.isArray(brut.resumes) ? brut.resumes : {};
-  for (const fil of [FIL_COMMUN, FIL_COUTS]) { const x = lireResume(r[fil]); if (x) resumes[fil] = x; }
+  for (const fil of FILS) { const x = lireResume(r[fil]); if (x) resumes[fil] = x; }
+  // Résumés d'avant la décision 126 : celui de la conversation commune va à l'Agent central, celui des coûts à l'Agent achats.
+  if (!resumes.central) { const x = lireResume(r[ANCIEN_COMMUN]); if (x) resumes.central = x; }
+  if (!resumes.achats) { const x = lireResume(r[ANCIEN_COUTS]); if (x) resumes.achats = x; }
+  const carnet = lireResume(r[FIL_CARNET], LONGUEUR_CARNET);
+  if (carnet) resumes[FIL_CARNET] = carnet;
   if (Object.keys(resumes).length) sortie.resumes = resumes;
-  // Au-delà de la taille permise, les plus anciens échanges déjà résumés partent d'abord, puis les plus anciens.
+  // Au-delà de la taille permise, les plus anciens échanges déjà résumés partent d'abord, puis les plus anciens, dans la
+  // conversation la plus longue.
   while (JSON.stringify(sortie).length > TAILLE_MAX) {
-    const fil = (sortie[FIL_COMMUN] || []).length >= (sortie[FIL_COUTS] || []).length ? FIL_COMMUN : FIL_COUTS;
+    const fil = FILS.reduce((m, f) => ((sortie[f] || []).length > (sortie[m] || []).length ? f : m), FILS[0]);
     const l = sortie[fil];
     if (!l || !l.length) break;
     const i = l.findIndex((x) => x.resume);
@@ -9384,13 +9535,15 @@ function lireConversations(brut) {
 }
 
 /**
- * Ce que l'IA relit d'un historique : le résumé, s'il y en a un, et les échanges qu'il ne reprend pas, avec leur
+ * Ce que l'IA relit d'une conversation : le résumé, s'il y en a un, et les échanges qu'il ne reprend pas, avec leur
  * réponse (au moins les `relus` derniers en entier ; entre deux mises à jour du résumé, jusqu'à une tranche de plus).
+ * Les demandes reprises d'un autre agent (passage de relais) en font partie : l'assistant les redit avant la question
+ * qui suit.
  * @param {object[]} liste @param {{texte: string}|null|undefined} resume @param {number} relus
  * @returns {{resume: string, echanges: object[]}}
  */
 function aRelire(liste, resume, relus) {
-  const repondus = (liste || []).filter((x) => x && x.r);
+  const repondus = (liste || []).filter((x) => x && (x.r || estReprise(x)));
   const libres = repondus.filter((x) => !x.resume);
   // Sans résumé (pas encore écrit, ou son écriture a échoué), rien de plus que la limite n'est relu.
   const echanges = resume && resume.texte ? libres.slice(-(relus + TRANCHE_RESUME)) : libres.slice(-relus);
@@ -9408,12 +9561,27 @@ function aResumer(liste, relus) {
 }
 
 /**
- * Marque les échanges repris dans le résumé (reconnus par leur instant, sinon par leur question et leur réponse).
- * @param {object[]} liste @param {object[]} repris
+ * Carnet commun (décision 126) : échanges de toutes les conversations pas encore reportés, ou rien s'il n'est pas encore
+ * temps. `repris` : tous ceux à marquer ; `echanges` : les plus récents, à donner à l'IA, chacun avec son agent.
+ * @param {Record<string, object[]>} fils conversations par agent
+ * @returns {{repris: object[], echanges: object[]}}
  */
-function marquerResumes(liste, repris) {
+function aCarnet(fils) {
+  const libres = [];
+  for (const f of FILS) for (const x of (fils && fils[f]) || []) if (x && x.r && !x.carnet) libres.push({ ...x, agent: f });
+  if (libres.length < TRANCHE_CARNET) return { repris: [], echanges: [] };
+  const tries = trierParDate(libres);
+  return { repris: tries, echanges: tries.slice(-CARNET_ECHANGES_MAX) };
+}
+
+/**
+ * Marque les échanges repris dans le résumé (ou reportés dans le carnet, `champ` « carnet »), reconnus par leur instant,
+ * sinon par leur question et leur réponse.
+ * @param {object[]} liste @param {object[]} repris @param {'resume'|'carnet'} [champ]
+ */
+function marquerResumes(liste, repris, champ = 'resume') {
   const cles = new Set(repris.map((x) => x.a || `${x.q}\u0000${x.r}`));
-  return liste.map((x) => (x.r && cles.has(x.a || `${x.q}\u0000${x.r}`) ? { ...x, resume: true } : x));
+  return liste.map((x) => (x.r && cles.has(x.a || `${x.q}\u0000${x.r}`) ? { ...x, [champ]: true } : x));
 }
 
 /**
@@ -9425,35 +9593,49 @@ function echangesRelus(n) {
   if (!Number.isInteger(v)) return ECHANGES_RELUS;
   return Math.min(ECHANGES_RELUS_MAX, Math.max(ECHANGES_RELUS_MIN, v));
 }
-return { FIL_COMMUN, FIL_COUTS, ECHANGES_GARDES, LONGUEUR_GARDEE, ECHANGES_RELUS, ECHANGES_RELUS_MIN, ECHANGES_RELUS_MAX, TRANCHE_RESUME, LONGUEUR_RESUME, cleDeConversation, filDe, lireEchanges, sansReponse, commencerEchange, ajouterEchange, lireConversations, aRelire, aResumer, marquerResumes, echangesRelus };
+return { FILS, FIL_CARNET, ECHANGES_GARDES, LONGUEUR_GARDEE, ECHANGES_RELUS, ECHANGES_RELUS_MIN, ECHANGES_RELUS_MAX, TRANCHE_RESUME, LONGUEUR_RESUME, TRANCHE_CARNET, CARNET_ECHANGES_MAX, LONGUEUR_CARNET, cleDeConversation, filDe, estReprise, lireEchanges, sansReponse, commencerEchange, ajouterEchange, lireConversations, aRelire, aResumer, aCarnet, marquerResumes, echangesRelus };
 })();
 
 /* fonctions/assistant/etat.js */
 const m_fonctions_assistant_etat = (() => {
 'use strict';
 /** Part de l'assistant dans l'état du cockpit (voir `fonctions/commun/etat.js`) : l'historique des conversations. */
-const { ajouterEchange, commencerEchange, lireConversations, filDe, marquerResumes, LONGUEUR_RESUME } = m_fonctions_assistant_noyau_memoire;
+const { ajouterEchange, commencerEchange, lireConversations, filDe, marquerResumes, FILS, FIL_CARNET, LONGUEUR_RESUME, LONGUEUR_CARNET } = m_fonctions_assistant_noyau_memoire;
 
 /**
- * Rend `etat.conversations` : lire et garder l'historique de l'utilisateur (décision 112 : un seul pour toutes les pages,
- * sauf Optimisation des coûts, qui a le sien). `cle` est la clé de conversation de la page (`cleDeConversation`) : elle
- * choisit l'historique et reste notée avec chaque échange (la page où il a été écrit).
+ * Rend `etat.conversations` : lire et garder les conversations de l'utilisateur (décision 126 : une par agent). `cle` est
+ * la clé de conversation de la page (`cleDeConversation`) ou le nom d'un agent : elle choisit la conversation, et la clé
+ * d'une page reste notée avec chaque échange (la page où il a été écrit).
  * Un échange gardé prévient avec « conversations » : la coquille l'enregistre, sans redessiner la page.
  */
 const brancherEtat = (d, notifier) => {
   d.conversations = lireConversations(d.conversations);
   const liste = (fil) => d.conversations[fil] || [];
+  /** Page notée avec l'échange : la clé de la page, jamais le seul nom d'un agent. */
+  const page = (cle) => (FILS.includes(cle) ? {} : { page: cle });
   return {
     conversations: {
-      /** @param {string} cle clé de la page, ou nom de l'historique @returns {{q: string, r: string, le?: string, a?: string, page?: string}[]} */
+      /** @param {string} cle clé de la page, ou nom de l'agent @returns {{q: string, r: string, le?: string, a?: string, page?: string}[]} */
       echanges: (cle) => liste(filDe(cle)),
+      /** Toutes les conversations, par agent (carnet commun). */
+      toutes: () => Object.fromEntries(FILS.map((f) => [f, liste(f)])),
       /**
        * Garde un échange ; il complète la question du même texte gardée à l'envoi (`commencer`), s'il y en a une.
-       * @param {string} cle @param {{q: string, r: string, le?: string, a?: string, page?: string}} echange
+       * @param {string} cle @param {{q: string, r: string, le?: string, a?: string, page?: string, par?: string}} echange
        */
       garder(cle, echange) {
         const fil = filDe(cle);
-        d.conversations[fil] = ajouterEchange(liste(fil), { page: cle, ...echange }, fil);
+        d.conversations[fil] = ajouterEchange(liste(fil), { ...page(cle), ...echange }, fil);
+        notifier('conversations');
+      },
+      /**
+       * Garde une demande reprise d'un autre agent (passage de relais, étape 3) : une ligne en tête de la suite de la
+       * conversation de l'agent qui la reçoit, « Repris de l'Agent … : … ».
+       * @param {string} cle @param {{q: string, de: string, le?: string, a?: string, page?: string}} reprise
+       */
+      reprendre(cle, reprise) {
+        const fil = filDe(cle);
+        d.conversations[fil] = ajouterEchange(liste(fil), { ...reprise, r: '', genre: 'repris' }, fil);
         notifier('conversations');
       },
       /**
@@ -9463,7 +9645,7 @@ const brancherEtat = (d, notifier) => {
        */
       commencer(cle, question) {
         const fil = filDe(cle);
-        d.conversations[fil] = commencerEchange(liste(fil), { page: cle, ...question }, fil);
+        d.conversations[fil] = commencerEchange(liste(fil), { ...page(cle), ...question }, fil);
         notifier('conversations');
       },
       /**
@@ -9474,12 +9656,12 @@ const brancherEtat = (d, notifier) => {
       oublier(cle, a) {
         const fil = filDe(cle);
         const avant = liste(fil);
-        const reste = avant.filter((x) => !(x.a === a && !x.r));
+        const reste = avant.filter((x) => !(x.a === a && !x.r && !x.genre));
         if (reste.length === avant.length) return;
         d.conversations[fil] = reste;
         notifier('conversations');
       },
-      /** Résumé gardé de l'historique (jamais montré au client), ou `null`. @param {string} cle */
+      /** Résumé gardé de la conversation de l'agent (jamais montré au client), ou `null`. @param {string} cle */
       resume: (cle) => (d.conversations.resumes && d.conversations.resumes[filDe(cle)]) || null,
       /**
        * Garde le nouveau résumé et marque les échanges qu'il reprend.
@@ -9490,6 +9672,21 @@ const brancherEtat = (d, notifier) => {
         const avant = (d.conversations.resumes && d.conversations.resumes[fil]) || null;
         d.conversations[fil] = marquerResumes(liste(fil), repris);
         d.conversations.resumes = { ...(d.conversations.resumes || {}), [fil]: { texte: String(resume.texte).slice(0, LONGUEUR_RESUME), le: resume.le || '', echanges: ((avant && avant.echanges) || 0) + repris.length } };
+        notifier('conversations');
+      },
+      /** Carnet commun des agents (décision 126, jamais montré au client), ou `null`. */
+      carnet: () => (d.conversations.resumes && d.conversations.resumes[FIL_CARNET]) || null,
+      /**
+       * Garde le nouveau carnet et marque, dans chaque conversation, les échanges qu'il reprend (`repris` portent leur agent).
+       * @param {{texte: string, le: string}} carnet @param {object[]} repris
+       */
+      tenirCarnet(carnet, repris) {
+        const avant = (d.conversations.resumes && d.conversations.resumes[FIL_CARNET]) || null;
+        for (const fil of FILS) {
+          const deCeFil = repris.filter((x) => x.agent === fil);
+          if (deCeFil.length) d.conversations[fil] = marquerResumes(liste(fil), deCeFil, 'carnet');
+        }
+        d.conversations.resumes = { ...(d.conversations.resumes || {}), [FIL_CARNET]: { texte: String(carnet.texte).slice(0, LONGUEUR_CARNET), le: carnet.le || '', echanges: ((avant && avant.echanges) || 0) + repris.length } };
         notifier('conversations');
       }
     }
@@ -10715,7 +10912,7 @@ const m_fonctions_assistant_noyau_competences = (() => {
  */
 const { sirenBrut } = m_fonctions_entreprises_noyau_registre_suivi;
 const { NOMS_DES_ROLES, roleParCle, roleParNom } = m_fonctions_entreprises_noyau_roles;
-const { ACCUEIL, ACTIONS, MARCHES, ROUTE_ACTUALITES, ROUTE_COUTS, routeFiche } = m_fonctions_commun_routes;
+const { ACCUEIL, ACTIONS, MARCHES, ROUTE_ACTUALITES, ROUTE_COUTS, routeFiche, lireRoute, estFiche } = m_fonctions_commun_routes;
 
 /** Entreprises demandées à l'IA ; le serveur fixe ensuite le nombre permis par niveau (comme le bouton d'avant). */
 const NOMBRE_DEMANDE = 10;
@@ -10809,6 +11006,19 @@ function routeDeLaPage(ref) {
   return f ? f(ref.valeurs || {}) : null;
 }
 
+/**
+ * Agent qui répond sur une page, à partir de sa route (décision 126) : passage de relais vers cette page.
+ * @param {string} route @returns {'central'|'veille'|'commercial'|'marches'|'achats'}
+ */
+function agentDeLaRoute(route) {
+  const { ecran } = lireRoute(route);
+  if (estFiche(route) || roleParCle(ecran) || ecran === ROUTE_ACTUALITES) return 'veille';
+  if (ecran === ACTIONS) return 'commercial';
+  if (Object.values(MARCHES).includes(ecran)) return 'marches';
+  if (ecran === ROUTE_COUTS) return 'achats';
+  return 'central';
+}
+
 /** Nom d'une page tel que le menu l'écrit (textes de chaque fonction, U10). */
 function nomDePage(cle, tx) {
   const role = roleParCle(cle);
@@ -10865,7 +11075,7 @@ async function ajouterTrouvee(etat, suivi, candidat, nomTrouve, role) {
   await suivi.confirmer(e.nom, candidat.siren);
   return e.nom;
 }
-return { NOMBRE_DEMANDE, CANDIDATS_MAX, ORIGINE_PROSPECTION, cadreRecherche, retourRecherche, texteLimites, orientation, routeDeLaPage, nomDePage, nomDeConversation, candidatsDuRegistre, ajouterTrouvee };
+return { NOMBRE_DEMANDE, CANDIDATS_MAX, ORIGINE_PROSPECTION, cadreRecherche, retourRecherche, texteLimites, orientation, routeDeLaPage, agentDeLaRoute, nomDePage, nomDeConversation, candidatsDuRegistre, ajouterTrouvee };
 })();
 
 /* coeur/savoir/marches-publics.js */
@@ -11618,8 +11828,9 @@ const { verifierTexte, estVerifie } = m_fonctions_assistant_noyau_verification;
 const { codeErreur } = m_acces_ia_erreurs;
 const { LIRE, PROPOSER, referentielDe } = m_fonctions_assistant_noyau_outils;
 const { faitsRecherche, lireResultats } = m_fonctions_entreprises_noyau_recherche_en_ligne;
-const { cadreRecherche, retourRecherche, orientation, routeDeLaPage, nomDeConversation, NOMBRE_DEMANDE } = m_fonctions_assistant_noyau_competences;
-const { cleDeConversation, filDe, aRelire, aResumer, echangesRelus } = m_fonctions_assistant_noyau_memoire;
+const { cadreRecherche, retourRecherche, orientation, routeDeLaPage, nomDeConversation, agentDeLaRoute, NOMBRE_DEMANDE } = m_fonctions_assistant_noyau_competences;
+const { cleDeConversation, filDe, aRelire, aResumer, aCarnet, echangesRelus, estReprise } = m_fonctions_assistant_noyau_memoire;
+const { agentDeLEndroit, AGENTS_SPECIALISES } = m_coeur_src_agents;
 const { lireAutrePage, lireSavoir, trouverSource, orientationInutile, orientationPourLecture, orientationEnBoucle, noterOrientation } = m_fonctions_assistant_noyau_socle;
 
 /** Un texte rédigé plus court que cela n'est pas un résumé : c'est une phrase de politesse. */
@@ -11632,6 +11843,22 @@ const LIMITE_IMAGES = 3;
 const TRANCHE_VISITE = 5;
 /** Un résumé de conversation plus court que cela n'est pas gardé (réponse vide ou phrase de politesse). */
 const RESUME_MINIMAL = 40;
+/** Longueur gardée de la tâche confiée par l'Agent central. */
+const CONSIGNE_CONFIEE_MAX = 2000;
+
+/**
+ * Résultat d'un agent spécialisé (étape 3) : sa première ligne dit le résultat (« 3 acheteurs trouvés »), la suite le
+ * détaille. Sans seconde ligne, tout est le détail.
+ * @param {string} texte @returns {{titre: string, corps: string}}
+ */
+function lireResultatConfie(texte) {
+  const t = String(texte || '').trim();
+  const i = t.indexOf('\n');
+  if (i < 0) return { titre: '', corps: t };
+  const titre = t.slice(0, i).replace(/^[#>*\s-]+|[*\s:.]+$/g, '').trim();
+  if (!titre || titre.length > 80) return { titre: '', corps: t };
+  return { titre, corps: t.slice(i + 1).trim() };
+}
 
 /**
  * @param {object} o
@@ -11717,6 +11944,39 @@ function creerAssistant(o) {
       .finally(() => { resumes.delete(fil); });
   }
 
+  /**
+   * Carnet commun des agents (décision 126, étape 2) : même mécanisme que le résumé, à partir de toutes les conversations.
+   * Dès qu'un échange n'y est pas reporté, l'IA réécrit le carnet avec le précédent (même relais, compté comme un résumé
+   * gratuit). Jamais montré au client ; un échec est retenté à l'échange suivant.
+   */
+  let carnetEnCours = false;
+  let dernierCarnet = Promise.resolve();
+  function tenirCarnetSiBesoin() {
+    if (carnetEnCours || !etat.conversations || !etat.conversations.tenirCarnet || !C.CONSIGNE_CARNET) return;
+    const { repris, echanges } = aCarnet(etat.conversations.toutes());
+    if (!repris.length) return;
+    carnetEnCours = true;
+    const avant = etat.conversations.carnet();
+    const contenu = C.PHRASES.aCarnet(avant && avant.texte, echanges.map((x) => ({ le: x.le, agent: C.NOMS_DES_AGENTS[x.agent], page: x.page ? nomDeLaPage(x.page) : '', q: x.par ? C.PHRASES.demandePar(x.q) : x.q, r: x.r })));
+    const messages = auServeur
+      ? [{ role: 'user', content: contenu }]
+      : [{ role: 'user', content: `${entete()}\n\n${C.resoudre(C.CONSIGNE_CARNET)}\n\n${contenu}` }];
+    const opts = { nature: 'resume', ...(auServeur ? { consigne: reference(C.CONSIGNE_CARNET) } : {}) };
+    dernierCarnet = Promise.resolve()
+      .then(() => fournisseur.generer(messages, opts))
+      .then((r) => {
+        const texte = String((r && r.texte) || '').trim();
+        if (texte.length >= RESUME_MINIMAL) etat.conversations.tenirCarnet({ texte, le: etat.donnees.aujourdhui }, repris);
+      })
+      .catch((x) => { if (globalThis.console) console.info('[assistant] carnet commun non écrit', x && x.message); })
+      .finally(() => { carnetEnCours = false; });
+  }
+  /** Ce que l'IA relit du carnet avant de répondre (vide sans carnet). */
+  const carnetARelire = () => {
+    const c = etat.conversations && etat.conversations.carnet ? etat.conversations.carnet() : null;
+    return c && c.texte && C.PHRASES.carnet ? `${C.PHRASES.carnet(c.texte)}\n\n` : '';
+  };
+
   const verifier = (texte) => verifierTexte(texte, referentielDe(etat, textes.donnees, [...dits, ...trouves, ...lues]));
   const nomsConnus = () => [etat.donnees.vous.nom, ...etat.donnees.entreprises.map((e) => e.nom)];
   const entete = () => C.instructions({ ia: fournisseur.nom, ...o.dates() });
@@ -11794,6 +12054,56 @@ function creerAssistant(o) {
   }
 
   /**
+   * Orchestration (décision 126, étape 3) : l'Agent central confie une tâche à un agent spécialisé, qui tourne aussitôt,
+   * dans le même appel de l'IA (fonction exécutée dans la page), avec la consigne et les fonctions de sa page (lecture et
+   * propositions seulement). Ses propositions vont sur sa carte : rien n'est modifié sans le clic du patron (P4). Son
+   * résultat est gardé dans sa conversation (« Demandé par l'Agent central : … ») et passe dans le carnet commun.
+   * Garde-fou contre les boucles : seul l'Agent central confie (vérifié ici), et un agent spécialisé ne reçoit jamais
+   * `confier` parmi ses fonctions (`outilsConfies`).
+   * @param {{agent?: string, consigne?: string}} i
+   * @param {() => {endroit: string}} contexte page d'où vient la demande
+   * @param {{surConfie?: Function, signal?: AbortSignal, surLecture?: Function}} e
+   */
+  async function confier(i, contexte, e) {
+    if (agentDeLEndroit(contexte().endroit) !== 'central') throw new Error(C.ERREURS.confierInterdit);
+    const agent = String(i.agent || '').trim();
+    if (!AGENTS_SPECIALISES.includes(agent)) throw new Error(C.ERREURS.agentInconnu);
+    const consigne = String(i.consigne || '').trim().slice(0, CONSIGNE_CONFIEE_MAX);
+    if (!consigne) throw new Error(C.ERREURS.consigneManquante);
+    const ctx = C.contexteConfie(agent);
+    const noms = C.outilsConfies(agent);
+    const carte = e.surConfie ? e.surConfie({ agent, consigne }) : null;
+    const faits = e.faits || [];
+    let propositions = 0;
+    const surLecture = (nom) => { if (carte && carte.lecture) carte.lecture(nom); };
+    const outils = [
+      ...outilsDeLecture(surLecture),
+      ...outilsDeProposition((p) => { propositions++; if (carte) carte.proposition(p); }, faits, (x) => { if (carte) carte.recherche(x); }, null),
+      ...outilsDuSocle(surLecture, e)
+    ].filter((t) => noms.includes(t.name));
+    const contenu = `${carnetARelire()}${C.PHRASES.confie(consigne)}`;
+    const messages = auServeur ? [{ role: 'user', content: contenu }] : [{ role: 'user', content: `${entete()}\n${C.resoudre(ctx)}\n\n${contenu}` }];
+    dits.push(consigne);
+    let texte = '';
+    try {
+      const r = await fournisseur.generer(messages, { outils, signal: e.signal, ...(auServeur ? { consigne: reference(ctx) } : {}) });
+      texte = String((r && r.texte) || '').trim();
+    } catch (x) {
+      if (carte) carte.erreur(x);
+      throw x;
+    }
+    const resultat = lireResultatConfie(texte);
+    const v = verifier(texte);
+    if ((v.noms.length || v.chiffres.length) && globalThis.console) console.info('[assistant] à vérifier (agent confié)', [...v.noms, ...v.chiffres]);
+    if (carte) carte.fin({ ...resultat, propositions });
+    if (texte && etat.conversations && etat.conversations.garder) {
+      etat.conversations.garder(agent, { q: consigne, r: texte, le: etat.donnees.aujourdhui, a: instant(), par: 'central' });
+      tenirCarnetSiBesoin();
+    }
+    return { agent: C.NOMS_DES_AGENTS[agent], titre: resultat.titre, resultat: resultat.corps, propositions, statut: C.PHRASES.confieFait(propositions) };
+  }
+
+  /**
    * Compétences de la conversation (décision 105), exécutées dans la page.
    * @param {() => {endroit: string, valeurs?: object}} contexte
    * @param {{surRecherche?: Function, surOrientation?: Function, surProposition?: Function, signal?: AbortSignal}} e
@@ -11806,6 +12116,7 @@ function creerAssistant(o) {
     execute: async (entree) => {
       appels.push(def.name);
       const i = entree || {};
+      if (def.name === C.CONFIER) return confier(i, contexte, e);
       if (def.name === 'orienter_vers_page') {
         // Socle commun : jamais d'orientation vers une page qui ne fait pas mieux (une source se trouve sur toutes les pages).
         const inutile = C.ERREURS_SOCLE ? orientationInutile(i, noms, C.ERREURS_SOCLE) : null;
@@ -11920,15 +12231,21 @@ function creerAssistant(o) {
           enVol.add(a);
           const historique = [];
           let debut = auServeur ? '' : `${entete()}\n${C.resoudre(ctx)}\n\n`;
+          // Carnet commun des agents (décision 126) : relu avant chaque réponse, en plus de la conversation de l'agent.
+          debut += carnetARelire();
           if (relu.resume) debut += `${C.PHRASES.resumeConversation(relu.resume)}\n\n`;
+          /** Demandes reprises d'un autre agent (passage de relais), dites avant le message qui les suit. */
+          let reprises = '';
           for (const x of relu.echanges) {
+            if (estReprise(x)) { reprises += `${C.PHRASES.reprisDe(C.NOMS_DES_AGENTS[x.de], x.q)}\n`; continue; }
             // Un tour vide est refusé par Claude (invalid_request) : un échange sans réponse n'est pas redit.
             if (!String(x.r || '').trim() || !String(x.q || '').trim()) continue;
             const cle = x.a || `${x.q}\u0000${x.r}`;
             if (!redits.has(cle)) { redits.add(cle); dits.push(x.q); }
-            const contenu = (x.a && contenus.get(x.a)) || `${x.page ? `${C.PHRASES.pageEcrite(nomDeLaPage(x.page))}\n` : ''}${C.PHRASES.patron(x.q)}`;
-            historique.push({ role: 'user', content: `${debut}${contenu}` }, { role: 'assistant', content: x.r });
+            const contenu = (x.a && contenus.get(x.a)) || (x.par ? C.PHRASES.demandePar(x.q) : `${x.page ? `${C.PHRASES.pageEcrite(nomDeLaPage(x.page))}\n` : ''}${C.PHRASES.patron(x.q)}`);
+            historique.push({ role: 'user', content: `${debut}${reprises}${contenu}` }, { role: 'assistant', content: x.r });
             debut = '';
+            reprises = '';
           }
           const suite = premier && ctx.suite ? `${ctx.suite}\n\n` : '';
           // La page où il écrit est dite dès qu'il y a un historique ; elle reste notée pour les questions suivantes.
@@ -11938,11 +12255,11 @@ function creerAssistant(o) {
           const precision = e.precision ? `${e.precision}\n` : '';
           const corps = `${precision}${C.PHRASES.patron(question)}${images.length ? `\n${C.PHRASES.photos(images.length)}` : ''}${pieces.map((x) => `\n\n${C.PHRASES.piece(x.nom, x.texte)}`).join('')}`;
           const contenu = `${suite}${rappel}${page}${corps}`;
-          historique.push({ role: 'user', content: `${debut}${suite}${rappel}${relu.echanges.length || relu.resume ? page : ''}${corps}` });
+          historique.push({ role: 'user', content: `${debut}${reprises}${suite}${rappel}${relu.echanges.length || relu.resume ? page : ''}${corps}` });
           const outils = [
             ...outilsDeLecture((nom) => { if (!lus.includes(nom)) lus.push(nom); if (e.surLecture) e.surLecture(nom); }),
             ...outilsDeProposition(e.surProposition || (() => {}), faits, e.surRecherche || null, e.surRemplissage || null),
-            ...outilsDeCompetence(contexte, e, appels, noms, question),
+            ...outilsDeCompetence(contexte, { ...e, faits }, appels, noms, question),
             ...outilsDuSocle((nom) => { if (!lus.includes(nom)) lus.push(nom); if (e.surLecture) e.surLecture(nom); }, e)
           ].filter(garder);
           try {
@@ -11953,6 +12270,7 @@ function creerAssistant(o) {
             if (texte && garde) {
               etat.conversations.garder(ici, { q: question, r: texte, le: etat.donnees.aujourdhui, a });
               resumerSiBesoin(fil);
+              tenirCarnetSiBesoin();
             } else pourLaVisite({ q: question, r: texte || C.PHRASES.sansTexte, a, page: ici });
             const v = verifier(texte);
             return { texte, lus, aVerifier: [...v.noms, ...v.chiffres], echange: a, ...(appels.length ? { appels } : {}) };
@@ -12000,6 +12318,19 @@ function creerAssistant(o) {
 
     /** Mise à jour du résumé en cours (essais) : la dernière, ou une promesse déjà tenue. */
     resumeEnCours: () => dernierResume,
+    /** Mise à jour du carnet commun en cours (essais). */
+    carnetEnCours: () => dernierCarnet,
+
+    /**
+     * Passage de relais (décision 126, étape 3) : la demande reprise d'un autre agent est gardée en tête de la suite de la
+     * conversation de l'agent qui la reçoit (« Repris de l'Agent … : … »), avant que sa page ne s'ouvre.
+     * @param {string} route page qui reçoit la demande
+     * @param {{demande: string, de: string}} x
+     */
+    reprendre(route, x) {
+      if (!etat.conversations || !etat.conversations.reprendre || !x || !x.demande) return;
+      etat.conversations.reprendre(agentDeLaRoute(route), { q: String(x.demande).slice(0, 1000), de: x.de, le: etat.donnees.aujourdhui, a: instant() });
+    },
 
     /** Vrai si l'IA peut chercher en ligne (IA incluse du site, décision 090). */
     enLigne: Boolean(fournisseur.enLigne),
@@ -12035,7 +12366,7 @@ function creerAssistant(o) {
     }
   };
 }
-return { creerAssistant };
+return { lireResultatConfie, creerAssistant };
 })();
 
 /* acces/espace/stockage-local.js */
@@ -13910,9 +14241,16 @@ const m_fonctions_assistant_ui_chat = (() => {
  *   échanges écrits entre-temps sur une autre page. Le résumé gardé pour l'IA n'est jamais affiché.
  * - Compétences de l'agent (décision 105) : entreprises trouvées en ligne en cartes « Ajouter comme … / Écarter »,
  *   lien vers la page qui convient quand la demande sort du rôle de la page, avec la demande déjà écrite là-bas.
+ * - Décision 126 : le fil est celui de l'agent de la page. Le lien vers une page d'un autre agent devient un passage de
+ *   relais (carte « Continuer avec l'agent … », à sa couleur ; la conversation de l'agent cible commence par « Repris de
+ *   … ») ; une tâche confiée par l'Agent central s'affiche dans une carte par agent, à sa couleur, avec le bouton qui
+ *   applique ses propositions (rien n'est modifié avant ce clic) ; elle revient dans la conversation de cet agent comme
+ *   « Demandé par l'Agent central : … ».
  */
 const { lirePdf } = m_fonctions_assistant_noyau_pdf_texte;
-const { texteLimites, routeDeLaPage } = m_fonctions_assistant_noyau_competences;
+const { texteLimites, routeDeLaPage, agentDeLaRoute } = m_fonctions_assistant_noyau_competences;
+const { agentDeLEndroit } = m_coeur_src_agents;
+const { AGENTS } = m_fonctions_assistant_ui_agent;
 const { carteTrouvee } = m_fonctions_entreprises_ui_carte_trouvee;
 const { versAdresse } = m_fonctions_commun_routes;
 const { creer, html, brut, deleguer, defilerVers, remplirChamp } = m_interface_ui_dom;
@@ -14028,8 +14366,12 @@ function creerChat(o) {
   const [envoyer, arreter] = formulaire.querySelectorAll('.envoi');
   const masquer = el.querySelector('.clmasq');
   const ouverture = o.ouverture ? { corps: el.querySelector('.clfil0 .clm'), etat: el.querySelector('.clfil0 .clv'), plus: el.querySelector('.clfil0 .clplus') } : null;
-  // Historique de l'utilisateur (décision 112) : affiché ici ; l'assistant le relit à chaque question.
+  // Conversation de l'agent de la page (décision 126) : affichée ici ; l'assistant la relit à chaque question.
   const memoire = assistant.memoire ? assistant.memoire(o.contexte) : null;
+  /** Agent de la page (décision 126). */
+  const agentIci = agentDeLEndroit((o.contexte() || {}).endroit);
+  const A = tx.agents || {};
+  const nomAgent = (k) => (A[k] && A[k].nom) || k;
   /** Clé d'un échange gardé : son instant d'envoi, sinon sa question et sa réponse (historique d'avant la décision 112). */
   const cleEchange = (x) => x.a || `${x.q}\u0000${x.r}`;
   /** Une question dont la réponse est attendue (posée sur une autre page) attend sa réponse pour s'afficher. */
@@ -14160,11 +14502,71 @@ function creerChat(o) {
     if (pied) zone.appendChild(creer(html`<div class="cenl-p">${pied}</div>`));
   }
 
-  /** Lien vers la page qui convient, avec la demande déjà écrite là-bas (décision 105). */
+  /**
+   * Lien vers la page qui convient, avec la demande déjà écrite là-bas (décision 105). Vers une page d'un autre agent,
+   * c'est un passage de relais (décision 126, étape 3) : carte à la couleur de l'agent cible ; le clic garde la demande en
+   * tête de sa conversation (« Repris de … »), ouvre sa page et sa boîte, la demande déjà écrite.
+   */
   function carteDOrientation(zone, x) {
-    const carte = creer(html`<div class="cprop corient"><div class="cpt"><b>${x.demande}</b><span>${tx.orienter.aide}</span></div><div class="cpa"><a class="btn sm p" href="${versAdresse(x.route)}">${tx.orienter.ouvrir(x.nom)}</a></div></div>`);
-    carte.querySelector('a').onclick = (ev) => { ev.preventDefault(); ouvrirAvecDemande(x.route, x.demande, x.aller); };
+    const cible = agentDeLaRoute(x.route);
+    if (!tx.relais || cible === agentIci) {
+      const carte = creer(html`<div class="cprop corient"><div class="cpt"><b>${x.demande}</b><span>${tx.orienter.aide}</span></div><div class="cpa"><a class="btn sm p" href="${versAdresse(x.route)}">${tx.orienter.ouvrir(x.nom)}</a></div></div>`);
+      carte.querySelector('a').onclick = (ev) => { ev.preventDefault(); ouvrirAvecDemande(x.route, x.demande, x.aller); };
+      zone.appendChild(carte);
+      return;
+    }
+    const carte = creer(html`<div class="agc agrelais ${AGENTS[cible]}"><div class="agct"><span class="agst" aria-hidden="true"></span>${tx.relais.titre(nomAgent(cible))}</div><div class="agcb"><p>${x.demande} ${tx.relais.aide}</p><div class="agca"><a class="btn sm p" href="${versAdresse(x.route)}">${tx.relais.bouton}</a></div></div></div>`);
+    carte.querySelector('a').onclick = (ev) => {
+      ev.preventDefault();
+      if (assistant.reprendre) assistant.reprendre(x.route, { demande: x.demande, de: agentIci });
+      ouvrirAvecDemande(x.route, x.demande, x.aller);
+    };
     zone.appendChild(carte);
+  }
+
+  /**
+   * Carte d'un agent à qui l'Agent central confie une tâche (décision 126, étape 3) : à sa couleur, son nom et son
+   * résultat court, puis le détail ; ses propositions attendent le clic du patron (« Créer les 3 actions »), une à une
+   * dans « Voir le détail ».
+   * @param {HTMLElement} zone @param {{agent: string}} x
+   */
+  function carteConfiee(zone, x) {
+    const C2 = tx.confie;
+    const nom = nomAgent(x.agent);
+    const carte = creer(html`<div class="agc ${AGENTS[x.agent] || ''}" data-agent="${x.agent}"><div class="agct"><span class="agst" aria-hidden="true"></span><span data-titre>${C2.titre(nom, '')}</span></div><div class="agcb"><div class="agcm">${brut(enAttente(C2.enCours(nom)))}</div><div class="agca" hidden></div><div class="agcd" hidden></div></div></div>`);
+    const titre = carte.querySelector('[data-titre]');
+    const corps = carte.querySelector('.agcm');
+    const actions = carte.querySelector('.agca');
+    const detail = carte.querySelector('.agcd');
+    const propositions = [];
+    zone.appendChild(carte);
+    return {
+      lecture() {},
+      proposition(p) { propositions.push(p); carteDeProposition(detail, p); },
+      recherche(r) { cartesDeRecherche(detail, r); },
+      fin(r) {
+        titre.textContent = C2.titre(nom, r.titre);
+        corps.innerHTML = r.corps ? rendreFinal(r.corps) : '';
+        const enAttenteDuClic = () => [...detail.querySelectorAll('.cprop:not(.ok):not(.non)')];
+        const n = propositions.length;
+        const voir = detail.children.length ? html`<button type="button" class="btn sm" data-detail>${C2.voirDetail}</button>` : '';
+        const tout = n ? html`<button type="button" class="btn sm p" data-tout>${C2.toutAppliquer(n, propositions.every((p) => p.titre === tx.proposition.action.titre))}</button>` : '';
+        if (!voir && !tout) return;
+        actions.hidden = false;
+        actions.innerHTML = tout + voir;
+        const b = actions.querySelector('[data-detail]');
+        if (b) b.onclick = () => { detail.hidden = !detail.hidden; b.textContent = detail.hidden ? C2.voirDetail : C2.masquerDetail; };
+        const t = actions.querySelector('[data-tout]');
+        if (t) t.onclick = () => {
+          // Le même clic que sur chaque proposition (mêmes vérifications) : rien n'est modifié sans lui.
+          for (const c of enAttenteDuClic()) { const a = c.querySelector('.cpa .btn.p, .cpa .btn.terre'); if (a) a.click(); }
+          // Une proposition refusée par sa vérification le dit sur sa propre carte, montrée dans le détail.
+          if (enAttenteDuClic().length || detail.querySelector('.cprop.non')) { t.remove(); detail.hidden = false; if (b) b.textContent = C2.masquerDetail; return; }
+          t.replaceWith(creer(html`<span class="cok">${tx.proposition.appliquee}</span>`));
+        };
+      },
+      erreur(e) { corps.innerHTML = html`<span class="pense">${messageErreur(tx, codeErreur(e))}</span>`; }
+    };
   }
 
   /**
@@ -14206,6 +14608,7 @@ function creerChat(o) {
         surProposition: (p) => carteDeProposition(zoneProps, p),
         surRecherche: (x) => cartesDeRecherche(zoneProps, x),
         surOrientation: (x) => carteDOrientation(zoneProps, x),
+        surConfie: tx.confie ? (x) => carteConfiee(zoneProps, x) : undefined,
         surRemplissage: (x) => {
           const m = o.surRemplissage ? o.surRemplissage(x) : null;
           if (m) zoneProps.appendChild(creer(html`<p class="agrep"><b>${m.fort}</b>${m.suite}</p>`));
@@ -14301,7 +14704,13 @@ function creerChat(o) {
 
   // ——— historique gardé : les échanges des visites précédentes, avant le texte d'ouverture de cette visite ———
   // Une question sans réponse arrivée (page quittée pendant la réponse) revient avec « Réponse interrompue » (point 7).
-  const htmlEchanges = (liste) => liste.map((x) => html`<div class="bu ancien">${x.q}</div><div class="bc ancien"><div class="cm">${x.r ? brut(rendreFinal(x.r)) : brut(html`<span class="pense">${tx.interrompue}</span>`)}</div></div>`).join('');
+  // Décision 126 : une demande reprise d'un autre agent est une ligne à sa couleur ; une tâche confiée par l'Agent central
+  // se lit « Demandé par l'Agent central : … ».
+  const htmlEchanges = (liste) => liste.map((x) => {
+    if (x.genre === 'repris') return html`<p class="agrepris ancien ${AGENTS[x.de] || ''}"><span class="agst" aria-hidden="true"></span>${tx.relais ? tx.relais.repris(nomAgent(x.de), x.q) : x.q}</p>`;
+    const q = x.par && tx.confie ? html`<span class="agpar">${tx.confie.demandePar}</span> ${x.q}` : html`${x.q}`;
+    return html`<div class="bu ancien">${brut(q)}</div><div class="bc ancien"><div class="cm">${x.r ? brut(rendreFinal(x.r)) : brut(html`<span class="pense">${tx.interrompue}</span>`)}</div></div>`;
+  }).join('');
   if (anciens.length) {
     const passe = htmlEchanges(anciens);
     if (blocOuverture) blocOuverture.insertAdjacentHTML('beforebegin', passe); else fil.insertAdjacentHTML('afterbegin', passe);
@@ -14367,7 +14776,7 @@ function creerChat(o) {
       if (defiler) { montrerLeBas(); setTimeout(() => { if (tour === ecriture) remplirChamp(champ, texte); }, DELAI_DEFILEMENT); } else remplirChamp(champ, texte);
     }
   };
-  prendreDemande = () => { const texte = DEMANDES.get(route); if (texte == null) return; DEMANDES.delete(route); api.remplir(texte); };
+  prendreDemande = () => { const texte = DEMANDES.get(route); if (texte == null) return; DEMANDES.delete(route); rattraper(); api.remplir(texte); };
   return api;
 }
 return { ouvrirAvecDemande, garderEnBas, dernierMessage, messageErreur, creerChat };
@@ -14822,6 +15231,7 @@ const { dateCourte, dateLongue, nomDuMois, montant } = m_interface_formats;
  * @param {object} o.tx tous les textes (`TX`)
  * @param {(nom: string) => void} o.surFiche
  * @param {(question: string) => void} o.surQuestion « Demander à … » : la question va dans le champ du bloc d'IA
+ * @param {string} [o.agent] agent de la page (décision 126) : « ✦ Demander à … » prend sa couleur
  */
 function creerFil(o) {
   const { etat, tx } = o;
@@ -14848,7 +15258,7 @@ function creerFil(o) {
       <button type="button" class="ff-l" aria-expanded="${String(ouverte)}"><span class="ff-d">${dateCourte(a.date)}</span><span class="ff-x"><b>${a.entreprise}</b> <span class="ff-r">${a.role}</span> · ${titre}</span><span class="ff-ch">›</span></button>
       <div class="ff-det"><div class="ff-in">${a.detail ? brut(html`<p>${a.detail}</p>`) : ''}
         <div class="ff-src">${T.source(a.source, dateSource(a))}</div>
-        <div class="ff-acts">${a.action ? brut(html`<button type="button" class="lk ff-cl" data-q="${T.actions[a.action].question(a)}">${T.actions[a.action].libelle}</button>`) : ''}${etat.trouver(a.entreprise) ? brut(html`<button type="button" class="lk ff-fiche" data-nom="${a.entreprise}">${T.voirFiche}</button>`) : ''}<button type="button" class="lk ff-cl" data-q="${T.question({ entreprise: a.entreprise, titre }, dateSource(a))}">${T.demander}</button></div>
+        <div class="ff-acts">${a.action ? brut(html`<button type="button" class="lk ff-cl" data-q="${T.actions[a.action].question(a)}">${T.actions[a.action].libelle}</button>`) : ''}${etat.trouver(a.entreprise) ? brut(html`<button type="button" class="lk ff-fiche" data-nom="${a.entreprise}">${T.voirFiche}</button>`) : ''}<button type="button" class="lk ff-cl${o.agent ? ` ag-${o.agent}` : ''}" data-q="${T.question({ entreprise: a.entreprise, titre }, dateSource(a))}">${T.demander}</button></div>
       </div></div></div>`;
   }
 
@@ -15061,6 +15471,7 @@ const m_fonctions_entreprises_ui_page_entreprises = (() => {
  */
 const { creer, html, brut } = m_interface_ui_dom;
 const { creerChat, messageErreur } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { creerCarte } = m_fonctions_entreprises_ui_carte;
 const { creerFil } = m_fonctions_actualites_ui_fil_ui;
 const { taper } = m_fonctions_assistant_ui_ecriture;
@@ -15097,9 +15508,11 @@ function creerPageEntreprises(c) {
     contexte: () => c.competence.CONTEXTES.entreprises(),
     surNom: c.allerFiche
   });
+  // Agent central (décision 126) : sa boîte reste ouverte sur la Vue d'ensemble.
+  habillerAgent(chat, { agent: 'central', nom: tx.ia.agents.central.nom, phrase: tx.ia.agents.central.phrase, tx: tx.ia.agent });
   const carte = creerCarte({ etat, tx, id: 'carte-entreprises', vue: 'risque', surFiche: c.allerFiche, memoire: c.memoire });
   const bande = creer('<div class="etat2 etat3"></div>');
-  const fil = creerFil({ etat, tx, surFiche: c.allerFiche, surQuestion: (q) => chat.remplir(q) });
+  const fil = creerFil({ etat, tx, surFiche: c.allerFiche, surQuestion: (q) => chat.remplir(q), agent: 'central' });
   const blocCouts = creer('<div class="pn vx-couts"></div>');
   const invitation = creer(html`<div class="nudge2 invit"><span><b>${T.invitation.titre}</b> ${T.invitation.texte}</span><button type="button" class="lk" data-ajouter>${T.invitation.bouton}</button></div>`);
   el.append(chat.element, carte.element, bande, blocCouts, fil.element, invitation);
@@ -15242,6 +15655,7 @@ const m_fonctions_entreprises_ui_page_actions = (() => {
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { ICONES } = m_fonctions_entreprises_ui_icones_ventes;
 const { option } = m_interface_ui_filtres;
 const { ETAPES, TYPES_ACTION, FAMILLES_ACTION, GROUPES_ACTION, SANS_ACTION, GAGNE, ventesEnCours, familleAction, echeance, lignesActions, filtresActionsVides, filtrerActions, nombreFiltresActions } = m_fonctions_entreprises_noyau_ventes;
@@ -15268,6 +15682,8 @@ function creerPageActions(c) {
     contexte: () => c.competence.CONTEXTES.actions(),
     surNom: c.allerFiche
   });
+  // Agent commercial (décision 126) : réduit à son bandeau par défaut ; la liste des actions vient juste après.
+  habillerAgent(chat, { agent: 'commercial', nom: tx.ia.agents.commercial.nom, phrase: tx.ia.agents.commercial.phrase, tx: tx.ia.agent, reduisible: { cle: 'actions' } });
   const colonnes = [T.colonnes.entreprise, T.colonnes.vente, T.colonnes.action, T.colonnes.echeance, T.colonnes.etape, T.colonnes.montant, ''];
   const COLONNES_NUM = [5];
   const panneau = creer(html`<div class="pn r-liste">
@@ -16034,7 +16450,7 @@ function creerPageSuivis(c) {
     ${brut(celluleDate(s.marche.dateLimite, d().aujourdhui, tx, ETAPES_A_REMETTRE.includes(s.etape)))}
     <td class="num nw">${s.marche.montant != null ? montantCourt(s.marche.montant) : brut(html`<span class="r-an">${M.sansMontant}</span>`)}</td>
     <td class="nw">${s.suiviLe ? dateCourte(s.suiviLe) : tx.effectifInconnu}</td>
-    <td class="num nw">${assistant.disponible ? brut(html`<button type="button" class="btn sm mp-analyser" data-analyser="${s.id}">${A.bouton}</button>`) : ''}<button type="button" class="lk" data-ouvrir="${s.id}">${s.id === ouvert ? S.fermer : S.ouvrir}</button></td></tr>`;
+    <td class="num nw">${assistant.disponible ? brut(html`<button type="button" class="btn sm mp-analyser ag-marches" data-analyser="${s.id}">${A.bouton}</button>`) : ''}<button type="button" class="lk" data-ouvrir="${s.id}">${s.id === ouvert ? S.fermer : S.ouvrir}</button></td></tr>`;
 
   /** Analyse de Claude (gardée dans le marché suivi) et historique de l'acheteur, sous la fiche du marché. */
   function blocAnalyse(s) {
@@ -16514,6 +16930,7 @@ const m_fonctions_actualites_ui_page_actualites = (() => {
  */
 const { creer, html, brut, deleguer, defilerVers } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { prioritaireHtml, signalHtml } = m_fonctions_actualites_ui_actualite;
 const { briefDu, lundisDesBriefs, rubriquesDuBrief } = m_fonctions_actualites_noyau_brief;
 const { dateLongue, periode } = m_interface_formats;
@@ -16537,6 +16954,8 @@ function creerPageActualites(c) {
     contexte: () => c.competence.CONTEXTES.actualites(),
     surNom: c.allerFiche
   });
+  // Agent veille entreprises (décision 126) : réduit à son bandeau par défaut ; le brief vient juste après.
+  habillerAgent(chat, { agent: 'veille', nom: tx.ia.agents.veille.nom, phrase: tx.ia.agents.veille.phrase, tx: tx.ia.agent, reduisible: { cle: 'actualites' } });
   const panneau = creer(html`<div class="pn r-liste br">
     <div class="r-h br-tete"><div><h2>${A.titreBrief}</h2><span class="r-s" data-periode></span></div>
       <span class="r-outils"><label class="sr" for="br-semaine">${A.choisirSemaine}</label><select id="br-semaine" class="mp-etape" data-semaine></select></span></div>
@@ -16638,6 +17057,7 @@ const m_fonctions_couts_ui_page_couts = (() => {
  */
 const { creer, html, brut, deleguer, infoSurvol } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { bandeau } = m_fonctions_marches_publics_ui_marches_commun;
 const { SUJETS, etatDepense, trierDepenses, relanceCouts } = m_fonctions_couts_noyau_couts;
 const { signaturesReponses } = m_fonctions_couts_noyau_notifications_couts;
@@ -16680,6 +17100,9 @@ function creerPageCouts(c) {
     surEchange: (q, r) => { etat.couts.noterEchange(q, r); if (c.memoire) c.memoire.garder(CLE_ECHANGE, d().couts.dernierEchange); },
     surNom: c.allerFiche
   });
+  // Agent achats (décision 126). La boîte n'est pas réduite : la conversation est le parcours de la page (ouverture
+  // écrite à l'arrivée, facture à coller ou joindre, boutons « Rejoindre le groupe » / « Être rappelé »), décision 112.
+  habillerAgent(chat, { agent: 'achats', nom: tx.ia.agents.achats.nom, phrase: tx.ia.agents.achats.phrase, tx: tx.ia.agent });
   const liste = creer(html`<div class="pn r-liste">
     <div class="r-h"><h2>${K.liste} <span class="r-an" data-total></span></h2></div>
     <div class="ac-fait" role="status" hidden></div>
@@ -17269,6 +17692,7 @@ const m_fonctions_entreprises_ui_page_role = (() => {
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
 const { creerChat, messageErreur } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { creerCarte } = m_fonctions_entreprises_ui_carte;
 const { champsDeFiltre, majRegions, relierListes, nombreDeFiltres } = m_interface_ui_filtres;
 const { pastilleVigilance } = m_fonctions_entreprises_ui_pastilles;
@@ -17309,6 +17733,8 @@ function creerPageRole(c, role) {
     contexte: () => ({ ...c.competence.CONTEXTES.role(role.role, R.plusieurs), ...(texteDuPoint ? { suite: c.competence.PHRASES.dejaEcrit(texteDuPoint) } : {}) }),
     surNom: c.allerFiche
   });
+  // Agent veille entreprises (décision 126) : boîte en haut de la page, réduite à son bandeau par défaut.
+  habillerAgent(chat, { agent: 'veille', nom: tx.ia.agents.veille.nom, phrase: tx.ia.agents.veille.phrase, tx: tx.ia.agent, reduisible: { cle: `role/${role.cle}` } });
 
   // ——— onglets, dans l'ordre voulu par le rôle ; le premier est ouvert ———
   const onglets = role.onglets || ONGLETS_PAR_DEFAUT;
@@ -17477,6 +17903,7 @@ const m_fonctions_entreprises_ui_page_fiche = (() => {
  */
 const { creer, html, brut, deleguer, lienDiscret, lienExterne, CALME } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { boampAbsents, avisDuTitulaire } = m_fonctions_marches_publics_noyau_boamp;
 const { ligneFraicheur } = m_fonctions_entreprises_ui_fraicheur;
 const { pastilleVigilance, couleurDuNom } = m_fonctions_entreprises_ui_pastilles;
@@ -17538,6 +17965,8 @@ function creerPageFiche(c, e) {
     contexte: () => c.competence.CONTEXTES.fiche(e.nom),
     surNom: (nom) => { if (nom !== e.nom) c.allerFiche(nom); }
   });
+  // Agent veille entreprises (décision 126) : réduit à son bandeau par défaut ; « Analyser … » l'ouvre.
+  habillerAgent(chat, { agent: 'veille', nom: tx.ia.agents.veille.nom, phrase: tx.ia.agents.veille.phrase, tx: tx.ia.agent, reduisible: { cle: `fiche/${e.nom}` } });
   const corps = creer(html`<div class="fab"><nav class="som som2">${PARTIES.map((p) => brut(html`<button type="button" data-partie="${p}">${T.parties[p].titre}</button>`))}</nav><div data-parties></div></div>`);
   // ——— entreprise « à confirmer » : le patron la choisit dans le registre des entreprises (mode réel) ———
   const L = tx.registre.lecture;
@@ -17679,9 +18108,9 @@ function creerPageFiche(c, e) {
     const q = P.question(e.nom);
     if (AVEC_BANDEAU.includes(cle)) {
       if (bandeauxFermes.has(cle)) return { avant: '', apres: '' };
-      return { avant: html`<div class="b-tw"><div><div class="b-tete"><span class="etoile"></span><span class="txt">${P.bandeau}</span><button type="button" class="go vers-claude" data-q="${q}">${T.analyser}</button><button type="button" class="x" aria-label="${T.masquerBandeau}" title="${T.masquerBandeau}">×</button></div></div></div>`, apres: '' };
+      return { avant: html`<div class="b-tw"><div><div class="b-tete ag-veille"><span class="etoile"></span><span class="txt">${P.bandeau}</span><button type="button" class="go vers-claude" data-q="${q}">${T.analyser}</button><button type="button" class="x" aria-label="${T.masquerBandeau}" title="${T.masquerBandeau}">×</button></div></div></div>`, apres: '' };
     }
-    return { avant: '', apres: html`<div class="b-zone"><button type="button" class="b-act vers-claude" data-q="${q}"><span class="etoile"></span><span>${P.bouton}</span></button></div>` };
+    return { avant: '', apres: html`<div class="b-zone"><button type="button" class="b-act vers-claude ag-veille" data-q="${q}"><span class="etoile"></span><span>${P.bouton}</span></button></div>` };
   }
 
   function dessinerPartie() {
@@ -17795,17 +18224,18 @@ const m_coeur_src_consignes_ia = (() => {
  * Consignes de l'IA (décision 093, étape 1) : le seul endroit où elles sont écrites (P8).
  * Le serveur les ajoute lui-même à chaque demande du site (`/compte/v1/ia`) : le site n'envoie que le nom de
  * l'endroit et ses valeurs. L'artefact Claude les lit encore ici, jusqu'à la clé de connecteur (étape 3).
- * Deux imports, sans dépendance : la présentation de l'offre de négociation groupée et le socle commun des agents. Ce fichier est lu par le cockpit et par le serveur.
+ * Trois imports, sans dépendance : la présentation de l'offre de négociation groupée, le socle commun des agents et l'agent de chaque page. Ce fichier est lu par le cockpit et par le serveur.
  */
 const { OFFRE_NEGOCIATION_GROUPEE } = m_coeur_src_offre_negociation;
 const { CONSIGNE_COMMUNE, consigneRechercheSource } = m_coeur_src_consignes_socle;
+const { agentDeLaPage } = m_coeur_src_agents;
 
 /**
  * 1.6.0 (audit de lancement du 30 novembre) : pages de rôle, le sujet de la page passe d'abord sans refuser les autres
  * entreprises (cohérent avec `HORS_ROLE`, décision 112) ; Marchés suivis, le dossier de consultation se joint par le bouton
  * « Joindre le dossier de consultation (PDF) ». Socle : l'index INSEE n'est plus annoncé (`lire_indice` retiré).
  */
-const VERSION_CONSIGNES = '1.7.0';
+const VERSION_CONSIGNES = '1.8.0';
 
 /**
  * Une action conseillée par l'IA dit qui agit (relevé du fondateur du 27 novembre) : jamais « Action : » seul.
@@ -17900,7 +18330,37 @@ const COUTS_SANS_RETOUR = 'Ne commentez jamais vos réponses précédentes (« j
  * l'orientation ne sert qu'à une modification à faire sur une autre page, jamais à une lecture, une explication ou une
  * source (le code refuse le reste, `noyau/socle.js`). L'agent dit alors qu'il est spécialisé et donne le lien.
  */
-const HORS_ROLE = 'Sur cette page, son sujet passe d’abord, mais répondez vous-même à toute autre question en lisant les données du cockpit (lire_autre_page, lire_savoir, trouver_source). N’appelez orienter_vers_page que pour une modification à faire sur une autre page, même par une recherche en ligne (ajouter une entreprise, changer des mots-clés, planifier une action, demander un rappel…), vers la page qui convient (pour un client : page Clients ; pour un concurrent : page Concurrents ; pour un fournisseur : page Fournisseurs ; pour un prospect : page Prospects ; pour un partenaire : page Partenaires ; pour un marché public, une action commerciale ou une dépense : la page de ce sujet ; sinon : Vue d’ensemble). Jamais pour une lecture, une explication ou une source, ni vers la page où se trouve déjà le patron, ni pour renvoyer une demande qui vient d’y être orientée. Quand vous orientez, votre réponse tient en une phrase, toujours de cette forme : « Je suis spécialisé dans [votre tâche sur cette page] : le lien ci-dessous ouvre la page [nom de la page] avec votre demande déjà écrite. »';
+const HORS_ROLE = 'Sur cette page, son sujet passe d’abord, mais répondez vous-même à toute autre question en lisant les données du cockpit (lire_autre_page, lire_savoir, trouver_source). N’appelez orienter_vers_page que pour une modification à faire sur une autre page, même par une recherche en ligne (ajouter une entreprise, changer des mots-clés, planifier une action, demander un rappel…), vers la page qui convient (pour un client : page Clients ; pour un concurrent : page Concurrents ; pour un fournisseur : page Fournisseurs ; pour un prospect : page Prospects ; pour un partenaire : page Partenaires ; pour un marché public, une action commerciale ou une dépense : la page de ce sujet ; sinon : Vue d’ensemble). Jamais pour une lecture, une explication ou une source, ni vers la page où se trouve déjà le patron, ni pour renvoyer une demande qui vient d’y être orientée. C’est le passage de relais : répondez d’abord, en une ou deux phrases, à ce que vous pouvez lire dans les données, puis dites en une phrase que l’agent de cette page prend la suite, toujours de cette forme : « Je passe le relais à [l’agent de la page] : la carte ci-dessous ouvre sa page avec votre demande déjà écrite. »';
+
+/**
+ * Agents (décision 126, étape 2) : en tête de chaque consigne de page, l'identité de l'agent qui y répond et la règle
+ * commune « vous lisez tout, vous ne modifiez que votre métier, sinon passage de relais ». Une consigne par page reste la
+ * règle (décision 105) : l'agent garde la consigne de sa page.
+ */
+const NOMS_DES_AGENTS = { central: 'l’Agent central', veille: 'l’Agent veille entreprises', commercial: 'l’Agent commercial', marches: 'l’Agent marchés publics', achats: 'l’Agent achats' };
+const METIERS_DES_AGENTS = {
+  veille: 'les entreprises suivies (ajout, rôles, alertes, notes, encours, recherche de nouvelles entreprises) et leurs actualités',
+  commercial: 'les ventes et les actions commerciales (planifier une action, une relance)',
+  marches: 'les marchés publics (recherche et mots-clés, recherches enregistrées, marchés suivis et attribués)',
+  achats: 'les frais généraux (dépenses, factures, contrats, rappel par AI Cockpit)'
+};
+/** @param {string} agent */
+function identiteAgent(agent) {
+  if (agent === 'central') return 'Vous êtes l’Agent central d’AI Cockpit : vous répondez sur tout le cockpit et vous faites travailler les agents spécialisés (agent veille entreprises, agent commercial, agent marchés publics, agent achats). Vous lisez toutes les données.';
+  return `Vous êtes ${NOMS_DES_AGENTS[agent]} d’AI Cockpit. Votre métier : ${METIERS_DES_AGENTS[agent]}. Vous lisez toutes les données du cockpit ; vous ne modifiez que ce qui relève de votre métier ; pour une modification qui relève d’un autre agent, c’est un passage de relais (orienter_vers_page).`;
+}
+
+/**
+ * Orchestration par l'Agent central (décision 126, étape 3) : il confie des tâches aux agents spécialisés (`confier`),
+ * sans limite de nombre ; ils lisent et préparent, le patron valide d'un clic sur leur carte (P4).
+ */
+const ORCHESTRATION = 'Quand une demande demande le travail d’un agent spécialisé, confiez-lui la tâche avec confier_tache : marches pour chercher des marchés publics, des acheteurs ou des titulaires ; commercial pour préparer des actions ou des relances commerciales ; veille pour suivre, ajouter ou régler des entreprises et lire leurs actualités ; achats pour les frais généraux. agent : l’agent ; consigne : la tâche en une ou deux phrases, avec tout ce qu’il doit savoir. Plusieurs agents peuvent travailler pour la même demande : appelez-les ensemble quand leurs tâches sont indépendantes ; quand l’une dépend du résultat d’une autre, attendez ce résultat et mettez-le dans la consigne de la suivante (par exemple les acheteurs trouvés par l’agent marchés publics, pour que l’agent commercial prépare une relance pour chacun). Les agents lisent et préparent des propositions ; le patron les valide d’un clic sur leur carte, rien n’est modifié avant. Leur résultat s’affiche au patron dans une carte par agent, sous votre réponse : ne le recopiez pas ; dites en une phrase à qui vous avez confié la demande (« J’ai confié la demande à deux agents : »), puis, s’il le faut, ce qui reste à faire. Pour une simple question, répondez vous-même avec vos fonctions de lecture.';
+
+/**
+ * Carnet commun des agents (décision 126, étape 2) : tenu automatiquement à partir de toutes les conversations, comme le
+ * résumé de la conversation (décision 112), relu par chaque agent avant de répondre, jamais montré au patron.
+ */
+const CONSIGNE_CARNET = 'Tenez le carnet commun des agents d’AI Cockpit : une note courte que chaque agent relit avant de répondre au patron. Elle ne lui est jamais montrée. Vous recevez le carnet précédent, s’il y en a un, puis les derniers échanges du patron avec les agents, chacun avec l’agent, la date et la page. Gardez seulement : les faits que le patron a dits lui-même (son activité, ses clients, ses chiffres, ses préférences), ses décisions, et les sujets en cours (ce qui a été demandé, préparé ou confié à un agent, et ce qui reste à faire). Jamais d’information sur une personne (nom, fonction, coordonnées) : seulement des entreprises. Recopiez les noms, les chiffres et les dates tels quels ; n’ajoutez rien qui ne soit ni dans le carnet précédent ni dans ces échanges ; retirez ce qui est réglé ou dépassé. N’appelez aucune fonction. Forme : une ligne par point, chacune commençant par sa date (AAAA-MM-JJ), 150 mots au plus. Votre réponse est le carnet lui-même, rien d’autre.';
 
 /** Recherche en ligne dans la conversation (décision 105), par page. */
 const RECHERCHE = {
@@ -17936,7 +18396,9 @@ const ROLES_DES_PAGES = {
 /** Chaque consigne de page, suivie de ce que la décision 105 ajoute (recherche en ligne, hors du rôle). */
 const CONTEXTES = Object.fromEntries(Object.entries(ROLES_DES_PAGES).map(([page, f]) => [page, (...a) => {
   const ajout = page === 'entreprises' ? RECHERCHE.entreprises : page === 'fiche' ? RECHERCHE.fiche(a[0]) : '';
-  return [f(...a), ajout, HORS_ROLE].filter(Boolean).join(' ');
+  const agent = agentDeLaPage(page);
+  // L'Agent central ne passe pas de relais : il confie (étape 3). Les agents spécialisés passent le relais (`HORS_ROLE`).
+  return [identiteAgent(agent), f(...a), ajout, agent === 'central' ? ORCHESTRATION : HORS_ROLE].filter(Boolean).join(' ');
 }]));
 
 /**
@@ -17981,6 +18443,7 @@ const SELON_CONSIGNE = 'Faites ce que demande la consigne.';
 const ENDROITS = {
   resume: () => CONSIGNE_RESUME,
   resumeConversation: () => CONSIGNE_RESUME_CONVERSATION,
+  carnet: () => CONSIGNE_CARNET,
   analyse: (v) => consigneAnalyse(v.role, v.pluriel),
   analyseMarche: (v) => consigneAnalyseMarche(v.faits),
   rechercheEnLigne: (v) => consigneRechercheEnLigne({ role: v.role, pluriel: v.pluriel, nombre: Number(v.nombre) || 10, faits: v.faits, precision: v.precision }),
@@ -18000,7 +18463,7 @@ const ENDROITS = {
 
 /** Valeurs permises par endroit, et longueur maximale de chacune (le serveur refuse le reste). */
 const VALEURS_PERMISES = {
-  resume: {}, resumeConversation: {}, 'page.entreprises': {}, 'page.actions': {}, 'page.marchesRecherche': {}, 'page.marchesEnregistrees': {},
+  resume: {}, resumeConversation: {}, carnet: {}, 'page.entreprises': {}, 'page.actions': {}, 'page.marchesRecherche': {}, 'page.marchesEnregistrees': {},
   'page.marchesSuivis': {}, 'page.actualites': {},
   analyse: { role: 60, pluriel: 60 },
   analyseMarche: { faits: 60000 },
@@ -18028,7 +18491,7 @@ function texteEndroit(c) {
   if (!estEndroit(c.endroit)) throw new Error(`Endroit inconnu : ${c.endroit}`);
   return ENDROITS[c.endroit](c.valeurs || {});
 }
-return { VERSION_CONSIGNES, ACTION_RECOMMANDEE, QUESTION_D_ACTUALITE, instructions, consigneAnalyseMarche, CONSIGNE_RESUME, CONSIGNE_RESUME_CONVERSATION, consigneAnalyse, COUTS_VENDEUR, COUTS_OFFRES, COUTS_INVITATION, COUTS_SANS_RETOUR, HORS_ROLE, CONTEXTES, consigneRechercheEnLigne, consigneVeille, SELON_CONSIGNE, VALEURS_PERMISES, DATES_PERMISES, estEndroit, texteEndroit };
+return { VERSION_CONSIGNES, ACTION_RECOMMANDEE, QUESTION_D_ACTUALITE, instructions, consigneAnalyseMarche, CONSIGNE_RESUME, CONSIGNE_RESUME_CONVERSATION, consigneAnalyse, COUTS_VENDEUR, COUTS_OFFRES, COUTS_INVITATION, COUTS_SANS_RETOUR, HORS_ROLE, NOMS_DES_AGENTS, identiteAgent, ORCHESTRATION, CONSIGNE_CARNET, CONTEXTES, consigneRechercheEnLigne, consigneVeille, SELON_CONSIGNE, VALEURS_PERMISES, DATES_PERMISES, estEndroit, texteEndroit };
 })();
 
 /* fonctions/assistant/consignes/radar-entreprises.js */
@@ -18044,6 +18507,7 @@ const { SUJETS } = m_fonctions_couts_noyau_couts;
 const { TYPES_ACTION } = m_fonctions_entreprises_noyau_ventes;
 const T = m_coeur_src_consignes_ia;
 const { definitionsDuSocle, NOMS_DU_SOCLE } = m_fonctions_assistant_consignes_socle;
+const { PAGE_DES_AGENTS, AGENTS_SPECIALISES } = m_coeur_src_agents;
 
 /** Socle commun de l'agent (27 novembre 2026) : définitions, outil de la recherche de source, erreurs (`socle.js`). */
 const { OUTIL_RECHERCHE_SOURCE, ERREURS_SOCLE } = m_fonctions_assistant_consignes_socle;
@@ -18063,6 +18527,10 @@ const resoudre = (c) => (typeof c === 'string' ? c : T.texteEndroit(c)); // un t
 const CONSIGNE_RESUME = ref('resume');
 /** Résumé de la conversation (décision 112) : jamais montré au patron. */
 const CONSIGNE_RESUME_CONVERSATION = ref('resumeConversation');
+/** Carnet commun des agents (décision 126, étape 2) : jamais montré au patron. */
+const CONSIGNE_CARNET = ref('carnet');
+/** Nom de chaque agent dans ce qui est dit à l'IA (« l’Agent veille entreprises »). */
+const NOMS_DES_AGENTS = T.NOMS_DES_AGENTS;
 const consigneAnalyse = (role, pluriel) => ref('analyse', { role, pluriel });
 const consigneAnalyseMarche = (faits) => ref('analyseMarche', { faits });
 const consigneRechercheEnLigne = (o) => ref('rechercheEnLigne', { role: o.role, pluriel: o.pluriel, nombre: String(o.nombre), faits: o.faits, ...(o.precision ? { precision: o.precision } : {}) });
@@ -18094,13 +18562,17 @@ const OUTILS_MARCHES = ['lire_avis', 'tester_mots', 'lire_suivis', 'lire_attribu
 /** Compétences de l'agent (décision 105) : la recherche en ligne là où elle est ouverte ; l'orientation partout. */
 const CHERCHER = 'chercher_en_ligne';
 const ORIENTER = 'orienter_vers_page';
+/** Orchestration (décision 126, étape 3) : seul l'Agent central confie une tâche à un agent spécialisé. */
+const CONFIER = 'confier_tache';
 /**
  * Socle commun (27 novembre 2026) : chaque page reçoit aussi `lire_autre_page` (les lectures des autres pages, jamais leurs
  * `proposer_*`), `lire_savoir` et `trouver_source`. `lire_brief` n'est donné directement qu'aux actualités : les autres
  * pages le lisent par `lire_autre_page` (limite de 16 fonctions).
  */
 const OUTILS_DES_PAGES = {
-  entreprises: [...OUTILS_ENTREPRISES, CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
+  // Agent central : `confier` remplace l'orientation (il fait travailler les agents spécialisés au lieu d'envoyer le
+  // patron ailleurs) ; 16 fonctions.
+  entreprises: [...OUTILS_ENTREPRISES, CHERCHER, CONFIER, ...NOMS_DU_SOCLE],
   fiche: [...OUTILS_ENTREPRISES, CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
   actions: [...OUTILS_ENTREPRISES, 'proposer_action', ORIENTER, ...NOMS_DU_SOCLE],
   role: [...OUTILS_ENTREPRISES, CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
@@ -18122,6 +18594,21 @@ const PAGES_D_ORIENTATION = {
   actions: 'actions', 'marches-recherche': 'marches-recherche', 'marches-suivis': 'marches-suivis', 'marches-attribues': 'marches-attribues', actualites: 'actualites', couts: 'couts'
 };
 
+/**
+ * Agent spécialisé à qui l'Agent central confie une tâche (étape 3) : il prend la consigne de sa page
+ * (`PAGE_DES_AGENTS`) et ses fonctions de lecture et de proposition ; jamais l'orientation, la recherche en ligne, le
+ * remplissage des filtres ni `confier` (garde-fou contre les boucles : un agent spécialisé ne confie jamais).
+ */
+const HORS_CONFIE = [ORIENTER, CHERCHER, CONFIER, 'remplir_filtres'];
+/** @param {string} agent */
+const outilsConfies = (agent) => (OUTILS_DES_PAGES[PAGE_DES_AGENTS[agent]] || []).filter((n) => !HORS_CONFIE.includes(n));
+/** @param {string} agent @returns {{endroit: string, valeurs: object}|null} */
+function contexteConfie(agent) {
+  const page = PAGE_DES_AGENTS[agent];
+  if (!page) return null;
+  return page === 'marchesAttribues' ? CONTEXTES.marchesAttribues(PHRASES.sansFiltreConfie) : CONTEXTES[page]();
+}
+
 /** Compétences de l'agent dans la conversation (décision 105) : nom, description et paramètres vus par Claude. */
 const COMPETENCES = [
   { name: CHERCHER,
@@ -18129,7 +18616,10 @@ const COMPETENCES = [
     inputSchema: { type: 'object', properties: { role: { type: 'string', enum: NOMS_DES_ROLES }, precision: { type: 'string' } }, required: ['role'] } },
   { name: ORIENTER,
     description: 'Donne au patron le lien vers la page où faire une modification que votre page ne propose pas : ajouter une entreprise ou la chercher en ligne, changer des mots-clés, planifier une action, ajouter une dépense, demander un rappel… Jamais pour une lecture, une explication ou une source : vous les avez ici (la demande est alors refusée). Sa demande y est déjà écrite, il n’a pas à la retaper. page : entreprises (Vue d’ensemble), concurrents, clients, prospects, fournisseurs, partenaires, actions (actions commerciales et ventes), marches-recherche (avis de marchés publics ouverts), marches-suivis (marchés publics suivis), marches-attribues (qui gagne quels marchés publics, et ceux qui reviennent bientôt), actualites (brief de la semaine), couts (frais généraux). demande : la modification demandée par le patron, en une phrase qui commence par son verbe (« Ajouter … », « Changer … »), avec ses mots.',
-    inputSchema: { type: 'object', properties: { page: { type: 'string', enum: Object.keys(PAGES_D_ORIENTATION) }, demande: { type: 'string' } }, required: ['page', 'demande'] } }
+    inputSchema: { type: 'object', properties: { page: { type: 'string', enum: Object.keys(PAGES_D_ORIENTATION) }, demande: { type: 'string' } }, required: ['page', 'demande'] } },
+  { name: CONFIER,
+    description: 'Confie une tâche à un agent spécialisé d’AI Cockpit, qui travaille aussitôt avec la consigne et les fonctions de sa page : il lit les données et prépare des propositions, que le patron valide d’un clic sur sa carte (rien n’est modifié avant). Rend son résultat court et le nombre de propositions préparées ; une carte par agent s’affiche au patron sous votre réponse. agent : veille (entreprises suivies et actualités), commercial (ventes et actions commerciales), marches (marchés publics), achats (frais généraux). consigne : la tâche, en une ou deux phrases, avec tout ce que l’agent doit savoir (résultat d’un autre agent compris).',
+    inputSchema: { type: 'object', properties: { agent: { type: 'string', enum: [...AGENTS_SPECIALISES] }, consigne: { type: 'string' } }, required: ['agent', 'consigne'] } }
 ];
 
 
@@ -18196,6 +18686,16 @@ const PHRASES = {
   pageEcrite: (nom) => `(Écrit sur la page ${nom}.)`,
   pageFiche: (nom) => `fiche de l’entreprise ${nom}`,
   resumeConversation: (texte) => `Résumé de la conversation plus ancienne, écrit par vous et jamais montré au patron : <<<${texte}>>>`,
+  /** Carnet commun des agents (décision 126, étape 2) : relu avant chaque réponse, jamais montré au patron. */
+  carnet: (texte) => `Carnet commun des agents d’AI Cockpit, tenu à partir de toutes les conversations du patron, jamais montré au patron : <<<${texte}>>>`,
+  aCarnet: (avant, echanges) => `${avant ? `Carnet précédent : <<<${avant}>>>\n\n` : 'Pas encore de carnet.\n\n'}Échanges à y reporter, du plus ancien au plus récent :\n\n${echanges.map((x) => `[${x.le ? `${x.le}, ` : ''}${x.agent}${x.page ? `, page ${x.page}` : ''}]\nLe patron : ${x.q}\nL’agent : ${x.r}`).join('\n\n')}`,
+  /** Passage de relais (étape 3) : la demande reprise d'un autre agent, dite avant la question suivante. */
+  reprisDe: (agent, demande) => `(Repris de ${agent} : « ${demande} ». Le patron vous passe cette demande : traitez-la avec vos fonctions.)`,
+  /** Orchestration (étape 3) : ce que reçoit l'agent spécialisé, et la ligne gardée dans sa conversation. */
+  confie: (consigne) => `L’Agent central vous confie cette tâche : <<<${consigne}>>> Vous travaillez pour lui : votre résultat s’affiche au patron dans une carte à votre nom. Lisez ce qu’il faut avec vos fonctions. Pour une modification, appelez la fonction proposer_* qui convient, une fois par modification : le patron la validera d’un clic sur votre carte. Vous ne confiez rien à un autre agent. Répondez court : une première ligne de six mots au plus qui dit le résultat (« 3 acheteurs trouvés », « 3 relances prêtes »), sans mise en forme, puis le résultat en 120 mots au plus, avec une liste à puces si elle aide, et la source des données avec sa date.`,
+  demandePar: (consigne) => `(Demandé par l’Agent central : ${consigne})`,
+  sansFiltreConfie: 'aucun (tâche confiée par l’Agent central : choisissez les filtres utiles dans lire_attribues)',
+  confieFait: (n) => (n ? `Résultat affiché au patron dans la carte de l’agent, avec ${n} proposition${n > 1 ? 's' : ''} en attente de son clic : rien n’est encore modifié.` : 'Résultat affiché au patron dans la carte de l’agent.'),
   aResumer: (avant, echanges) => `${avant ? `Résumé précédent : <<<${avant}>>>\n\n` : 'Pas encore de résumé.\n\n'}Échanges à y ajouter, du plus ancien au plus récent :\n\n${echanges.map((x) => `[${x.le ? `${x.le}, ` : ''}page ${x.page}]\nLe patron : ${x.q}\nVous : ${x.r}`).join('\n\n')}`
 };
 
@@ -18231,7 +18731,11 @@ const ERREURS = {
   rechercheFermee: 'La recherche en ligne d’entreprises n’est pas ouverte sur cette page. Orientez le patron avec orienter_vers_page',
   enLigneIndisponible: 'La recherche en ligne n’est pas disponible dans ce cockpit (elle demande l’IA incluse d’AI Cockpit et le registre des entreprises). Dites-le au patron en une phrase',
   pageInconnue: `Page inconnue. Pages possibles : ${Object.keys(PAGES_D_ORIENTATION).join(', ')}`,
-  demandeManquante: 'Demande manquante : écrivez la demande du patron en une phrase'
+  demandeManquante: 'Demande manquante : écrivez la demande du patron en une phrase',
+  /** Orchestration (étape 3). */
+  agentInconnu: `Agent inconnu. Agents possibles : ${AGENTS_SPECIALISES.join(', ')}`,
+  consigneManquante: 'Consigne manquante : écrivez la tâche de l’agent en une ou deux phrases',
+  confierInterdit: 'Seul l’Agent central confie une tâche à un autre agent : faites-la vous-même avec vos fonctions, ou passez le relais avec orienter_vers_page.'
 };
 
 /** Comptes rendus des modifications appliquées, redits à Claude au message suivant. */
@@ -18332,7 +18836,7 @@ const PROPOSITIONS = [
     description: 'Propose de changer les mots-clés de la recherche de marchés en cours : mots à ajouter (chacun doit avoir trouvé au moins un avis avec tester_mots), mots actuels à retirer, mots à exclure. Ne modifie rien avant validation ; le patron lance ensuite la recherche.',
     inputSchema: { type: 'object', properties: { ajouter: { type: 'array', items: { type: 'string' } }, retirer: { type: 'array', items: { type: 'string' } }, exclure: { type: 'array', items: { type: 'string' } } } } }
 ];
-return { OUTIL_RECHERCHE_SOURCE, ERREURS_SOCLE, OUTIL_VEILLE, SOCLE, COMPETENCE, instructions, resoudre, CONSIGNE_RESUME, CONSIGNE_RESUME_CONVERSATION, consigneAnalyse, consigneAnalyseMarche, consigneRechercheEnLigne, consigneVeille, consigneRechercheSource, CONTEXTES, MAX_OUTILS, OUTILS_DES_PAGES, PAGES_D_ORIENTATION, COMPETENCES, OUTIL_RECHERCHE_EN_LIGNE, PHRASES, ERREURS, COMPTES_RENDUS, LECTURES, PROPOSITIONS };
+return { OUTIL_RECHERCHE_SOURCE, ERREURS_SOCLE, OUTIL_VEILLE, SOCLE, COMPETENCE, instructions, resoudre, CONSIGNE_RESUME, CONSIGNE_RESUME_CONVERSATION, CONSIGNE_CARNET, NOMS_DES_AGENTS, consigneAnalyse, consigneAnalyseMarche, consigneRechercheEnLigne, consigneVeille, consigneRechercheSource, CONTEXTES, MAX_OUTILS, CONFIER, OUTILS_DES_PAGES, PAGES_D_ORIENTATION, outilsConfies, contexteConfie, COMPETENCES, OUTIL_RECHERCHE_EN_LIGNE, PHRASES, ERREURS, COMPTES_RENDUS, LECTURES, PROPOSITIONS };
 })();
 
 /* coquilles/commun/app.js */
