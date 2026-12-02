@@ -2,7 +2,7 @@
 
 Identifiant du plugin : `ai-business-cockpit` (commandes `/ai-business-cockpit:…`). Le connecteur garde son nom « ai-cockpit », et le cockpit installé s'appelle toujours « AI Cockpit ».
 
-Version 1.31.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
+Version 1.32.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
 
 Pas à pas pour installer, vérifier et réinstaller : `INSTALLATION.md`.
 
@@ -36,6 +36,7 @@ Le plugin crée le connecteur **« ai-cockpit »** (clé de `.mcp.json`), à l'a
 | `skills/economies/`, `skills/comparateur/`, `skills/demande-devis/` | `/ai-business-cockpit:economies`, `/ai-business-cockpit:comparateur`, `/ai-business-cockpit:demande-devis` : dans toute conversation, Claude interroge d'abord le connecteur, suit une méthode fixe et n'envoie une demande qu'avec l'accord du client |
 | `skills/trouver-mes-concurrents/` | `/ai-business-cockpit:trouver-mes-concurrents` : recherche en ligne hors du cockpit, chaque entreprise vérifiée au registre, liste à ajouter page « Concurrents » |
 | `skills/memoire-technique/`, `skills/verification-mensuelle/` | Mémoire technique et vérification mensuelle des marchés publics |
+| `skills/publier-en-ligne/` | `/ai-business-cockpit:publier-en-ligne` : Propriété, publie le cockpit modifié sur le compte Cloudflare du client (connecteur Cloudflare, protection Access, clé d'API Claude posée dans Cloudflare) ; aucune clé dans la conversation |
 | `skills/analyser-un-marche`, `skills/go-no-go` | `/ai-business-cockpit:analyser-un-marche` et `/ai-business-cockpit:go-no-go` (grille rendue dans la conversation) |
 
 ## Règles

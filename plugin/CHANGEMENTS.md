@@ -2,6 +2,11 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.32.0 · 2 décembre 2026
+
+- Nouvelle compétence `publier-en-ligne` (`/ai-business-cockpit:publier-en-ligne`) : guide d'un client en Propriété qui publie son cockpit modifié sur son propre compte Cloudflare (compte, connecteur Cloudflare ajouté à la déclaration de l'artefact sans le republier, publication depuis Réglages, branchement du site avec la clé du plugin sur la page d'AI Cockpit, clé d'API Claude posée comme secret du Worker). Aucune clé dans la conversation. `README.md` et `INSTALLATION.md` (section 7 ter).
+- Cockpit embarqué réassemblé (fichier encore nommé 1.31.0 : numéro à fixer) : Réglages › « Publier sur votre compte Cloudflare » (voir `coquilles/claude/CHANGEMENTS.md`). `capacites.json` : nouvel outil `aicockpit_site_propre_v1` (déclaration de l'adresse du site, servi par le serveur de la branche de l'autre agent) ; le connecteur Cloudflare n'y est pas (ajouté par la compétence, à la publication).
+
 ## 1.31.0 · 2 décembre 2026
 
 - Demande du fondateur : le plugin s’appelle « AI Business Cockpit ». Identifiant `ai-business-cockpit` (plugin et marketplace) ; les commandes deviennent `/ai-business-cockpit:installer-cockpit`, `/ai-business-cockpit:analyser-un-marche`, etc. (compétences, README, INSTALLATION, administration et tests). Un plugin installé sous l’ancien nom « ai-cockpit » est un autre plugin pour Claude : le retirer avant d’installer le nouveau (`INSTALLATION.md`, section 3). Inchangés : le connecteur « ai-cockpit » (`.mcp.json`, cockpit), l’artefact « AI Cockpit », le fichier `ai-cockpit-<version>.html`, le fichier téléchargeable `ai-cockpit.plugin` et le dépôt public.

@@ -24,7 +24,8 @@
           "aicockpit_analyse_attributions_v1",
           "aicockpit_bodacc_v1",
           "aicockpit_espace_v1",
-          "aicockpit_espace_ecrire_v1"
+          "aicockpit_espace_ecrire_v1",
+          "aicockpit_site_propre_v1"
         ]
       }
     ]

@@ -86,6 +86,19 @@ Dites au client, à l'installation : « Vos données sont aussi gardées sur les
 7. Un cockpit installé avant le plugin 1.27.0 n'a pas cette copie : réinstallez-le (`/ai-business-cockpit:installer-cockpit`) après avoir téléchargé sa copie de sécurité.
 8. Le cockpit reste relié à l'entreprise de sa première synchronisation. Avec la clé d'une autre entreprise, rien n'est synchronisé et un bandeau le dit (voir « Un second cockpit », section 6).
 
+## 7 ter. Publier le cockpit sur le compte Cloudflare du client (Propriété)
+
+Un client en Propriété ou Propriété intégrale peut publier son cockpit, tel qu'il l'a modifié dans Claude, sur **son propre compte Cloudflare**, à l'adresse de son choix, réservé aux personnes de son entreprise. AI Cockpit ne valide rien et n'héberge rien. Commande : `/ai-business-cockpit:publier-en-ligne`.
+
+1. Le client crée son compte Cloudflare s'il n'en a pas.
+2. Il branche le connecteur officiel de Cloudflare dans Claude (Paramètres › Connecteurs, adresse `https://mcp.cloudflare.com/mcp`).
+3. La compétence ajoute ce connecteur (outil `execute`, sous son nom exact dans le compte du client) à la déclaration des capacités de l'artefact « AI Cockpit », sans republier l'artefact. Les capacités d'origine (`assets/capacites.json`) ne le contiennent pas : un client qui ne publie pas n'a rien à autoriser.
+4. Dans le cockpit, Réglages › « Publier sur votre compte Cloudflare » : nom du site, personnes autorisées (adresses ou `@domaine`), adresse de l'entreprise facultative, puis un bouton par étape (adresse workers.dev, Zero Trust, stockage de la connexion, protection Access, « Envoyer le cockpit », « Déclarer l'adresse »). Le cockpit s'envoie lui-même, compressé, sans les données du client ; rien ne passe par les serveurs d'AI Cockpit. **La publication se lance toujours depuis le cockpit dans Claude** : c'est lui qui déclare à AI Cockpit l'adresse exacte du site (`https://<adresse>/brancher/retour`, outil `aicockpit_site_propre_v1`, trois adresses au plus, offres Propriété et Propriété intégrale seulement). Sans cette déclaration, le serveur refuse le branchement du site ; une offre non éligible reçoit un message clair.
+5. Sur le site, une personne autorisée clique sur « Se connecter à AI Cockpit » et colle la clé du plugin sur la page d'AI Cockpit (une fois pour l'entreprise). Le site garde sa connexion dans son espace KV, jamais la clé.
+6. Le client pose sa clé d'API Claude comme secret `ANTHROPIC_API_KEY` du Worker, dans le tableau de bord Cloudflare. Sans elle, le site le dit en haut du cockpit et les agents restent éteints.
+
+Aucune clé ne passe jamais par la conversation. Le site refuse toute requête sans jeton Cloudflare Access valide : un mauvais réglage d'Access ne publie rien. Le cockpit doit venir d'un plugin qui contient cette publication (version à venir) ; un cockpit plus ancien est à réinstaller.
+
 ## 8. Contrôles
 
 - L'accueil affiche « Votre société ». Saisissez le nom ou le SIREN, puis « Chercher » : la société apparaît avec son SIREN ; cliquez sur « Choisir ».

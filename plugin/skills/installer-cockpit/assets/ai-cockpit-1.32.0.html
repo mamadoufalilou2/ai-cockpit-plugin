@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.31.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.32.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -894,7 +894,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.31.0', date: '2026-12-02' };
+const MAQUETTE = { nom: 'entreprises', version: '1.32.0', date: '2026-12-02' };
 return { MAQUETTE };
 })();
 
@@ -4604,7 +4604,10 @@ const OUTILS = Object.freeze([
   'aicockpit_bodacc_v1',
   // Décision 122 (serveur 1.43.0, contrat 21) : copie en ligne du cockpit du plugin (`acces/espace/stockage-synchro.js`).
   'aicockpit_espace_v1',
-  'aicockpit_espace_ecrire_v1'
+  'aicockpit_espace_ecrire_v1',
+  // Site propre du client (Propriété) : le cockpit déclare, depuis Claude, l'adresse de retour de son Worker
+  // (`coquilles/hors-claude/publication.js`). Jamais relayé par le Worker du site.
+  'aicockpit_site_propre_v1'
 ]);
 
 /** Pauses avant chaque nouvel essai quand la source limite les appels. */
@@ -13904,7 +13907,9 @@ function creerPageReglages(c) {
       <div class="rg-sec" data-copie-confirmer hidden><small class="r-s">${tx.copie.avertissement}<span data-avertissement-en-ligne hidden> ${tx.copie.avertissementEnLigne}</span></small>
         <div class="rg-copie-b"><button type="button" class="btn sm" data-copie-annuler>${tx.copie.annuler}</button><button type="button" class="btn sm rg-danger" data-copie-oui>${tx.copie.confirmer}</button></div></div>
       <div class="pr-pied"><span class="pr-msg" role="status" data-msg-copie></span></div>
-    </div>` : '')}</main>`);
+    </div>` : '')}${brut(c.publication ? '<div data-publication></div>' : '')}</main>`);
+  // Cockpit du plugin dans Claude : panneau « Publier sur votre compte Cloudflare », fourni par la coquille.
+  if (c.publication) el.querySelector('[data-publication]').replaceWith(c.publication(c).element);
   const form = el.querySelector('form');
   const message = form.querySelector('.pr-msg');
   const zone = creerChampZone({ tx, libelle: tx.marches.recherche.zone, departements: d().reglages.zone.departements, toute: d().reglages.zone.toute, surChange: () => { message.textContent = ''; } });
@@ -19038,6 +19043,8 @@ const DELAI_ENREGISTREMENT_MS = 400;
  * @param {boolean} [opt.emailDuLundi] l'espace est sur le serveur, qui envoie l'e-mail du lundi (par défaut : page d'essai seulement)
  * @param {() => number|null} [opt.echangesRelus] échanges que l'IA relit en entier, réglés dans l'administration (décision 112)
  * @param {() => ({etat: string, surServeur: boolean, aEnvoyer: boolean})} [opt.synchro] cockpit du plugin : état de la copie en ligne (décision 122)
+ * @param {(contexte: object) => {element: HTMLElement}} [opt.publication] cockpit du plugin dans Claude : panneau « Publier
+ *   sur votre compte Cloudflare » des Réglages (`coquilles/hors-claude/`), en mode réel et hors lecture seule
  */
 async function demarrer(racine, donnees, opt = {}) {
   const mode = opt.mode === 'reel' ? 'reel' : 'essai';
@@ -19118,6 +19125,8 @@ async function demarrer(racine, donnees, opt = {}) {
     emailDuLundi: opt.emailDuLundi !== undefined ? Boolean(opt.emailDuLundi) : mode === 'essai',
     /** Cockpit du plugin : où en est la copie en ligne (Réglages), ou `null` (site, page d'essai). */
     synchro: opt.synchro || null,
+    /** Cockpit du plugin dans Claude : panneau de publication sur le compte Cloudflare du client, ou `null`. */
+    publication: mode === 'reel' && !opt.lectureSeule && typeof opt.publication === 'function' ? opt.publication : null,
     /** Copie de sécurité (mode réel seulement). */
     copie: mode === 'reel' && opt.copie ? {
       telecharger: () => telechargerCopie(),
@@ -19278,7 +19287,7 @@ const VERIFIER_JOUR_MS = 3600000;
 /**
  * Lancement du produit : lit les données du client ; s'il n'en a pas encore, lui demande sa société.
  * @param {HTMLElement} racine
- * @param {{stockage?: object, connecteur?: object, jour?: () => string, lieu?: string, fournisseurs?: object[], nomIA?: string, textes?: string}} [opt]
+ * @param {{stockage?: object, connecteur?: object, jour?: () => string, lieu?: string, fournisseurs?: object[], nomIA?: string, textes?: string, publication?: Function}} [opt]
  *   remplaçables dans les tests ; le site passe son espace, ses données communes, son lieu et ses IA
  */
 async function lancer(racine, opt = {}) {
@@ -19304,6 +19313,7 @@ async function lancer(racine, opt = {}) {
       raisonEchec: typeof stockage.raisonEchec === 'function' ? () => stockage.raisonEchec() : null,
       synchro: typeof stockage.synchro === 'function' ? () => ({ ...stockage.synchro(), surServeur: Boolean(stockage.surServeur) }) : null,
       quandSynchro: typeof stockage.quandSynchro === 'function' ? (f) => stockage.quandSynchro(f) : null,
+      publication: opt.publication || null,
       copie: {
         importer: (texte) => { const c = lireCopie(texte, jour(), courant && courant.etat ? courant.etat.donnees : null); if (!c) return false; garderEtOuvrir(c.donnees); return true; },
         effacer: async () => { await stockage.effacer(); ouvrirDepart(); }
@@ -19383,17 +19393,1325 @@ const { demarrer, lancer } = m_coquilles_commun_app;
 return { demarrer, lancer };
 })();
 
+/* coquilles/hors-claude/pont.js */
+const m_coquilles_hors_claude_pont = (() => {
+'use strict';
+/**
+ * Pont du cockpit publié hors de Claude, sur le compte Cloudflare du client (site propre, réservé à son entreprise).
+ * Ce script est placé AVANT le code du cockpit, qui n'est jamais réécrit. Il expose `window.claude.use(nom)` avec les
+ * capacités que le cockpit attend dans Claude, servies par le Worker du client :
+ * - `mcp` : le connecteur « ai-cockpit », relayé par le Worker (`/relais/api/v1/<route>`), qui ajoute lui-même le jeton
+ *   d'AI Cockpit (jamais visible dans la page) ; erreurs au format de Claude (`tool_error`, `needs_reauth`…) ;
+ * - `sample` : boucle des outils dans la page (8 tours au plus), l'IA venant de `/ia` du Worker, qui parle à Claude avec
+ *   la clé d'API du client (posée comme secret de son Worker) ; texte au fil de l'écriture, `json`, `limits` ;
+ * - `db` et `user` : documents dans le navigateur (IndexedDB), rangés sous l'empreinte de la personne (`/moi`, tirée de
+ *   son identité Cloudflare Access ; jamais son adresse) ;
+ * - `permissions` : tout est accordé ; `downloads` : téléchargement direct.
+ *
+ * La fonction `pont` est autonome : sa source (`sourcePont`) est envoyée telle quelle sur le compte du client. Elle ne
+ * doit utiliser aucune variable extérieure.
+ * @module hors-claude/pont
+ */
+
+/** Capacités imitées par le pont : toute autre capacité arrête la publication (garde-fou de `publication.js`). */
+const CAPACITES_COUVERTES = Object.freeze(['mcp', 'sample', 'db', 'user', 'permissions', 'downloads']);
+
+/** Fonctions offertes à l'IA par appel, au plus (même limite que Claude). */
+const OUTILS_PAR_APPEL = 16;
+
+/**
+ * @param {{outils: string[], connecteur: string, version: string}} C outils du connecteur déclarés par le cockpit
+ * @param {Window & typeof globalThis} [W] fenêtre (tests)
+ */
+function pont(C, W) {
+  'use strict';
+  const G = W || window;
+  const OUTILS = new Set(C.outils);
+  const MAX_OUTILS = 16;
+  const TOURS = 8;
+  const simple = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const erreur = (code, message, extra) => Object.assign({ code, message: message || code }, extra || {});
+  const route = (outil) => String(outil).replace(/^aicockpit_/, '').replace(/_v\d+$/, '');
+  const entetes = { 'content-type': 'application/json', accept: 'application/json' };
+
+  /* ---------------- identité et état du site (`/moi`) ---------------- */
+  let moi = null;
+  const lireMoi = () => moi || (moi = G.fetch('/moi', { headers: { accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((m) => (m && typeof m === 'object' ? m : { branche: false, ia: false, empreinte: null })));
+
+  /* ---------------- mcp : le connecteur ai-cockpit par le Worker ---------------- */
+  async function callTool(server, tool, input, options) {
+    if (typeof server !== 'string' || typeof tool !== 'string') throw erreur('bad_request', 'server et tool doivent être des textes');
+    if (simple(server) !== simple(C.connecteur)) throw erreur('server_not_connected', 'Ce connecteur n’existe pas sur ce site.', { server });
+    if (!OUTILS.has(tool)) throw erreur('not_in_manifest', 'Outil non déclaré par le cockpit.', { server });
+    const m = await lireMoi();
+    if (!m.branche) throw erreur('needs_reauth', 'Le site n’est pas encore branché à AI Cockpit : ouvrez /brancher.', { server });
+    let corps;
+    try { corps = JSON.stringify(input === undefined || input === null ? {} : input); } catch (e) { throw erreur('bad_request', 'Entrée illisible', { server }); }
+    let r;
+    try {
+      r = await G.fetch('/relais/api/v1/' + route(tool), { method: 'POST', headers: entetes, body: corps, credentials: 'same-origin', cache: 'no-store', redirect: 'manual', ...(options && options.signal ? { signal: options.signal } : {}) });
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw erreur('cancelled', 'Appel arrêté', { server });
+      throw erreur('server_unavailable', 'Le site ne répond pas.', { server, retryable: true });
+    }
+    // Session Cloudflare Access expirée : Access renvoie vers sa page de connexion.
+    if (r.type === 'opaqueredirect' || (r.status >= 300 && r.status < 400)) throw erreur('needs_reauth', 'Rechargez la page pour vous reconnecter.', { server });
+    let texte = '';
+    let env = null;
+    try { texte = await r.text(); env = JSON.parse(texte); } catch (e) { env = null; }
+    if (r.status === 401 && env && env.erreur && env.erreur.code === 'pas_branche') { moi = null; throw erreur('needs_reauth', 'Le site n’est plus branché à AI Cockpit : ouvrez /brancher.', { server }); }
+    if (!env || typeof env !== 'object' || Array.isArray(env)) {
+      throw erreur(r.status >= 500 || r.status === 429 ? 'server_unavailable' : 'upstream_error', 'Réponse illisible', { server, ...(r.status >= 500 || r.status === 429 ? { retryable: true } : {}) });
+    }
+    const resultat = { content: [{ type: 'text', text: texte }], structuredContent: env, payload: env };
+    if (env.erreur || !r.ok) throw erreur('tool_error', (env.erreur && env.erreur.message) || 'Erreur', { server, result: resultat });
+    return resultat;
+  }
+
+  async function listTools(server) {
+    if (server !== undefined && simple(server) !== simple(C.connecteur)) return { servers: [] };
+    const m = await lireMoi();
+    return { servers: [{ server: C.connecteur, kind: 'connector', authStatus: m.branche ? 'connected' : 'needs_reauth', tools: [...OUTILS].map((name) => ({ name, description: '' })) }] };
+  }
+
+  const mcp = Object.freeze({
+    callTool,
+    listTools,
+    watchTool(server, tool, input, handler) {
+      if (typeof handler !== 'function') throw new TypeError('handler doit être une fonction');
+      let actif = true;
+      Promise.resolve().then(() => callTool(server, tool, input)).then(
+        (result) => { if (actif) handler({ type: 'data', result }); },
+        (error) => { if (actif) handler({ type: 'error', error }); });
+      return () => { actif = false; };
+    },
+    async server(name) {
+      const l = await listTools(name);
+      if (!l.servers.length) throw erreur('server_not_connected', 'Ce connecteur n’existe pas sur ce site.', { server: name });
+      const poignee = {};
+      for (const t of l.servers[0].tools) poignee[t.name] = async (entree, o) => (await callTool(name, t.name, entree, o)).payload;
+      return Object.freeze(poignee);
+    },
+    async describeTool() { throw erreur('bad_request', 'Aucun schéma sur ce site.'); },
+    async invalidate() {}
+  });
+
+  /* ---------------- sample : l'IA du client, outils dans la page ---------------- */
+  function versMessages(entree) {
+    if (typeof entree === 'string') {
+      if (!entree.trim()) throw erreur('invalid_request', 'input vide');
+      return [{ role: 'user', content: entree }];
+    }
+    if (!Array.isArray(entree) || !entree.length) throw erreur('invalid_request', 'input doit être un texte ou une liste de tours');
+    const liste = [];
+    for (const m of entree) {
+      if (!m || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string' || !m.content) throw erreur('invalid_request', 'tour invalide');
+      const p = liste[liste.length - 1];
+      if (p && p.role === m.role) p.content += '\n\n' + m.content; else liste.push({ role: m.role, content: m.content });
+    }
+    if (liste[0].role !== 'user' || liste[liste.length - 1].role !== 'user') throw erreur('invalid_request', 'les tours commencent et finissent par user');
+    return liste;
+  }
+
+  async function base64(blob) {
+    const b = new Uint8Array(await blob.arrayBuffer());
+    let s = '';
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return G.btoa(s);
+  }
+
+  function verifierOutils(outils) {
+    if (outils.length > MAX_OUTILS) throw erreur('invalid_request', 'plus de ' + MAX_OUTILS + ' fonctions');
+    const vus = new Set();
+    for (const t of outils) {
+      if (!t || typeof t.name !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(t.name) || vus.has(t.name)) throw erreur('invalid_request', 'nom de fonction invalide');
+      if (typeof t.description !== 'string' || !t.description || new TextEncoder().encode(t.description).length > 1024) throw erreur('invalid_request', 'description de ' + t.name + ' : 1 Ko au plus');
+      if (t.inputSchema !== undefined && new TextEncoder().encode(JSON.stringify(t.inputSchema)).length > 4096) throw erreur('invalid_request', 'schéma de ' + t.name + ' : 4 Ko au plus');
+      if (typeof t.execute !== 'function') throw erreur('invalid_request', 'execute manquant pour ' + t.name);
+      vus.add(t.name);
+    }
+  }
+
+  const CODES_IA = { ia_absente: 'sampling_disabled', cle_refusee: 'sampling_disabled', rate_limited: 'rate_limited', prompt_too_large: 'prompt_too_large', invalid_request: 'invalid_request', refused: 'refused' };
+
+  /** Lit un flux SSE de l'API Messages ; `surTexte(texteDuTour)` à chaque morceau. Rend le message complet. */
+  async function lireFlux(reponse, surTexte) {
+    const lecteur = reponse.body.getReader();
+    const dec = new TextDecoder();
+    const blocs = [];
+    let arret = null;
+    let reste = '';
+    const texteDuTour = () => blocs.filter((b) => b && b.type === 'text').map((b) => b.text).join('');
+    for (;;) {
+      const { value, done } = await lecteur.read();
+      if (done) break;
+      reste += dec.decode(value, { stream: true });
+      let i;
+      while ((i = reste.indexOf('\n\n')) >= 0) {
+        const bloc = reste.slice(0, i);
+        reste = reste.slice(i + 2);
+        const ligne = (bloc.match(/^data: ?(.*)$/m) || [])[1];
+        if (ligne === undefined) continue;
+        let d;
+        try { d = JSON.parse(ligne); } catch (e) { continue; }
+        if (d.type === 'content_block_start') blocs[d.index] = d.content_block.type === 'tool_use' ? { ...d.content_block, input: undefined, json: '' } : { ...d.content_block };
+        else if (d.type === 'content_block_delta' && blocs[d.index]) {
+          if (d.delta.type === 'text_delta') { blocs[d.index].text = (blocs[d.index].text || '') + d.delta.text; if (surTexte) surTexte(texteDuTour()); }
+          else if (d.delta.type === 'input_json_delta') blocs[d.index].json += d.delta.partial_json;
+        } else if (d.type === 'message_delta' && d.delta && d.delta.stop_reason) arret = d.delta.stop_reason;
+        else if (d.type === 'error') throw erreur(d.error && d.error.type === 'rate_limit_error' ? 'rate_limited' : 'upstream_error', (d.error && d.error.message) || 'Réponse interrompue');
+      }
+    }
+    for (const b of blocs) if (b && b.type === 'tool_use') { try { b.input = b.json ? JSON.parse(b.json) : {}; } catch (e) { b.input = {}; } delete b.json; }
+    return { content: blocs.filter(Boolean), stop_reason: arret };
+  }
+
+  function lireJson(texte) {
+    const t = String(texte || '').trim();
+    try { return JSON.parse(t); } catch (e) { /* suite */ }
+    const f = t.match(/```(?:json)?\s*\n([\s\S]*?)```/);
+    if (f) { try { return JSON.parse(f[1]); } catch (e) { /* suite */ } }
+    const debut = t.search(/[[{]/);
+    const fin = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+    if (debut >= 0 && fin > debut) { try { return JSON.parse(t.slice(debut, fin + 1)); } catch (e) { /* suite */ } }
+    throw erreur('invalid_json', 'La réponse n’est pas une valeur JSON.', { text: t });
+  }
+
+  async function demander(entree, options, json) {
+    const o = options === undefined ? {} : options;
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw erreur('invalid_request', 'options doit être un objet');
+    const messages = versMessages(entree);
+    if (json) messages[messages.length - 1].content += '\n\nRépondez seulement par une valeur JSON, sans autre texte.';
+    const outils = Array.isArray(o.tools) ? o.tools : [];
+    verifierOutils(outils);
+    if (outils.length && o.cache !== undefined && o.cache !== false) throw erreur('invalid_request', 'cache interdit avec tools');
+    if (o.signal !== undefined && !(o.signal && typeof o.signal.aborted === 'boolean')) throw erreur('invalid_request', 'signal doit être un AbortSignal');
+    if (o.onText !== undefined && typeof o.onText !== 'function') throw erreur('invalid_request', 'onText doit être une fonction');
+    if (o.signal && o.signal.aborted) throw erreur('cancelled', 'Arrêté');
+    const niveau = ['quick', 'default', 'complex'].includes(o.modelTier) ? o.modelTier : 'default';
+    const table = new Map(outils.map((t) => [t.name, t]));
+    if (o.images) {
+      const liste = typeof Blob !== 'undefined' && o.images instanceof Blob ? [o.images] : Array.from(o.images);
+      if (liste.length > 5) throw erreur('image_rejected', 'cinq images au plus');
+      const blocs = [];
+      for (const b of liste) {
+        if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type || '')) throw erreur('image_rejected', 'type d’image refusé');
+        if (b.size > 5 * 1024 * 1024) throw erreur('image_rejected', 'image trop lourde');
+        blocs.push({ type: 'image', source: { type: 'base64', media_type: b.type, data: await base64(b) } });
+      }
+      const dernier = messages[messages.length - 1];
+      dernier.content = [...blocs, { type: 'text', text: dernier.content }];
+    }
+    const controleur = new AbortController();
+    const arreter = () => controleur.abort();
+    if (o.signal) o.signal.addEventListener('abort', arreter, { once: true });
+    let ecrit = '';
+    let montre = '';
+    let tronque = false;
+    const montrer = (t) => {
+      if (!o.onText || !t.trim() || t.length <= montre.length || !t.startsWith(montre)) return;
+      const delta = t.slice(montre.length);
+      montre = t;
+      try { o.onText({ text: t, delta }); } catch (e) { /* comme Claude : l'erreur ne touche pas l'appel */ }
+    };
+    try {
+      for (let tour = 0; tour < TOURS; tour += 1) {
+        const prefixe = ecrit ? ecrit + '\n\n' : '';
+        const corps = { messages, niveau, flux: Boolean(o.onText) };
+        if (table.size) {
+          corps.outils = outils.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema || { type: 'object', properties: {} } }));
+          if (tour === TOURS - 1) corps.aucunOutil = true;
+        }
+        let r;
+        try { r = await G.fetch('/ia', { method: 'POST', headers: entetes, body: JSON.stringify(corps), credentials: 'same-origin', cache: 'no-store', signal: controleur.signal }); }
+        catch (e) { throw controleur.signal.aborted ? erreur('cancelled', 'Arrêté') : erreur('upstream_error', 'Le site ne répond pas.'); }
+        if (!r.ok) {
+          let e = {};
+          try { e = (await r.json()).erreur || {}; } catch (x) { e = {}; }
+          throw erreur(CODES_IA[e.code] || (r.status === 429 ? 'rate_limited' : r.status === 413 ? 'prompt_too_large' : 'upstream_error'), e.message || ('HTTP ' + r.status));
+        }
+        const flux = /text\/event-stream/.test(r.headers.get('content-type') || '');
+        let msg;
+        try { msg = flux ? await lireFlux(r, (t) => montrer(prefixe + t)) : await r.json(); }
+        catch (e) { if (controleur.signal.aborted) throw erreur('cancelled', 'Arrêté'); throw e && e.code ? e : erreur('upstream_error', 'Réponse interrompue'); }
+        const blocs = msg && Array.isArray(msg.content) ? msg.content : [];
+        const texte = blocs.filter((b) => b && b.type === 'text').map((b) => b.text || '').join('');
+        if (texte.trim()) { ecrit = prefixe + texte; montrer(ecrit); }
+        if (msg && msg.stop_reason === 'max_tokens') tronque = true;
+        if (msg && msg.stop_reason === 'refusal') throw erreur('refused', 'Claude a décliné cette demande.');
+        const appels = blocs.filter((b) => b && b.type === 'tool_use');
+        if (!appels.length || msg.stop_reason !== 'tool_use') break;
+        messages.push({ role: 'assistant', content: blocs.filter((b) => b && (b.type === 'text' || b.type === 'tool_use')).map((b) => (b.type === 'text' ? { type: 'text', text: b.text || '' } : { type: 'tool_use', id: b.id, name: b.name, input: b.input || {} })) });
+        const resultats = await Promise.all(appels.map(async (a) => {
+          const t = table.get(a.name);
+          try {
+            if (!t) throw new Error('Fonction inconnue : ' + a.name);
+            const v = await t.execute(a.input || {}, { signal: controleur.signal });
+            const contenu = typeof v === 'string' ? v : JSON.stringify(v === undefined ? null : v);
+            return { type: 'tool_result', tool_use_id: a.id, content: contenu.slice(0, 32768) };
+          } catch (e) {
+            return { type: 'tool_result', tool_use_id: a.id, content: 'Error: ' + ((e && e.message) || String(e)), is_error: true };
+          }
+        }));
+        if (controleur.signal.aborted) throw erreur('cancelled', 'Arrêté');
+        messages.push({ role: 'user', content: resultats });
+      }
+    } catch (e) {
+      throw Object.assign(e && e.code ? e : erreur('upstream_error', String((e && e.message) || e)), montre ? { text: montre } : {});
+    } finally {
+      if (o.signal) o.signal.removeEventListener('abort', arreter);
+    }
+    if (!ecrit.trim()) throw erreur('empty_completion', 'Aucune réponse.');
+    if (json) return lireJson(ecrit);
+    return { text: ecrit, truncated: tronque, modelTierApplied: niveau };
+  }
+
+  const sample = (entree, options) => demander(entree, options, false);
+  sample.json = (entree, options) => demander(entree, options, true);
+  sample.limits = async () => ({ maxPromptBytes: 262144, images: { maxCount: 5, maxInputBytes: 5 * 1024 * 1024, mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] }, tools: { maxCount: MAX_OUTILS }, modelTiers: ['default', 'complex', 'quick'] });
+  Object.freeze(sample);
+
+  /* ---------------- db et user : documents dans ce navigateur ---------------- */
+  let base = null;
+  const ouvrirBase = () => base || (base = new Promise((ok, ko) => {
+    const r = G.indexedDB.open('ai-cockpit-site', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('docs');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  }));
+  const operation = (mode, faire) => ouvrirBase().then((b) => new Promise((ok, ko) => {
+    const t = b.transaction('docs', mode);
+    const r = faire(t.objectStore('docs'));
+    t.oncomplete = () => ok(r && r.result);
+    t.onerror = () => ko(t.error);
+  }));
+  const db = Object.freeze({
+    doc(chemin) {
+      const cle = String(chemin);
+      return Object.freeze({
+        async get() {
+          const v = await operation('readonly', (s) => s.get(cle));
+          return { exists: v !== undefined, id: cle.split('/').pop(), data: () => (v === undefined ? undefined : JSON.parse(v)) };
+        },
+        async set(v) { await operation('readwrite', (s) => s.put(JSON.stringify(v), cle)); },
+        async delete() { await operation('readwrite', (s) => s.delete(cle)); }
+      });
+    }
+  });
+  const user = Object.freeze({ async id() { return (await lireMoi()).empreinte || null; } });
+
+  /* ---------------- permissions et downloads ---------------- */
+  const permissions = Object.freeze({
+    async state() { return 'granted'; },
+    async request(noms) { const r = {}; for (const n of Array.isArray(noms) ? noms : []) r[n] = 'granted'; return r; },
+    async manage() { return true; }
+  });
+  const downloads = Object.freeze({
+    async save(o) {
+      const donnees = o && o.data instanceof Blob ? o.data : new Blob([o && o.data !== undefined ? o.data : '']);
+      const url = URL.createObjectURL(donnees);
+      const a = G.document.createElement('a');
+      a.href = url; a.download = String((o && o.filename) || 'fichier'); a.rel = 'noopener'; a.style.display = 'none';
+      G.document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      return { saved: true };
+    }
+  });
+
+  async function use(nom) {
+    if (nom === 'mcp') return mcp;
+    if (nom === 'sample') return (await lireMoi()).ia ? sample : null;
+    if (nom === 'db') return G.indexedDB ? db : null;
+    if (nom === 'user') return user;
+    if (nom === 'permissions') return permissions;
+    if (nom === 'downloads') return downloads;
+    if (G.console) G.console.warn('[AI Cockpit] capacité absente de ce site : ' + nom);
+    return null;
+  }
+
+  Object.defineProperty(G, 'claude', { value: Object.freeze({ use }), writable: false, configurable: false });
+  Object.defineProperty(G, '__AI_COCKPIT_SITE__', { value: Object.freeze({ version: C.version }), writable: false, configurable: false });
+}
+
+/**
+ * Source du pont, telle qu'elle est servie avant le cockpit : la fonction ci-dessus, appelée avec sa configuration.
+ * @param {{outils: string[], connecteur: string, version: string}} config
+ */
+function sourcePont(config) {
+  return '(' + pont.toString() + ')(' + JSON.stringify(config).replace(/</g, '\\u003c') + ');\n';
+}
+return { CAPACITES_COUVERTES, OUTILS_PAR_APPEL, pont, sourcePont };
+})();
+
+/* coquilles/hors-claude/worker.js */
+const m_coquilles_hors_claude_worker = (() => {
+'use strict';
+/**
+ * Modèle du Worker publié sur le compte Cloudflare du client (site propre du cockpit, réservé à son entreprise).
+ *
+ * - Refuse TOUTE requête sans jeton Cloudflare Access valide (`Cf-Access-Jwt-Assertion`, signé par l'équipe Access du
+ *   client, audience `AUD`) : un mauvais réglage d'Access ne publie rien.
+ * - `/` : la page du cockpit (doctype, pont, puis le code du client tel quel), avec une CSP qui limite les appels au
+ *   Worker lui-même et un nonce par réponse. Sans branchement, la page « Brancher » ; sans clé d'API Claude, un bandeau.
+ * - `/relais/api/v1/<route>` : seulement les routes des outils déclarés par le cockpit ; le Worker ajoute le jeton
+ *   d'AI Cockpit (`Authorization: Bearer`) et ne le renvoie jamais.
+ * - `/ia` : l'API Messages d'Anthropic, avec la clé du client (secret `ANTHROPIC_API_KEY`), jamais renvoyée.
+ * - `/moi` : empreinte de la personne (jamais son adresse), état du branchement et de l'IA.
+ * - `/brancher`, `/brancher/retour` : connexion OAuth (PKCE, enregistrement dynamique) vers le serveur d'AI Cockpit, où
+ *   le client colle la clé du plugin ; le jeton de renouvellement est gardé dans l'espace KV `JETONS` du client.
+ *
+ * `fabriquerWorker` est autonome : sa source est envoyée telle quelle (voir `sourceWorker`). Elle ne doit utiliser
+ * aucune variable extérieure.
+ * Variables du Worker : `EQUIPE` (domaine de l'équipe Access, `xxx.cloudflareaccess.com`), `AUD`, `SERVEUR` (adresse du
+ * serveur d'AI Cockpit), espace KV `JETONS` ; secret `ANTHROPIC_API_KEY`, posé par le client dans Cloudflare.
+ * @module hors-claude/worker
+ */
+
+/**
+ * @param {{page: ArrayBuffer|Uint8Array|string, pont: string, outils: string[], version: string, fetch?: typeof fetch}} D
+ *   `page` : modèle de la page (JSON `{titre, marche, polices, styles, racine, script}`), compressé en gzip ou en clair
+ * @returns {{fetch: (requete: Request, env: Record<string, any>) => Promise<Response>}}
+ */
+function fabriquerWorker(D) {
+  'use strict';
+  const envoyer = D.fetch || ((...a) => fetch(...a));
+  const OUTILS = new Set(D.outils);
+  const MODELES = { quick: 'claude-haiku-5-5', default: 'claude-sonnet-5-5', complex: 'claude-opus-5-5' };
+  const enc = new TextEncoder();
+  const JOUR_MS = 24 * 3600 * 1000;
+  let modele = null;
+  const cles = { equipe: '', liste: [], le: 0 };
+
+  /* ---------------- outils ---------------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const b64url = (octets) => btoa(String.fromCharCode(...new Uint8Array(octets))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const octetsB64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+  const aleatoire = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+  const serveur = (env) => String(env.SERVEUR || '').replace(/\/+$/, '');
+  const json = (corps, statut, entetes) => new Response(JSON.stringify(corps), { status: statut || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...(entetes || {}) } });
+  const erreurJson = (statut, code, message) => json({ erreur: { code, message } }, statut);
+  // Balises composées : le fichier de l'artefact, qui embarque ce code, ne doit pas les contenir telles quelles.
+  const balise = (nom) => '<' + nom + '>';
+
+  function page(statut, titre, corps, nonce, env) {
+    const csp = "default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" + (env && serveur(env) ? ' ' + new URL(serveur(env)).origin : '');
+    return new Response('<!doctype html>' + balise('html lang="fr"') + balise('head') + '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + esc(titre) + '</title>' + corps, {
+      status: statut,
+      headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY' }
+    });
+  }
+  const STYLE = '<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#e8eeed;color:#14282a}main{max-width:620px;margin:10vh auto;padding:28px;background:#fff;border-radius:12px}h1{font-size:22px;margin:0 0 12px}button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:#0f6e64;color:#fff;cursor:pointer}small{color:#4a5d5f}</style>';
+  const message = (statut, titre, texte, nonce, env, action) => page(statut, titre, STYLE + '</head>' + balise('body') + '<main><h1>' + esc(titre) + '</h1><p>' + esc(texte) + '</p>' + (action || '') + '</main></body></html>', nonce, env);
+
+  async function lireModele() {
+    if (modele) return modele;
+    let texte;
+    if (typeof D.page === 'string') texte = D.page;
+    else texte = await new Response(new Response(D.page).body.pipeThrough(new DecompressionStream('gzip'))).text();
+    modele = JSON.parse(texte);
+    return modele;
+  }
+
+  /* ---------------- Cloudflare Access ---------------- */
+  async function cleDe(equipe, kid) {
+    const frais = cles.equipe === equipe && Date.now() - cles.le < 3600 * 1000;
+    let k = frais ? cles.liste.find((x) => x.kid === kid) : null;
+    if (k) return k.cle;
+    if (frais && Date.now() - cles.le < 60 * 1000) return null;
+    const r = await envoyer('https://' + equipe + '/cdn-cgi/access/certs');
+    if (!r.ok) return null;
+    const d = await r.json();
+    const liste = [];
+    for (const j of Array.isArray(d.keys) ? d.keys : []) {
+      if (j.kty !== 'RSA') continue;
+      try { liste.push({ kid: j.kid, cle: await crypto.subtle.importKey('jwk', { kty: 'RSA', n: j.n, e: j.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']) }); } catch (e) { /* clé illisible */ }
+    }
+    Object.assign(cles, { equipe, liste, le: Date.now() });
+    k = liste.find((x) => x.kid === kid);
+    return k ? k.cle : null;
+  }
+
+  /** Charge du jeton Access si elle est valide pour ce site, sinon `null`. */
+  async function personne(requete, env) {
+    const equipe = String(env.EQUIPE || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    const aud = String(env.AUD || '');
+    if (!equipe || !aud || !/^[a-z0-9.-]+$/i.test(equipe)) return null;
+    const jeton = requete.headers.get('cf-access-jwt-assertion') || '';
+    const morceaux = jeton.split('.');
+    if (morceaux.length !== 3) return null;
+    let entete;
+    let charge;
+    try { entete = JSON.parse(new TextDecoder().decode(octetsB64url(morceaux[0]))); charge = JSON.parse(new TextDecoder().decode(octetsB64url(morceaux[1]))); } catch (e) { return null; }
+    if (!entete || entete.alg !== 'RS256' || !charge) return null;
+    const maintenant = Math.floor(Date.now() / 1000);
+    if (typeof charge.exp !== 'number' || charge.exp < maintenant) return null;
+    if (typeof charge.nbf === 'number' && charge.nbf > maintenant + 60) return null;
+    if (!(Array.isArray(charge.aud) ? charge.aud : [charge.aud]).includes(aud)) return null;
+    if (charge.iss !== 'https://' + equipe) return null;
+    const cle = await cleDe(equipe, entete.kid);
+    if (!cle) return null;
+    let ok = false;
+    try { ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cle, octetsB64url(morceaux[2]), enc.encode(morceaux[0] + '.' + morceaux[1])); } catch (e) { ok = false; }
+    return ok ? charge : null;
+  }
+
+  const empreinte = async (charge, env) => hex(await crypto.subtle.digest('SHA-256', enc.encode(String(env.AUD) + ':' + String(charge.sub || charge.email || '')))).slice(0, 32);
+
+  /* ---------------- jetons d'AI Cockpit (KV du client) ---------------- */
+  async function lireJetons(env) { try { return await env.JETONS.get('jetons', 'json'); } catch (e) { return null; } }
+  async function garderJetons(env, r, ancienRenouvellement) {
+    const j = { acces: String(r.access_token || ''), renouvellement: String(r.refresh_token || ancienRenouvellement || ''), expire: Date.now() + Math.max(60, Number(r.expires_in) || 3600) * 1000 };
+    await env.JETONS.put('jetons', JSON.stringify(j));
+    return j;
+  }
+
+  /** Jeton d'accès valable, renouvelé s'il expire dans moins d'un jour (ou si `forcer`). `null` : pas branché. */
+  async function jetonAcces(env, forcer) {
+    const j = await lireJetons(env);
+    if (!j || !j.renouvellement) return null;
+    if (!forcer && j.acces && j.expire - Date.now() > JOUR_MS) return j.acces;
+    const client = (await env.JETONS.get('client', 'json')) || {};
+    let r;
+    try { r = await envoyer(serveur(env) + '/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: j.renouvellement, ...(client.id ? { client_id: client.id } : {}) }).toString() }); }
+    catch (e) { return j.acces && j.expire > Date.now() ? j.acces : null; }
+    let d = {};
+    try { d = await r.json(); } catch (e) { d = {}; }
+    if (!r.ok) {
+      if (d.error === 'invalid_grant') { await env.JETONS.delete('jetons'); return null; }
+      return j.acces && j.expire > Date.now() ? j.acces : null;
+    }
+    return (await garderJetons(env, d, j.renouvellement)).acces;
+  }
+
+  /* ---------------- routes ---------------- */
+  const memeSite = (requete) => { const s = requete.headers.get('sec-fetch-site'); return !s || s === 'same-origin'; };
+
+  async function lireCorps(requete, max) {
+    const t = await requete.text();
+    if (enc.encode(t).length > max) return { trop: true };
+    try { return { valeur: JSON.parse(t || '{}') }; } catch (e) { return { illisible: true }; }
+  }
+
+  async function relais(requete, env, chemin) {
+    const r = chemin.slice('/relais/api/v1/'.length);
+    if (requete.method !== 'POST') return erreurJson(405, 'methode', 'POST seulement.');
+    if (!memeSite(requete)) return erreurJson(403, 'origine', 'Appel refusé.');
+    if (!/^[a-z_]{2,60}$/.test(r) || !OUTILS.has('aicockpit_' + r + '_v1')) return erreurJson(404, 'introuvable', 'Route non déclarée par le cockpit.');
+    const c = await lireCorps(requete, 2 * 1024 * 1024);
+    if (c.trop) return erreurJson(413, 'trop_gros', 'Demande trop volumineuse.');
+    if (c.illisible) return erreurJson(400, 'parametre_invalide', 'Demande illisible.');
+    const corps = JSON.stringify(c.valeur);
+    for (let essai = 0; essai < 2; essai += 1) {
+      const acces = await jetonAcces(env, essai > 0);
+      if (!acces) return erreurJson(401, 'pas_branche', 'Branchez ce site à AI Cockpit (page /brancher).');
+      let rep;
+      try { rep = await envoyer(serveur(env) + '/api/v1/' + r, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + acces }, body: corps }); }
+      catch (e) { return erreurJson(502, 'server_unavailable', 'Le serveur d’AI Cockpit ne répond pas.'); }
+      if (rep.status === 401 && essai === 0) continue;
+      return new Response(await rep.text(), { status: rep.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+    }
+    return erreurJson(401, 'pas_branche', 'Branchez ce site à AI Cockpit (page /brancher).');
+  }
+
+  /** Bloc de message accepté par l'API Messages (champs connus seulement). */
+  function bloc(b) {
+    if (!b || typeof b !== 'object') return null;
+    if (b.type === 'text' && typeof b.text === 'string') return { type: 'text', text: b.text };
+    if (b.type === 'image' && b.source && b.source.type === 'base64' && /^image\/(jpeg|png|webp|gif)$/.test(b.source.media_type) && typeof b.source.data === 'string') return { type: 'image', source: { type: 'base64', media_type: b.source.media_type, data: b.source.data } };
+    if (b.type === 'tool_use' && typeof b.id === 'string' && typeof b.name === 'string') return { type: 'tool_use', id: b.id, name: b.name, input: b.input && typeof b.input === 'object' ? b.input : {} };
+    if (b.type === 'tool_result' && typeof b.tool_use_id === 'string') return { type: 'tool_result', tool_use_id: b.tool_use_id, content: String(b.content == null ? '' : b.content).slice(0, 32768), ...(b.is_error ? { is_error: true } : {}) };
+    return null;
+  }
+
+  /** Demande de la page → corps de l'API Messages (inspiré de `serveur/ia/relais.ts`, sans l'importer). */
+  function versAnthropic(d, env) {
+    const messages = (Array.isArray(d.messages) ? d.messages : []).slice(-200).map((m) => {
+      if (!m || (m.role !== 'user' && m.role !== 'assistant')) return null;
+      const contenu = typeof m.content === 'string' ? m.content : Array.isArray(m.content) ? m.content.map(bloc).filter(Boolean) : null;
+      return contenu && contenu.length ? { role: m.role, content: contenu } : null;
+    }).filter(Boolean);
+    if (!messages.length || messages[0].role !== 'user') return null;
+    const niveau = ['quick', 'default', 'complex'].includes(d.niveau) ? d.niveau : 'default';
+    const nomModele = { quick: env.MODELE_RAPIDE, default: env.MODELE, complex: env.MODELE_COMPLEXE }[niveau] || MODELES[niveau];
+    const outils = (Array.isArray(d.outils) ? d.outils : []).slice(0, 16).filter((t) => t && typeof t.name === 'string')
+      .map((t) => ({ name: t.name.slice(0, 128), description: String(t.description || '').slice(0, 1024), input_schema: t.inputSchema && typeof t.inputSchema === 'object' ? t.inputSchema : { type: 'object', properties: {} } }));
+    return { model: nomModele, max_tokens: 8192, messages, ...(outils.length ? { tools: outils, ...(d.aucunOutil ? { tool_choice: { type: 'none' } } : {}) } : {}), ...(d.flux ? { stream: true } : {}) };
+  }
+
+  async function ia(requete, env) {
+    if (requete.method !== 'POST') return erreurJson(405, 'methode', 'POST seulement.');
+    if (!memeSite(requete)) return erreurJson(403, 'origine', 'Appel refusé.');
+    if (!env.ANTHROPIC_API_KEY) return erreurJson(503, 'ia_absente', 'Ajoutez votre clé d’API Claude dans Cloudflare pour activer les agents.');
+    const c = await lireCorps(requete, 8 * 1024 * 1024);
+    if (c.trop) return erreurJson(413, 'prompt_too_large', 'Demande trop volumineuse.');
+    const corps = c.illisible ? null : versAnthropic(c.valeur || {}, env);
+    if (!corps) return erreurJson(400, 'invalid_request', 'Demande illisible.');
+    let rep;
+    try { rep = await envoyer('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(corps) }); }
+    catch (e) { return erreurJson(502, 'upstream_error', 'Claude ne répond pas.'); }
+    if (!rep.ok) {
+      if (rep.status === 401 || rep.status === 403) return erreurJson(502, 'cle_refusee', 'La clé d’API Claude posée dans Cloudflare est refusée.');
+      if (rep.status === 429 || rep.status === 529) return erreurJson(429, 'rate_limited', 'Claude reçoit trop de demandes.');
+      if (rep.status === 413) return erreurJson(413, 'prompt_too_large', 'Demande trop volumineuse.');
+      return erreurJson(502, 'upstream_error', 'Claude ne répond pas (' + rep.status + ').');
+    }
+    if (corps.stream) return new Response(rep.body, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+    const r = await rep.json();
+    return json({ content: Array.isArray(r.content) ? r.content : [], stop_reason: r.stop_reason || null });
+  }
+
+  async function brancher(requete, env, url, nonce) {
+    if (requete.method === 'GET') return pageBrancher(env, nonce, '');
+    if (requete.method !== 'POST' || !memeSite(requete)) return erreurJson(405, 'methode', 'Méthode refusée.');
+    const retour = url.origin + '/brancher/retour';
+    let client = await env.JETONS.get('client', 'json');
+    if (!client || client.retour !== retour) {
+      let r;
+      try { r = await envoyer(serveur(env) + '/register', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ client_name: 'Site AI Cockpit de l’entreprise', redirect_uris: [retour], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none' }) }); }
+      catch (e) { return pageBrancher(env, nonce, 'Le serveur d’AI Cockpit ne répond pas. Réessayez dans quelques minutes.'); }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.client_id) return pageBrancher(env, nonce, 'Le serveur d’AI Cockpit refuse l’adresse de ce site. Écrivez à AI Cockpit avec l’adresse de ce site.');
+      client = { id: d.client_id, retour };
+      await env.JETONS.put('client', JSON.stringify(client));
+    }
+    const verificateur = aleatoire(48);
+    const etat = aleatoire(24);
+    await env.JETONS.put('etat:' + etat, verificateur, { expirationTtl: 600 });
+    const defi = b64url(await crypto.subtle.digest('SHA-256', enc.encode(verificateur)));
+    const cible = new URL(serveur(env) + '/authorize');
+    for (const [k, v] of Object.entries({ response_type: 'code', client_id: client.id, redirect_uri: retour, code_challenge: defi, code_challenge_method: 'S256', state: etat })) cible.searchParams.set(k, v);
+    return new Response(null, { status: 303, headers: { location: cible.toString(), 'cache-control': 'no-store' } });
+  }
+
+  async function retourBranchement(env, url, nonce) {
+    const etat = url.searchParams.get('state') || '';
+    const code = url.searchParams.get('code') || '';
+    if (url.searchParams.get('error')) return pageBrancher(env, nonce, 'La connexion n’a pas abouti. Recommencez, puis collez la clé du plugin sur la page d’AI Cockpit.');
+    const verificateur = etat ? await env.JETONS.get('etat:' + etat) : null;
+    if (!verificateur || !code) return pageBrancher(env, nonce, 'Cette connexion a expiré. Recommencez.');
+    await env.JETONS.delete('etat:' + etat);
+    const client = (await env.JETONS.get('client', 'json')) || {};
+    let r;
+    try { r = await envoyer(serveur(env) + '/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' }, body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: url.origin + '/brancher/retour', client_id: client.id || '', code_verifier: verificateur }).toString() }); }
+    catch (e) { return pageBrancher(env, nonce, 'Le serveur d’AI Cockpit ne répond pas. Réessayez dans quelques minutes.'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.access_token || !d.refresh_token) return pageBrancher(env, nonce, 'La connexion n’a pas abouti. Recommencez.');
+    await garderJetons(env, d, '');
+    return new Response(null, { status: 303, headers: { location: '/', 'cache-control': 'no-store' } });
+  }
+
+  function pageBrancher(env, nonce, probleme) {
+    return message(200, 'Brancher ce site à AI Cockpit', 'Ce cockpit lit ses données sur le serveur d’AI Cockpit. Cliquez sur « Se connecter à AI Cockpit », puis collez la clé du plugin sur la page d’AI Cockpit, comme dans Claude. La clé n’est gardée nulle part sur ce site.', nonce, env,
+      (probleme ? '<p role="alert"><strong>' + esc(probleme) + '</strong></p>' : '') + '<form method="post" action="/brancher"><button>Se connecter à AI Cockpit</button></form><p><small>Une seule fois pour toute l’entreprise : chaque personne autorisée retrouve ensuite le cockpit à cette adresse.</small></p>');
+  }
+
+  async function cockpit(env, nonce) {
+    const m = await lireModele();
+    const sansIA = !env.ANTHROPIC_API_KEY;
+    const tete = (m.marche ? '<meta name="ai-cockpit:marche" content="' + esc(m.marche) + '">' : '')
+      + (m.polices ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="' + esc(m.polices) + '">' : '')
+      + (Array.isArray(m.styles) ? m.styles : []).map((s) => '<style>' + s + '</style>').join('')
+      + '<script nonce="' + nonce + '">' + D.pont + '<\/script>';
+    const bandeau = sansIA ? '<p role="status" style="margin:0;padding:10px 16px;background:#fff4d6;color:#5a4300;font:14px/1.4 system-ui,sans-serif;text-align:center">Ajoutez votre clé d’API Claude dans Cloudflare pour activer les agents.</p>' : '';
+    return page(200, m.titre || 'AI Cockpit', tete + '</head>' + balise('body') + bandeau + '<div id="' + esc(m.racine || 'app-entreprises') + '"></div><script nonce="' + nonce + '">' + m.script + '<\/script></body></html>', nonce, env);
+  }
+
+  async function traiter(requete, env) {
+    const url = new URL(requete.url);
+    const chemin = url.pathname;
+    const nonce = aleatoire(18);
+    if (!env.EQUIPE || !env.AUD) return message(403, 'Site protégé', 'La protection Cloudflare Access de ce site n’est pas encore réglée : rien n’est publié.', nonce, env);
+    const charge = await personne(requete, env);
+    if (!charge) return message(403, 'Accès réservé', 'Ce cockpit est réservé aux personnes de l’entreprise. Ouvrez-le depuis l’adresse du site pour vous connecter.', nonce, env);
+    if (chemin === '/moi') {
+      return json({ empreinte: await empreinte(charge, env), branche: Boolean((await lireJetons(env) || {}).renouvellement), ia: Boolean(env.ANTHROPIC_API_KEY), version: D.version });
+    }
+    if (chemin.startsWith('/relais/api/v1/')) return relais(requete, env, chemin);
+    if (chemin === '/ia') return ia(requete, env);
+    if (chemin === '/brancher') return brancher(requete, env, url, nonce);
+    if (chemin === '/brancher/retour' && requete.method === 'GET') return retourBranchement(env, url, nonce);
+    if ((chemin === '/' || chemin === '/index.html') && (requete.method === 'GET' || requete.method === 'HEAD')) {
+      if (!(await lireJetons(env) || {}).renouvellement) return pageBrancher(env, nonce, '');
+      return cockpit(env, nonce);
+    }
+    return message(404, 'Page introuvable', 'Cette adresse n’existe pas sur ce site.', nonce, env);
+  }
+
+  return {
+    async fetch(requete, env) {
+      try { return await traiter(requete, env); } catch (e) {
+        console.error('AI Cockpit : erreur du site', e && e.message);
+        return erreurJson(500, 'erreur_interne', 'Erreur du site.');
+      }
+    }
+  };
+}
+
+/**
+ * Module principal du Worker, tel qu'il est envoyé : il importe la page (`page.json.gz`, module de données) et le pont
+ * (`pont.txt`, module texte), puis appelle `fabriquerWorker`.
+ * @param {{outils: string[], version: string}} o
+ */
+function sourceWorker(o) {
+  const config = JSON.stringify({ outils: o.outils, version: o.version });
+  return 'import PAGE from \'./page.json.gz\';\nimport PONT from \'./pont.txt\';\nconst fabriquerWorker = (' + fabriquerWorker.toString() + ');\nconst CONFIG = ' + config + ';\n'
+    + 'export default fabriquerWorker({ page: PAGE, pont: PONT, outils: CONFIG.outils, version: CONFIG.version });\n';
+}
+
+/** Petit Worker provisoire, posé avant la protection : il refuse tout (le vrai Worker le remplace à l'envoi). */
+const SOURCE_PROVISOIRE = 'export default { fetch: () => new Response(\'Site en préparation.\', { status: 403, headers: { \'content-type\': \'text/plain; charset=utf-8\' } }) };\n';
+return { fabriquerWorker, sourceWorker, SOURCE_PROVISOIRE };
+})();
+
+/* coquilles/hors-claude/publication.js */
+const m_coquilles_hors_claude_publication = (() => {
+'use strict';
+/**
+ * Publication du cockpit sur le compte Cloudflare du client (Propriété et Propriété intégrale), depuis Claude.
+ *
+ * Le cockpit s'envoie lui-même : il relit sa propre source (script et styles en ligne de la page, SANS les données du
+ * client), la compresse, puis appelle le connecteur Cloudflare du client par la capacité `mcp` (outil `execute` du
+ * serveur MCP officiel de Cloudflare, qui exécute du JavaScript appelant `cloudflare.request`). Rien ne passe par les
+ * serveurs d'AI Cockpit. Chaque action qui crée quelque chose sur le compte du client est une étape à part, lancée par
+ * un clic du client (son accord), avec une phrase qui dit ce qu'elle crée.
+ *
+ * Le connecteur Cloudflare n'est pas dans les capacités installées du cockpit : la compétence
+ * `/ai-business-cockpit:publier-en-ligne` l'ajoute à la déclaration de l'artefact, sous le nom exact qu'il porte dans le
+ * compte du client. Le cockpit le trouve ensuite par `listTools` (tout connecteur autre qu'ai-cockpit qui sert `execute`).
+ *
+ * Les fonctions `etape*` sont autonomes : leur source est envoyée telle quelle à `execute` (aucune variable extérieure).
+ * @module hors-claude/publication
+ */
+const { capacite, nomConnecteurSimple, memeConnecteur, enveloppeDepuisResultat, NOM_CONNECTEUR } = m_acces_plateforme_runtime;
+const { OUTILS, ADRESSE_CONNECTEUR } = m_acces_communes_connecteur;
+const { CAPACITES_COUVERTES, sourcePont } = m_coquilles_hors_claude_pont;
+const { sourceWorker, SOURCE_PROVISOIRE } = m_coquilles_hors_claude_worker;
+
+/** Taille au plus d'un appel au connecteur (Claude refuse au-delà de 1 Mio) : marge pour le reste du code envoyé. */
+const TAILLE_MAX_ENVOI = 950 * 1024;
+/** Outil du serveur MCP officiel de Cloudflare qui exécute du code sur l'API Cloudflare. */
+const OUTIL_CLOUDFLARE = 'execute';
+/** Adresse du serveur d'AI Cockpit, pour le branchement du site (`/brancher`). */
+const SERVEUR_AI_COCKPIT = ADRESSE_CONNECTEUR.replace(/\/mcp$/, '');
+/** Outil du connecteur ai-cockpit qui déclare l'adresse de retour du site (appelé depuis Claude, jamais par le site). */
+const OUTIL_SITE_PROPRE = 'aicockpit_site_propre_v1';
+/** Outils relayés par le site publié : ceux du cockpit, sauf la déclaration de l'adresse (réservée à Claude). */
+const OUTILS_DU_SITE = Object.freeze(OUTILS.filter((o) => o !== OUTIL_SITE_PROPRE));
+/** Date de compatibilité du Worker publié. */
+const DATE_COMPATIBILITE = '2026-11-01';
+
+/* ------------------------------------------------------------------ */
+/* Source du cockpit, sans données                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Relit la page du cockpit telle que Claude l'a chargée : titre, marché, polices, styles en ligne, racine et script.
+ * À appeler pendant la première exécution du script (pour `document.currentScript`) ; sinon le plus grand script de la
+ * page qui démarre le cockpit est repris. Les données du client ne sont jamais dans la page : elles vivent dans le
+ * stockage du compte (variante de `reconstruirePage` sans données).
+ * @param {Document} [doc]
+ * @returns {{titre: string, marche: string|null, polices: string|null, styles: string[], racine: string, script: string}|null}
+ */
+function capturerSource(doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return null;
+  const scripts = [...doc.querySelectorAll('script')].filter((s) => !s.src && !s.type);
+  const courant = doc.currentScript && !doc.currentScript.src ? doc.currentScript : null;
+  const script = courant || scripts.filter((s) => /app-[a-z]/.test(s.textContent)).sort((a, b) => b.textContent.length - a.textContent.length)[0];
+  if (!script || !script.textContent.trim()) return null;
+  const tous = [...doc.querySelectorAll('style')];
+  const styles = tous.filter((s) => s.textContent.includes('.radar'));
+  const racine = doc.querySelector('div[id^="app-"]');
+  const marche = doc.querySelector('meta[name="ai-cockpit:marche"]');
+  const polices = doc.querySelector('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]');
+  return {
+    titre: String(doc.title || 'AI Cockpit'),
+    marche: marche ? marche.getAttribute('content') : null,
+    polices: polices ? polices.getAttribute('href') : null,
+    styles: (styles.length ? styles : tous).map((s) => s.textContent),
+    racine: racine ? racine.id : 'app-entreprises',
+    script: script.textContent
+  };
+}
+
+/**
+ * Garde-fou : capacités demandées par le code (appels de `use` ou de `capacite` avec un nom écrit en toutes lettres) que le pont ne sait pas imiter, et
+ * connecteurs appelés par leur nom écrit en toutes lettres autres qu'ai-cockpit. Vide : la publication peut continuer.
+ * @param {string} script
+ * @returns {{capacites: string[], connecteurs: string[]}}
+ */
+function nonCouvertes(script) {
+  const noms = new Set();
+  for (const m of String(script).matchAll(/(?:\.use|\bcapacite)\(\s*(['"`])([^'"`]+)\1/g)) noms.add(m[2]);
+  const capacites = [...noms].filter((n) => !CAPACITES_COUVERTES.includes(n)).sort();
+  const connecteurs = new Set();
+  for (const m of String(script).matchAll(/\b(?:callTool|watchTool|listTools|server|describeTool)\(\s*(['"`])([^'"`]+)\1/g)) {
+    if (nomConnecteurSimple(m[2]) !== nomConnecteurSimple(NOM_CONNECTEUR)) connecteurs.add(m[2]);
+  }
+  return { capacites, connecteurs: [...connecteurs].sort() };
+}
+
+/** Texte → gzip (navigateur ou Node 22). @returns {Promise<Uint8Array>} */
+async function compresser(texte) {
+  const flux = new Blob([texte]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(flux).arrayBuffer());
+}
+
+/** Octets → base64. */
+function enBase64(octets) {
+  let s = '';
+  for (let i = 0; i < octets.length; i += 0x8000) s += String.fromCharCode.apply(null, octets.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/** Nom de Worker valable : lettres minuscules, chiffres et tirets, 3 à 40 caractères. */
+function nomDeSite(t) {
+  const n = String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+  return n.length >= 3 ? n : '';
+}
+
+/**
+ * Personnes autorisées (une par ligne ou séparées par des virgules) → règles Cloudflare Access : `@entreprise.fr`
+ * (tout le domaine) ou une adresse. Rien d'autre n'est accepté.
+ * @returns {{regles: object[], refusees: string[]}}
+ */
+function reglesAcces(texte) {
+  const regles = [];
+  const refusees = [];
+  for (const brut of String(texte || '').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean)) {
+    const x = brut.toLowerCase();
+    if (/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x) && x.startsWith('@')) regles.push({ email_domain: { domain: x.slice(1) } });
+    else if (/^[^\s@]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)) regles.push({ email: { email: x } });
+    else refusees.push(brut);
+  }
+  return { regles, refusees };
+}
+
+/* ------------------------------------------------------------------ */
+/* Étapes envoyées à `execute` (autonomes)                             */
+/* ------------------------------------------------------------------ */
+
+/** Lecture seule : compte, adresse workers.dev, équipe Zero Trust, espace KV, Worker et application Access existants. */
+async function etapeLire(P, cf) {
+  const essayer = async (f) => { try { return { ok: await f() }; } catch (e) { return { erreur: String((e && e.message) || e).slice(0, 300) }; } };
+  let compte = P.compte;
+  if (!compte) {
+    const l = await cf.request({ method: 'GET', path: '/accounts', query: { per_page: 50 } });
+    const comptes = (l.result || []).map((a) => ({ id: a.id, nom: a.name }));
+    if (comptes.length !== 1) return { comptes };
+    compte = comptes[0].id;
+  }
+  const base = '/accounts/' + compte;
+  const sous = await essayer(async () => (await cf.request({ method: 'GET', path: base + '/workers/subdomain' })).result.subdomain || null);
+  const org = await essayer(async () => (await cf.request({ method: 'GET', path: base + '/access/organizations' })).result || null);
+  const kv = await essayer(async () => ((await cf.request({ method: 'GET', path: base + '/storage/kv/namespaces', query: { per_page: 100 } })).result || []).find((n) => n.title === P.nomKv) || null);
+  const scripts = await essayer(async () => ((await cf.request({ method: 'GET', path: base + '/workers/scripts' })).result || []).map((s) => s.id));
+  const apps = await essayer(async () => ((await cf.request({ method: 'GET', path: base + '/access/apps' })).result || []).find((a) => a.name === P.nomAcces) || null);
+  return {
+    compte,
+    sousDomaine: sous.ok || null,
+    equipe: org.ok && org.ok.auth_domain ? org.ok.auth_domain : null,
+    kv: kv.ok ? kv.ok.id : null,
+    worker: Boolean(scripts.ok && scripts.ok.includes(P.nom)),
+    acces: apps.ok ? { id: apps.ok.id, aud: apps.ok.aud } : null
+  };
+}
+
+/** Crée l'adresse workers.dev du compte (s'il n'en a pas). */
+async function etapeAdresse(P, cf) {
+  const r = await cf.request({ method: 'PUT', path: '/accounts/' + P.compte + '/workers/subdomain', body: { subdomain: P.sousDomaine } });
+  return { sousDomaine: r.result.subdomain };
+}
+
+/** Active Zero Trust (formule gratuite, Cloudflare demande lui-même l'accord) et crée l'équipe Access. */
+async function etapeZeroTrust(P, cf) {
+  const base = '/accounts/' + P.compte;
+  try { await cf.request({ method: 'POST', path: base + '/subscriptions', body: { rate_plan: { id: 'teams_free' } } }); } catch (e) { if (!/already|exist|duplicate/i.test(String(e && e.message))) throw e; }
+  const r = await cf.request({ method: 'POST', path: base + '/access/organizations', body: { name: P.nom } });
+  return { equipe: r.result.auth_domain };
+}
+
+/** Crée l'espace KV qui garde le jeton de renouvellement d'AI Cockpit. */
+async function etapeStockage(P, cf) {
+  const r = await cf.request({ method: 'POST', path: '/accounts/' + P.compte + '/storage/kv/namespaces', body: { title: P.nomKv } });
+  return { kv: r.result.id };
+}
+
+/**
+ * Protection : un Worker provisoire qui refuse tout (s'il n'existe pas encore), son adresse workers.dev, la connexion
+ * par code envoyé par e-mail (si l'équipe n'a aucune méthode de connexion), puis l'application Access réservée aux
+ * personnes choisies. Rend l'audience (`aud`) de l'application.
+ */
+async function etapeProteger(P, cf) {
+  const base = '/accounts/' + P.compte;
+  if (!P.worker) {
+    const f = new FormData();
+    f.append('metadata', new Blob([JSON.stringify({ main_module: 'worker.js', compatibility_date: P.date })], { type: 'application/json' }));
+    f.append('worker.js', new Blob([P.provisoire], { type: 'application/javascript+module' }), 'worker.js');
+    await cf.request({ method: 'PUT', path: base + '/workers/scripts/' + P.nom, body: f });
+  }
+  await cf.request({ method: 'POST', path: base + '/workers/scripts/' + P.nom + '/subdomain', body: { enabled: true, previews_enabled: false } });
+  const idps = (await cf.request({ method: 'GET', path: base + '/access/identity_providers' })).result || [];
+  if (!idps.length) await cf.request({ method: 'POST', path: base + '/access/identity_providers', body: { name: 'Code par e-mail', type: 'onetimepin', config: {} } });
+  let idWorker = P.nom;
+  try {
+    const l = (await cf.request({ method: 'GET', path: base + '/workers/workers' })).result || [];
+    const w = l.find((x) => x.name === P.nom);
+    if (w && w.id) idWorker = w.id;
+  } catch (e) { /* ancien compte : le nom du script sert d'identifiant */ }
+  const destinations = [{ type: 'worker', worker_id: idWorker }];
+  if (P.domaine) destinations.push({ type: 'public', uri: P.domaine });
+  const app = {
+    name: P.nomAcces, type: 'self_hosted', destinations, session_duration: '24h', app_launcher_visible: false,
+    policies: [{ name: 'Personnes de l’entreprise', decision: 'allow', include: P.regles, precedence: 1 }]
+  };
+  const r = P.acces
+    ? await cf.request({ method: 'PUT', path: base + '/access/apps/' + P.acces, body: app })
+    : await cf.request({ method: 'POST', path: base + '/access/apps', body: app });
+  return { acces: { id: r.result.id, aud: r.result.aud } };
+}
+
+/** Envoi du cockpit : le Worker (trois modules), ses variables et son espace KV ; les secrets déjà posés sont gardés. */
+async function etapeEnvoyer(P, cf) {
+  const base = '/accounts/' + P.compte;
+  const octets = Uint8Array.from(atob(P.page), (c) => c.charCodeAt(0));
+  const meta = {
+    main_module: 'worker.js', compatibility_date: P.date, keep_bindings: ['secret_text'],
+    bindings: [
+      { type: 'kv_namespace', name: 'JETONS', namespace_id: P.kv },
+      { type: 'plain_text', name: 'EQUIPE', text: P.equipe },
+      { type: 'plain_text', name: 'AUD', text: P.aud },
+      { type: 'plain_text', name: 'SERVEUR', text: P.serveur }
+    ]
+  };
+  const f = new FormData();
+  f.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+  f.append('worker.js', new Blob([P.worker], { type: 'application/javascript+module' }), 'worker.js');
+  f.append('pont.txt', new Blob([P.pont], { type: 'text/plain' }), 'pont.txt');
+  f.append('page.json.gz', new Blob([octets], { type: 'application/octet-stream' }), 'page.json.gz');
+  await cf.request({ method: 'PUT', path: base + '/workers/scripts/' + P.nom, body: f });
+  await cf.request({ method: 'POST', path: base + '/workers/scripts/' + P.nom + '/subdomain', body: { enabled: true, previews_enabled: false } });
+  return { adresse: 'https://' + P.nom + '.' + P.sousDomaine + '.workers.dev' };
+}
+
+/** Domaine de l'entreprise (facultatif) : relie l'adresse choisie au Worker, sur une zone de son compte Cloudflare. */
+async function etapeDomaine(P, cf) {
+  const morceaux = P.domaine.split('.');
+  let zone = null;
+  for (let i = 0; i < morceaux.length - 1 && !zone; i += 1) {
+    const l = (await cf.request({ method: 'GET', path: '/zones', query: { name: morceaux.slice(i).join('.'), 'account.id': P.compte } })).result || [];
+    zone = l[0] || null;
+  }
+  if (!zone) return { domaine: null, erreur: 'zone_absente' };
+  await cf.request({ method: 'PUT', path: '/accounts/' + P.compte + '/workers/domains', body: { hostname: P.domaine, service: P.nom, zone_id: zone.id, environment: 'production' } });
+  return { domaine: 'https://' + P.domaine };
+}
+
+/** Code envoyé à `execute` : une fonction fléchée asynchrone qui appelle l'étape avec ses paramètres. */
+function codeEtape(etape, P) {
+  return 'async () => (' + etape.toString() + ')(' + JSON.stringify(P).replace(/</g, '\\u003c') + ', cloudflare)';
+}
+
+/** Refus du serveur pour la déclaration : offre non éligible, limite d'adresses, sinon le code reçu. */
+function classerRefus(code, message) {
+  const t = code + ' ' + String(message || '');
+  if (/eligib|éligib|offre|abonnement_requis|propriete|propriété/i.test(t)) return 'offre_non_eligible';
+  if (/limite|trop|maximum|max|au plus/i.test(t)) return 'limite_adresses';
+  return code;
+}
+
+/* ------------------------------------------------------------------ */
+/* Orchestration                                                       */
+/* ------------------------------------------------------------------ */
+
+/** Adresse de retour du branchement d'un site : `https://<hôte>/brancher/retour`, en minuscules, sans paramètre. */
+function adresseDeRetour(adresse) {
+  return 'https://' + new URL(adresse).host.toLowerCase() + '/brancher/retour';
+}
+
+/** Le connecteur Cloudflare du client dans la liste de `listTools` (autre qu'ai-cockpit, qui sert `execute`), ou `null`. */
+function trouverCloudflare(liste) {
+  const serveurs = liste && Array.isArray(liste.servers) ? liste.servers : [];
+  const candidats = serveurs.filter((s) => s && s.kind !== 'artifact' && nomConnecteurSimple(s.server) !== nomConnecteurSimple(NOM_CONNECTEUR)
+    && (Array.isArray(s.tools) ? s.tools : []).some((t) => t && (t.name || t.tool) === OUTIL_CLOUDFLARE));
+  return candidats.find((s) => /cloudflare/i.test(s.server)) || candidats[0] || null;
+}
+
+/**
+ * Prépare tout ce qui part sur le compte du client : modèle de page compressé, pont, Worker. Arrête la publication avec
+ * un code clair quand le garde-fou trouve une capacité non couverte ou quand l'envoi dépasse la taille permise.
+ * @param {ReturnType<typeof capturerSource>} source
+ * @param {{version: string}} o
+ */
+async function preparerEnvoi(source, o) {
+  if (!source || !source.script) return { erreur: 'source_illisible' };
+  const manque = nonCouvertes(source.script);
+  if (manque.capacites.length || manque.connecteurs.length) return { erreur: 'capacite_non_couverte', ...manque };
+  const page = enBase64(await compresser(JSON.stringify(source)));
+  const pont = sourcePont({ outils: [...OUTILS_DU_SITE], connecteur: NOM_CONNECTEUR, version: o.version });
+  const worker = sourceWorker({ outils: [...OUTILS_DU_SITE], version: o.version });
+  const taille = page.length + pont.length + worker.length + 4096;
+  if (taille > TAILLE_MAX_ENVOI) return { erreur: 'trop_gros', taille };
+  return { page, pont, worker, taille };
+}
+
+/**
+ * Publication pas à pas. Chaque méthode est UNE action, lancée par un clic du client.
+ * @param {{source: () => any, version: string, mcp?: any}} o `mcp` injecté dans les tests
+ */
+function creerPublication(o) {
+  let mcp = o.mcp || null;
+  let nom = null;
+  const etat = { compte: null, comptes: null, sousDomaine: null, equipe: null, kv: null, worker: false, acces: null, adresse: null, domaine: null, declarees: [] };
+  let nomAiCockpit = null;
+
+  async function connecteur() {
+    if (!mcp) mcp = await capacite('mcp');
+    if (!mcp) return null;
+    if (!nom) {
+      try {
+        const l = await mcp.listTools();
+        const s = trouverCloudflare(l);
+        nom = s ? s.server : null;
+        const a = (l && Array.isArray(l.servers) ? l.servers : []).find((x) => memeConnecteur(x.server, NOM_CONNECTEUR));
+        nomAiCockpit = a ? a.server : null;
+      } catch (e) { nom = null; }
+    }
+    return nom;
+  }
+
+  /** Appel au connecteur ai-cockpit (déclaration de l'adresse du site). Erreur avec le code du serveur. */
+  async function sitePropre(entree) {
+    await connecteur();
+    let r;
+    try { r = await mcp.callTool(nomAiCockpit || NOM_CONNECTEUR, OUTIL_SITE_PROPRE, entree); }
+    catch (e) {
+      const env = e && e.code === 'tool_error' ? enveloppeDepuisResultat(e.result) : null;
+      const err = env && env.erreur;
+      throw Object.assign(new Error((err && err.message) || (e && e.code) || 'inconnue'), { code: err && err.code ? classerRefus(String(err.code), err.message) : (e && e.code) || 'inconnue', detail: (err && err.message) || '' });
+    }
+    const env = enveloppeDepuisResultat(r);
+    if (env && env.erreur) throw Object.assign(new Error(env.erreur.message || env.erreur.code), { code: classerRefus(String(env.erreur.code || 'inconnue'), env.erreur.message), detail: env.erreur.message || '' });
+    return env ? env.donnees : null;
+  }
+
+  async function executer(etape, P) {
+    const serveur = await connecteur();
+    if (!serveur) throw Object.assign(new Error('cloudflare_absent'), { code: 'cloudflare_absent' });
+    const entree = { code: codeEtape(etape, P), ...(etat.compte ? { account_id: etat.compte } : {}) };
+    let r;
+    try { r = await mcp.callTool(serveur, OUTIL_CLOUDFLARE, entree); }
+    catch (e) {
+      const code = e && e.code ? String(e.code) : 'inconnue';
+      const detail = code === 'tool_error' ? String((e && e.message) || '').slice(0, 400) : '';
+      throw Object.assign(new Error(detail || code), { code, detail });
+    }
+    const p = r && r.payload !== undefined ? r.payload : r;
+    // Le résultat est la valeur rendue par l'étape ; une enveloppe `{result}` seule est ouverte.
+    return p && typeof p === 'object' && Object.keys(p).length === 1 && 'result' in p ? p.result : p;
+  }
+
+  return {
+    etat,
+    /** Nom du connecteur Cloudflare trouvé, ou `null`. */
+    connecteur,
+    /** Lecture du compte (rien n'est créé). */
+    async lire(reglages) {
+      const r = await executer(etapeLire, { compte: etat.compte, nom: reglages.nom, nomKv: reglages.nom + '-jetons', nomAcces: 'AI Cockpit · ' + reglages.nom });
+      if (r && r.comptes) { etat.comptes = r.comptes; return etat; }
+      Object.assign(etat, { comptes: null, compte: r.compte, sousDomaine: r.sousDomaine, equipe: r.equipe, kv: r.kv, worker: r.worker, acces: r.acces });
+      // Adresses déjà déclarées à AI Cockpit (lecture seule ; sans réponse, elles seront déclarées de nouveau).
+      try {
+        const d = await sitePropre({ action: 'lister' });
+        const liste = Array.isArray(d) ? d : d && Array.isArray(d.adresses) ? d.adresses : [];
+        etat.declarees = liste.map((x) => (typeof x === 'string' ? x : x && x.adresse)).filter((x) => typeof x === 'string');
+      } catch (e) { etat.declarees = []; }
+      return etat;
+    },
+    choisirCompte(id) { etat.compte = id; etat.comptes = null; },
+    async adresse(sousDomaine) { Object.assign(etat, await executer(etapeAdresse, { compte: etat.compte, sousDomaine })); return etat; },
+    async zeroTrust(reglages) { Object.assign(etat, await executer(etapeZeroTrust, { compte: etat.compte, nom: reglages.nom })); return etat; },
+    async stockage(reglages) { Object.assign(etat, await executer(etapeStockage, { compte: etat.compte, nomKv: reglages.nom + '-jetons' })); return etat; },
+    async proteger(reglages) {
+      const r = await executer(etapeProteger, { compte: etat.compte, nom: reglages.nom, nomAcces: 'AI Cockpit · ' + reglages.nom, worker: etat.worker, acces: etat.acces && etat.acces.id, regles: reglages.regles, domaine: reglages.domaine || null, date: DATE_COMPATIBILITE, provisoire: SOURCE_PROVISOIRE });
+      Object.assign(etat, r, { worker: true });
+      return etat;
+    },
+    /** Prépare l'envoi (garde-fou, taille) sans rien envoyer. */
+    preparer: () => preparerEnvoi(o.source(), { version: o.version }),
+    async envoyer(reglages, envoi) {
+      const r = await executer(etapeEnvoyer, { compte: etat.compte, nom: reglages.nom, kv: etat.kv, equipe: etat.equipe, aud: etat.acces.aud, serveur: SERVEUR_AI_COCKPIT, sousDomaine: etat.sousDomaine, date: DATE_COMPATIBILITE, page: envoi.page, pont: envoi.pont, worker: envoi.worker });
+      etat.adresse = r.adresse;
+      return etat;
+    },
+    /**
+     * Déclare au serveur d'AI Cockpit l'adresse de retour du site (et celle du domaine de l'entreprise, s'il y en a une),
+     * avant le branchement : sans elle, le serveur refuse `/brancher`. Depuis Claude seulement.
+     */
+    async declarer() {
+      for (const a of [etat.adresse, etat.domaine].filter(Boolean)) {
+        const retour = adresseDeRetour(a);
+        if (!etat.declarees.includes(retour)) { await sitePropre({ action: 'declarer', adresse: retour }); etat.declarees.push(retour); }
+      }
+      return etat;
+    },
+    async domaine(reglages) {
+      const r = await executer(etapeDomaine, { compte: etat.compte, nom: reglages.nom, domaine: reglages.domaine });
+      if (r.erreur) throw Object.assign(new Error(r.erreur), { code: r.erreur });
+      etat.domaine = r.domaine;
+      return etat;
+    }
+  };
+}
+return { TAILLE_MAX_ENVOI, OUTIL_CLOUDFLARE, SERVEUR_AI_COCKPIT, OUTIL_SITE_PROPRE, OUTILS_DU_SITE, DATE_COMPATIBILITE, capturerSource, nonCouvertes, compresser, enBase64, nomDeSite, reglesAcces, etapeLire, etapeAdresse, etapeZeroTrust, etapeStockage, etapeProteger, etapeEnvoyer, etapeDomaine, codeEtape, classerRefus, adresseDeRetour, trouverCloudflare, preparerEnvoi, creerPublication };
+})();
+
+/* coquilles/hors-claude/textes.js */
+const m_coquilles_hors_claude_textes = (() => {
+'use strict';
+/**
+ * Textes de la publication du cockpit sur le compte Cloudflare du client (Réglages › Publier en ligne). Vouvoiement,
+ * une idée par phrase, chaque bouton dit l'action. Les textes du site publié lui-même (Brancher, accès réservé, clé
+ * Claude absente) sont dans `worker.js`, qui part seul sur le compte du client.
+ */
+const TX_PUBLICATION = Object.freeze({
+  titre: 'Publier sur votre compte Cloudflare',
+  /** Sur le site publié : où vivent les données (bandeau du cockpit, à la place de « votre compte Claude »). */
+  lieuSite: 'Données gardées sur le site de votre entreprise',
+  intro: 'Votre cockpit, à l’adresse de votre choix, réservé aux personnes de votre entreprise. Il est publié sur votre propre compte Cloudflare, sans passer par AI Cockpit. Les agents y utilisent votre propre clé Claude.',
+  nom: 'Nom du site',
+  nomAide: 'Lettres minuscules, chiffres et tirets. Il fait partie de l’adresse du site.',
+  personnes: 'Personnes autorisées',
+  personnesAide: 'Une adresse par ligne, ou @votre-domaine.fr pour toute l’entreprise. Chacune reçoit un code par e-mail pour entrer.',
+  domaine: 'Adresse de votre entreprise (facultatif)',
+  domaineAide: 'Par exemple cockpit.votre-domaine.fr, si ce domaine est déjà sur votre compte Cloudflare.',
+  verifier: 'Vérifier mon compte Cloudflare',
+  verification: 'Lecture de votre compte Cloudflare…',
+  enCours: 'En cours…',
+  compte: 'Compte Cloudflare',
+  choisirCompte: 'Choisir ce compte',
+  sousDomaine: 'Adresse workers.dev de votre compte',
+  fait: 'Fait',
+  etapes: {
+    adresse: { titre: 'Adresse workers.dev', phrase: 'Crée l’adresse workers.dev de votre compte Cloudflare. Elle ne se change plus ensuite.', bouton: 'Créer l’adresse workers.dev' },
+    zeroTrust: { titre: 'Cloudflare Zero Trust', phrase: 'Active Cloudflare Zero Trust, formule gratuite, et crée l’équipe qui protège le site. Cloudflare vous demande aussi votre accord.', bouton: 'Activer Zero Trust' },
+    stockage: { titre: 'Stockage de la connexion', phrase: 'Crée un espace de stockage sur votre compte. Il garde la connexion du site au serveur d’AI Cockpit, jamais votre clé du plugin.', bouton: 'Créer l’espace de stockage' },
+    proteger: { titre: 'Protection du site', phrase: 'Crée un site provisoire fermé, puis la protection Cloudflare Access réservée aux personnes autorisées.', bouton: 'Créer la protection' },
+    envoyer: { titre: 'Envoi du cockpit', phrase: 'Envoie votre cockpit sur votre compte Cloudflare, tel que vous l’avez modifié, sans vos données. Un envoi plus ancien est remplacé.', bouton: 'Envoyer le cockpit' },
+    domaine: { titre: 'Adresse de votre entreprise', phrase: 'Relie l’adresse de votre entreprise au site.', bouton: 'Relier l’adresse' },
+    declarer: { titre: 'Adresse déclarée à AI Cockpit', phrase: 'Déclare l’adresse du site à AI Cockpit, pour que le site puisse s’y brancher avec la clé du plugin. Trois adresses au plus par entreprise.', bouton: 'Déclarer l’adresse' }
+  },
+  majProtection: 'Mettre à jour les personnes autorisées',
+  publie: (adresse) => `Votre cockpit est publié à l’adresse ${adresse}.`,
+  suite: 'Il reste deux gestes, une seule fois : ouvrez le site, cliquez sur « Se connecter à AI Cockpit » et collez la clé du plugin sur la page d’AI Cockpit ; puis ajoutez votre clé Claude dans Cloudflare, sous le nom ANTHROPIC_API_KEY, pour activer les agents. La commande /ai-business-cockpit:publier-en-ligne vous guide.',
+  ouvrir: 'Ouvrir le site',
+  erreurs: {
+    cloudflare_absent: 'Le connecteur Cloudflare n’est pas encore branché à ce cockpit. Dans une conversation Claude, tapez /ai-business-cockpit:publier-en-ligne : la commande le branche avec vous.',
+    nom: 'Choisissez un nom de site d’au moins trois lettres ou chiffres.',
+    personnes: 'Ajoutez au moins une adresse ou un domaine autorisé.',
+    personnesRefusees: (liste) => `Ces lignes ne sont ni une adresse ni un domaine : ${liste}.`,
+    sousDomaine: 'Choisissez une adresse workers.dev d’au moins trois lettres ou chiffres.',
+    capacite_non_couverte: (liste) => `Publication arrêtée : votre cockpit utilise des fonctions de Claude que le site ne sait pas reproduire (${liste}). Retirez-les du cockpit, ou demandez à AI Cockpit de les ajouter.`,
+    trop_gros: 'Publication arrêtée : le cockpit est trop volumineux pour être envoyé en une fois depuis Claude. Écrivez à AI Cockpit.',
+    source_illisible: 'Publication arrêtée : le cockpit ne parvient pas à relire sa propre page. Rouvrez le cockpit, puis recommencez.',
+    offre_non_eligible: 'AI Cockpit refuse cette adresse : la publication sur votre propre compte est réservée aux offres Propriété et Propriété intégrale. Vérifiez que la clé du plugin activée est bien celle de votre entreprise, ou écrivez à AI Cockpit.',
+    limite_adresses: 'Votre entreprise a déjà déclaré trois adresses de site. Écrivez à AI Cockpit pour en retirer une.',
+    zone_absente: 'Ce domaine n’est pas sur votre compte Cloudflare. Ajoutez-le d’abord dans Cloudflare, ou laissez ce champ vide.',
+    not_in_manifest: 'Ce cockpit n’a pas l’autorisation d’utiliser le connecteur Cloudflare. Tapez /ai-business-cockpit:publier-en-ligne dans Claude pour la lui donner.',
+    approval_required: 'Claude attend votre accord pour utiliser le connecteur Cloudflare. Cliquez de nouveau sur le bouton et acceptez.',
+    needs_reauth: 'Reconnectez le connecteur Cloudflare dans Claude (Paramètres › Connecteurs), puis recommencez.',
+    server_not_connected: 'Le connecteur Cloudflare n’est pas branché dans Claude. Tapez /ai-business-cockpit:publier-en-ligne pour le brancher.',
+    tool_error: 'Cloudflare a refusé cette étape. Le détail est ci-dessous. Corrigez le réglage dans Cloudflare, puis recommencez.',
+    inconnue: 'Cette étape n’a pas abouti. Vérifiez votre compte Cloudflare, puis recommencez : une étape déjà faite n’est pas refaite.'
+  }
+});
+return { TX_PUBLICATION };
+})();
+
+/* coquilles/hors-claude/ui/panneau.js */
+const m_coquilles_hors_claude_ui_panneau = (() => {
+'use strict';
+/**
+ * Réglages › « Publier sur votre compte Cloudflare » (cockpit du plugin, dans Claude). Une étape à la fois : chaque
+ * bouton dit ce qu'il crée sur le compte du client, et son clic vaut accord pour cette seule action. Rien n'est créé à
+ * l'ouverture : la première action est une lecture du compte, sur un clic.
+ * @module hors-claude/ui/panneau
+ */
+const { creer, html, brut } = m_interface_ui_dom;
+const { TX_PUBLICATION: T } = m_coquilles_hors_claude_textes;
+const { nomDeSite, reglesAcces, adresseDeRetour } = m_coquilles_hors_claude_publication;
+
+const MEMOIRE = 'publication-cloudflare';
+
+/**
+ * @param {{publication: ReturnType<import('../publication.js').creerPublication>, memoire?: {lire: Function, garder: Function}, nomEntreprise?: string}} o
+ */
+function creerPanneauPublication(o) {
+  const p = o.publication;
+  const garde = (o.memoire && o.memoire.lire(MEMOIRE)) || {};
+  const el = creer(html`<div class="pn r-liste mp-reglages rg-publier">
+    <div class="r-h"><h2>${T.titre}</h2></div>
+    <div class="rg-sec"><small class="r-s">${T.intro}</small></div>
+    <form class="vt-form rg-sec" data-reglages-publication novalidate>
+      <label><span>${T.nom}</span><input name="nom" maxlength="40" autocomplete="off" aria-describedby="pub-nom"><small id="pub-nom" class="r-s">${T.nomAide}</small></label>
+      <label><span>${T.personnes}</span><textarea name="personnes" rows="3" autocomplete="off" aria-describedby="pub-pers"></textarea><small id="pub-pers" class="r-s">${T.personnesAide}</small></label>
+      <label><span>${T.domaine}</span><input name="domaine" maxlength="120" autocomplete="off" aria-describedby="pub-dom"><small id="pub-dom" class="r-s">${T.domaineAide}</small></label>
+    </form>
+    <div class="rg-sec" data-etapes></div>
+    <div class="pr-pied"><span class="pr-msg" role="status" data-msg-publication></span><button type="button" class="btn p" data-action-publication>${T.verifier}</button></div>
+    <div class="rg-sec" data-detail-publication hidden><small class="r-s" data-detail-texte></small></div>
+  </div>`);
+  const form = el.querySelector('form');
+  const etapes = el.querySelector('[data-etapes]');
+  const msg = el.querySelector('[data-msg-publication]');
+  const bouton = el.querySelector('[data-action-publication]');
+  const detail = el.querySelector('[data-detail-publication]');
+  form.elements.nom.value = garde.nom || nomDeSite(`cockpit ${o.nomEntreprise || ''}`) || 'cockpit';
+  form.elements.personnes.value = garde.personnes || '';
+  form.elements.domaine.value = garde.domaine || '';
+
+  let lu = false;
+  let action = null;
+
+  /** Réglages saisis, vérifiés ; lève une erreur avec un code de `T.erreurs` sinon. */
+  function reglages() {
+    const nom = nomDeSite(form.elements.nom.value);
+    if (!nom) throw Object.assign(new Error('nom'), { code: 'nom' });
+    form.elements.nom.value = nom;
+    const { regles, refusees } = reglesAcces(form.elements.personnes.value);
+    if (refusees.length) throw Object.assign(new Error('personnes'), { code: 'personnesRefusees', liste: refusees.join(', ') });
+    if (!regles.length) throw Object.assign(new Error('personnes'), { code: 'personnes' });
+    const domaine = String(form.elements.domaine.value || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (o.memoire) o.memoire.garder(MEMOIRE, { nom, personnes: form.elements.personnes.value, domaine });
+    return { nom, regles, domaine: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domaine) ? domaine : '' };
+  }
+
+  function texteErreur(e) {
+    const code = e && e.code;
+    const t = T.erreurs[code];
+    if (typeof t === 'function') return t(e.liste || [...(e.capacites || []), ...(e.connecteurs || [])].join(', '));
+    return t || T.erreurs.inconnue;
+  }
+
+  /** Toutes les adresses du site sont déclarées à AI Cockpit. */
+  const declare = (e) => [e.adresse, e.domaine].filter(Boolean).every((a) => e.declarees.includes(adresseDeRetour(a)));
+
+  /** L'étape à faire maintenant, d'après ce que la lecture du compte a trouvé. */
+  function prochaine(r) {
+    const e = p.etat;
+    if (e.comptes) return 'compte';
+    if (!e.sousDomaine) return 'adresse';
+    if (!e.equipe) return 'zeroTrust';
+    if (!e.kv) return 'stockage';
+    if (!e.acces) return 'proteger';
+    if (!e.adresse) return 'envoyer';
+    if (r.domaine && !e.domaine) return 'domaine';
+    if (!declare(e)) return 'declarer';
+    return 'fin';
+  }
+
+  function dessiner() {
+    if (!lu) { etapes.innerHTML = ''; bouton.textContent = T.verifier; action = 'lire'; bouton.hidden = false; return; }
+    let r = { domaine: '' };
+    try { r = reglages(); } catch (e) { /* le message vient au clic */ }
+    action = prochaine(r);
+    const e = p.etat;
+    const faites = [
+      ['adresse', Boolean(e.sousDomaine)], ['zeroTrust', Boolean(e.equipe)], ['stockage', Boolean(e.kv)], ['proteger', Boolean(e.acces)], ['envoyer', Boolean(e.adresse)],
+      ...(r.domaine ? [['domaine', Boolean(e.domaine)]] : []),
+      ['declarer', Boolean(e.adresse) && declare(e)]
+    ];
+    const liste = faites.map(([k, ok]) => html`<li${brut(k === action ? ' aria-current="step"' : '')}><strong>${T.etapes[k].titre}</strong> · ${ok ? T.fait : k === action ? T.etapes[k].phrase : ''}</li>`).join('');
+    let extra = '';
+    if (action === 'compte') extra = html`<label><span>${T.compte}</span><select data-compte>${brut(e.comptes.map((c) => html`<option value="${c.id}">${c.nom}</option>`).join(''))}</select></label>`;
+    if (action === 'adresse') extra = html`<label><span>${T.sousDomaine}</span><input data-sous-domaine maxlength="40" autocomplete="off" value="${nomDeSite(r.nom) || ''}"></label>`;
+    if (action === 'fin') {
+      const adresse = e.domaine || e.adresse;
+      extra = html`<p class="r-s" data-publie>${T.publie(adresse)}</p><p class="r-s">${T.suite}</p><p><a class="btn sm" href="${adresse}/brancher" target="_blank" rel="noopener noreferrer">${T.ouvrir}</a> <button type="button" class="lk" data-maj-protection>${T.majProtection}</button></p>`;
+    }
+    etapes.innerHTML = `<ol class="rg-l">${liste}</ol>${extra}`;
+    bouton.hidden = action === 'fin';
+    bouton.textContent = action === 'compte' ? T.choisirCompte : action === 'fin' ? '' : T.etapes[action].bouton;
+    const maj = etapes.querySelector('[data-maj-protection]');
+    if (maj) maj.onclick = () => lancer('proteger');
+  }
+
+  async function lancer(quoi) {
+    msg.textContent = '';
+    msg.classList.remove('ok');
+    detail.hidden = true;
+    let r;
+    try { r = reglages(); } catch (e) { msg.textContent = texteErreur(e); return; }
+    bouton.disabled = true;
+    const libelle = bouton.textContent;
+    bouton.textContent = quoi === 'lire' ? T.verification : T.enCours;
+    try {
+      if (quoi === 'lire') {
+        if (!(await p.connecteur())) throw Object.assign(new Error('cloudflare_absent'), { code: 'cloudflare_absent' });
+        await p.lire(r);
+        lu = true;
+      } else if (quoi === 'compte') {
+        p.choisirCompte(etapes.querySelector('[data-compte]').value);
+        await p.lire(r);
+      } else if (quoi === 'adresse') {
+        const s = nomDeSite(etapes.querySelector('[data-sous-domaine]').value);
+        if (!s) throw Object.assign(new Error('sousDomaine'), { code: 'sousDomaine' });
+        await p.adresse(s);
+      } else if (quoi === 'envoyer') {
+        const envoi = await p.preparer();
+        if (envoi.erreur) throw Object.assign(new Error(envoi.erreur), { code: envoi.erreur, capacites: envoi.capacites, connecteurs: envoi.connecteurs });
+        await p.envoyer(r, envoi);
+      } else {
+        await p[quoi](r);
+      }
+      msg.textContent = quoi === 'lire' || quoi === 'compte' ? '' : T.fait;
+      msg.classList.add('ok');
+    } catch (e) {
+      msg.textContent = texteErreur(e);
+      if (e && e.detail) { detail.hidden = false; detail.querySelector('[data-detail-texte]').textContent = e.detail; }
+    } finally {
+      bouton.disabled = false;
+      bouton.textContent = libelle;
+      dessiner();
+    }
+  }
+
+  bouton.onclick = () => lancer(action);
+  dessiner();
+  return { element: el, actualiser: dessiner };
+}
+return { creerPanneauPublication };
+})();
+
 /* coquilles/claude/app.js */
 const m_coquilles_claude_app = (() => {
 'use strict';
 /**
  * Artefact « AI Cockpit » (Entreprises) : point d'entrée du fichier publié. Démarre seul dans `<div id="app-entreprises">`.
  * Tout le code vit dans `src/` ; ce fichier ne fait que lancer le produit (mode réel, données du client).
+ * La source de la page est relue ici, pendant la première exécution du script (`document.currentScript`), pour la
+ * publication sur le compte Cloudflare du client (Réglages). Sur le site ainsi publié (pont `coquilles/hors-claude/`),
+ * le panneau de publication n'apparaît pas.
  * @module entreprises/app
  */
 const { lancer } = m_coquilles_claude_src_app;
+const { MAQUETTE } = m_coquilles_claude_src_version;
+const { capturerSource, creerPublication } = m_coquilles_hors_claude_publication;
+const { creerPanneauPublication } = m_coquilles_hors_claude_ui_panneau;
+const { TX_PUBLICATION } = m_coquilles_hors_claude_textes;
 
-lancer(document.getElementById('app-entreprises'));
+const SUR_LE_SITE = Boolean(globalThis.__AI_COCKPIT_SITE__);
+const SOURCE = SUR_LE_SITE ? null : capturerSource();
+
+lancer(document.getElementById('app-entreprises'), SUR_LE_SITE ? { lieu: TX_PUBLICATION.lieuSite } : SOURCE ? {
+  publication: (c) => creerPanneauPublication({
+    publication: creerPublication({ source: () => SOURCE, version: MAQUETTE.version }),
+    memoire: c.memoire,
+    nomEntreprise: c.etat.donnees.vous && c.etat.donnees.vous.nom
+  })
+} : {});
 return {  };
 })();
 })();
