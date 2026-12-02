@@ -2,6 +2,13 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.32.1 · 2 décembre 2026
+
+- Guide d'installation : le fichier à télécharger s'appelle `ai-business-cockpit.plugin` (avec son manifeste et son connecteur ; les fichiers 1.31.0 et 1.32.0 publiés sans eux ne déclaraient pas le connecteur).
+
+- Cockpit embarqué réassemblé  : carnet commun et résumé plus robustes (voir `coquilles/claude/CHANGEMENTS.md`). Aucun changement visible.
+- Cockpit embarqué réassemblé  : « Masquer » de la boîte de l'agent fonctionne dans Claude (il ne faisait rien, faute de stockage du navigateur dans l'artefact) et cache tous les messages ; espace autour de « Aucune actualité pour l'instant. » (voir `coquilles/claude/CHANGEMENTS.md`).
+
 ## 1.32.0 · 2 décembre 2026
 
 - Nouvelle compétence `publier-en-ligne` (`/ai-business-cockpit:publier-en-ligne`) : guide d'un client en Propriété qui publie son cockpit modifié sur son propre compte Cloudflare (compte, connecteur Cloudflare ajouté à la déclaration de l'artefact sans le republier, publication depuis Réglages, branchement du site avec la clé du plugin sur la page d'AI Cockpit, clé d'API Claude posée comme secret du Worker). Aucune clé dans la conversation. `README.md` et `INSTALLATION.md` (section 7 ter).

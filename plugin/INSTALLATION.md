@@ -24,7 +24,7 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 
 3. Vérifiez avec Claude Code, à la racine de ce dépôt : `claude plugin validate ./plugin` doit finir par « Validation passed ».
 4. À chaque nouvelle version publiée par la conversation principale, recopiez le dossier `plugin/` et `marketplace.json`. Ne publiez jamais un fichier sous un numéro déjà publié.
-5. Fichier à télécharger : à la racine du dépôt public, `ai-cockpit.plugin`, une archive zip du contenu du dossier `plugin/` (`cd plugin && zip -qr -X ../ai-cockpit.plugin . -x "*.DS_Store"`), refaite à chaque version.
+5. Fichier à télécharger : à la racine du dépôt public, `ai-business-cockpit.plugin`, une archive zip du contenu du dossier `plugin/` (`cd plugin && zip -qr -X ../ai-business-cockpit.plugin . -x "*.DS_Store"`), refaite à chaque version.
 
 ## 3. Retirer une ancienne version
 
@@ -37,7 +37,7 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 
 ## 4. Installer le plugin
 
-**Par téléchargement (le plus simple)** : téléchargez https://github.com/mamadoufalilou2/ai-cockpit-plugin/raw/main/ai-cockpit.plugin, puis **Customize** › **Plugins** › **Add** › **Upload plugin** et choisissez ce fichier. Un plugin installé par fichier ne se met pas à jour tout seul : à chaque nouvelle version, réinstallez le nouveau fichier.
+**Par téléchargement (le plus simple)** : téléchargez https://github.com/mamadoufalilou2/ai-cockpit-plugin/raw/main/ai-business-cockpit.plugin, puis **Customize** › **Plugins** › **Add** › **Upload plugin** et choisissez ce fichier. Un plugin installé par fichier ne se met pas à jour tout seul : à chaque nouvelle version, réinstallez le nouveau fichier.
 
 **Par la marketplace (mises à jour automatiques)** :
 
