@@ -1,4 +1,4 @@
-# Installer AI Cockpit dans Claude · mode d'emploi
+# Installer AI Business Cockpit dans Claude · mode d'emploi
 
 Pour le fondateur, qui installe le plugin comme un client, et pour les clients. Mis à jour le 1er décembre 2026 (copie en ligne du cockpit, décision 122 ; numéro du plugin fixé par la conversation principale).
 
@@ -28,9 +28,9 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 
 ## 3. Retirer une ancienne version
 
-À faire si un plugin AI Cockpit est déjà installé (par exemple une version d'essai).
+À faire si un plugin AI Cockpit est déjà installé (par exemple une version d'essai). Le plugin s'appelle désormais « ai-business-cockpit » (AI Business Cockpit) : un ancien plugin « ai-cockpit » est un autre plugin pour Claude, qui ne se met pas à jour vers le nouveau nom. Retirez-le avant d'installer le nouveau, pour ne pas avoir deux plugins qui déclarent le même connecteur « ai-cockpit ». Les commandes deviennent `/ai-business-cockpit:…` ; le connecteur, lui, garde son nom « ai-cockpit », et les cockpits déjà installés n'ont rien à changer.
 
-1. Dans Claude : menu **Customize** (barre de gauche) › onglet **Plugins** : retirez le plugin AI Cockpit.
+1. Dans Claude : menu **Customize** (barre de gauche) › onglet **Plugins** : retirez l'ancien plugin (« ai-cockpit » ou « AI Cockpit »).
 2. Dans la même page, retirez sa marketplace : menu « … » de la marketplace › **Remove**.
 3. Paramètres › Connecteurs : si un connecteur AI Cockpit a été ajouté à la main autrefois et que vous n'utilisez plus d'ancien cockpit, retirez-le, pour ne pas avoir deux connecteurs qui font la même chose.
 4. Un ancien artefact « AI Cockpit » garde ses données. Téléchargez d'abord sa copie (« Réglages », « Copie de sécurité », « Télécharger une copie ») si vous voulez la reprendre dans le nouveau.
@@ -42,7 +42,7 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 **Par la marketplace (mises à jour automatiques)** :
 
 1. **Customize** › **Plugins** › **Add** › **Add marketplace** › « Add from a repository » : saisissez `mamadoufalilou2/ai-cockpit-plugin` (le dépôt public de la section 2).
-2. **Customize** › **Plugins** › **Discover** : choisissez « ai-cockpit », puis **Add**.
+2. **Customize** › **Plugins** › **Discover** : choisissez « ai-business-cockpit » (AI Business Cockpit), puis **Add**.
 
 ## 5. Vérifier le connecteur
 
@@ -55,9 +55,18 @@ Claude ajoute un plugin depuis une « marketplace » : un dépôt GitHub qui con
 
 ## 6. Installer le cockpit
 
-1. Dans la même conversation, tapez `/ai-cockpit:installer-cockpit`.
+1. Dans la même conversation, tapez `/ai-business-cockpit:installer-cockpit`.
 2. Claude vérifie le connecteur (sans l'attendre s'il est lent), vérifie l'empreinte du fichier, puis publie l'artefact « AI Cockpit » avec ses capacités.
 3. Si Claude répond qu'il ne peut pas installer le cockpit depuis cette conversation : vérifiez la section 1 (ordinateur ou web, exécution de code), puis recommencez dans une nouvelle conversation.
+
+### Un second cockpit dans le même compte Claude (une autre entreprise)
+
+Par exemple un cockpit par client suivi, chacun avec sa clé du plugin.
+
+1. Tapez de nouveau `/ai-business-cockpit:installer-cockpit` et dites clairement que vous voulez un **second cockpit pour une autre entreprise**, avec son nom (par exemple « Client B »).
+2. Claude publie un **nouvel** artefact, avec un titre distinct, par exemple « AI Cockpit · Client B ». Le premier cockpit n'est ni remplacé ni modifié : chaque artefact a son propre espace privé, et les données des deux ne se mélangent pas.
+3. Chaque cockpit reste relié à l'entreprise avec laquelle il s'est synchronisé la première fois. Changez la clé du connecteur (section 5) selon le cockpit que vous ouvrez : si la clé active est celle de l'autre entreprise, le cockpit le dit en haut de la page et dans Réglages (« Ce cockpit est celui de … La clé active est celle de … : rien n'est synchronisé. ») et ne synchronise rien, dans un sens ni dans l'autre ; il garde et affiche ses propres données. Dès que sa clé revient, la synchronisation reprend, modifications en attente comprises.
+4. Un cockpit neuf se relie à l'entreprise de la clé active lors de sa première synchronisation : activez la bonne clé avant de l'ouvrir la première fois.
 
 ## 7. Ouvrir le cockpit
 
@@ -74,7 +83,8 @@ Dites au client, à l'installation : « Vos données sont aussi gardées sur les
 4. Sans clé activée : le cockpit s'ouvre, dans le compte Claude seulement, mais les données d'AI Cockpit ne s'affichent pas (serveur 1.44.0) ; le premier écran « Activez votre clé du plugin » dit comment faire, et la page Réglages dit que la copie en ligne n'est pas active. La copie démarre à l'ouverture suivante, une fois la clé activée.
 5. L'historique des conversations avec l'agent reste dans le compte Claude : il n'est pas copié.
 6. Pour l'e-mail du lundi : le réglage des destinataires apparaît dans Réglages quand la copie en ligne est active.
-7. Un cockpit installé avant le plugin 1.27.0 n'a pas cette copie : réinstallez-le (`/ai-cockpit:installer-cockpit`) après avoir téléchargé sa copie de sécurité.
+7. Un cockpit installé avant le plugin 1.27.0 n'a pas cette copie : réinstallez-le (`/ai-business-cockpit:installer-cockpit`) après avoir téléchargé sa copie de sécurité.
+8. Le cockpit reste relié à l'entreprise de sa première synchronisation. Avec la clé d'une autre entreprise, rien n'est synchronisé et un bandeau le dit (voir « Un second cockpit », section 6).
 
 ## 8. Contrôles
 

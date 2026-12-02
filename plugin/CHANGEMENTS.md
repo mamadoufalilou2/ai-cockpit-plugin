@@ -2,6 +2,13 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.31.0 · 2 décembre 2026
+
+- Demande du fondateur : le plugin s’appelle « AI Business Cockpit ». Identifiant `ai-business-cockpit` (plugin et marketplace) ; les commandes deviennent `/ai-business-cockpit:installer-cockpit`, `/ai-business-cockpit:analyser-un-marche`, etc. (compétences, README, INSTALLATION, administration et tests). Un plugin installé sous l’ancien nom « ai-cockpit » est un autre plugin pour Claude : le retirer avant d’installer le nouveau (`INSTALLATION.md`, section 3). Inchangés : le connecteur « ai-cockpit » (`.mcp.json`, cockpit), l’artefact « AI Cockpit », le fichier `ai-cockpit-<version>.html`, le fichier téléchargeable `ai-cockpit.plugin` et le dépôt public.
+- Description du plugin et de la marketplace corrigée (décision 122) : les données sont dans le compte Claude du client, avec une copie sur les serveurs européens d’AI Cockpit dès que la clé est activée.
+- `installer-cockpit` et `INSTALLATION.md` : second cockpit dans le même compte Claude pour une autre entreprise (nouvel artefact, titre distinct « AI Cockpit · Client B », le premier n’est pas touché). Chaque cockpit reste relié à l’entreprise de sa première synchronisation.
+- Cockpit embarqué réassemblé : clé d’une autre entreprise que celle du cockpit, rien n’est synchronisé (voir `coquilles/claude/CHANGEMENTS.md`).
+
 ## 1.30.0
 
 - Cockpit embarqué réassemblé : « Agent économies » (au lieu d’« Agent achats ») sur Optimisation des coûts, nouveau récit de l’achat groupé, agent d’analyse sur Derniers avis (voir `coquilles/claude/CHANGEMENTS.md`).

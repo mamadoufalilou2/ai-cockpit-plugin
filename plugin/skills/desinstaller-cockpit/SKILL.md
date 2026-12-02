@@ -5,7 +5,7 @@ description: Désinstalle AI Cockpit du compte Claude du client, après l'averti
 
 # Désinstaller AI Cockpit
 
-Entrée unique : `/ai-cockpit:desinstaller-cockpit`. Désinstaller, c'est **supprimer l'artefact « AI Cockpit »** du compte Claude du client. Ses données vivent uniquement dans l'espace privé de cet artefact : elles disparaissent avec lui, **définitivement**. AI Cockpit ne les a jamais reçues et ne peut pas les rendre.
+Entrée unique : `/ai-business-cockpit:desinstaller-cockpit`. Désinstaller, c'est **supprimer l'artefact « AI Cockpit »** du compte Claude du client. Ses données vivent uniquement dans l'espace privé de cet artefact : elles disparaissent avec lui, **définitivement**. AI Cockpit ne les a jamais reçues et ne peut pas les rendre.
 
 ## Étapes
 
@@ -30,7 +30,7 @@ Entrée unique : `/ai-cockpit:desinstaller-cockpit`. Désinstaller, c'est **supp
 5. **Supprimez l'artefact « AI Cockpit »**, celui-là seulement. Claude vous demandera peut-être encore de confirmer : c'est normal, la suppression est définitive.
 
 6. **Dites ce qui disparaît et ce qui reste, en quelques phrases :**
-   - **Disparu** : le cockpit et toutes ses données. S'il réinstalle avec `/ai-cockpit:installer-cockpit`, il repart d'un cockpit neuf, au tout début de l'accueil (« Votre société »), sans aucune de ses anciennes données, sauf s'il remet sa copie (« Importer une copie de sécurité » au premier lancement, ou Réglages › Copie de sécurité, « Importer une copie »).
+   - **Disparu** : le cockpit et toutes ses données. S'il réinstalle avec `/ai-business-cockpit:installer-cockpit`, il repart d'un cockpit neuf, au tout début de l'accueil (« Votre société »), sans aucune de ses anciennes données, sauf s'il remet sa copie (« Importer une copie de sécurité » au premier lancement, ou Réglages › Copie de sécurité, « Importer une copie »).
    - **Le plugin** reste installé : le client peut le retirer lui-même dans les réglages des plugins de Claude (vous ne pouvez pas le faire à sa place).
    - **Copie en ligne** (seulement si la clé du plugin était activée, voir l'étape 2) : elle reste dans l'espace de son entreprise, sur les serveurs européens d'AI Cockpit ; il la retrouve sur le site, ou dans un cockpit réinstallé avec sa clé. Il peut demander sa suppression à AI Cockpit.
    - **Chez AI Cockpit** : les demandes déjà envoyées (devis, négociations groupées et rappels demandés depuis la page « Optimisation des coûts »), avec le nom et le contact donnés, restent jusqu'à leur traitement puis sont effacées automatiquement au bout de 360 jours ; il peut demander leur effacement plus tôt à AI Cockpit. Le compteur anonyme des ouvertures ne garde aucune donnée sur lui (ni nom, ni SIREN, ni adresse).

@@ -1,11 +1,11 @@
 ---
 name: installer-cockpit
-description: Installe AI Cockpit dans le compte Claude du client (entreprises suivies, marchés publics, actualités, optimisation des coûts). Crée l'artefact à partir du fichier HTML embarqué, à l'identique, avec ses capacités (stockage privé, connecteur AI Cockpit, Claude du compte, téléchargement), puis guide le client vers le premier lancement. Demande Claude sur ordinateur ou sur le web, avec l'exécution de code et la publication d'artefacts. À utiliser quand le client tape /installer-cockpit (ou /ai-cockpit:installer-cockpit), ou demande à installer, réinstaller ou ouvrir son AI Cockpit.
+description: Installe AI Cockpit dans le compte Claude du client (entreprises suivies, marchés publics, actualités, optimisation des coûts). Crée l'artefact à partir du fichier HTML embarqué, à l'identique, avec ses capacités (stockage privé, connecteur AI Cockpit, Claude du compte, téléchargement), puis guide le client vers le premier lancement. Demande Claude sur ordinateur ou sur le web, avec l'exécution de code et la publication d'artefacts. À utiliser quand le client tape /installer-cockpit (ou /ai-business-cockpit:installer-cockpit), ou demande à installer, réinstaller ou ouvrir son AI Cockpit.
 ---
 
 # Installer AI Cockpit
 
-C'est la seule entrée d'installation de ce plugin : `/ai-cockpit:installer-cockpit`. AI Cockpit est **un seul artefact par client**, pour la France, en français. Il réunit :
+C'est la seule entrée d'installation de ce plugin : `/ai-business-cockpit:installer-cockpit`. AI Cockpit est **un seul artefact par entreprise cliente**, pour la France, en français (un second cockpit dans le même compte Claude est possible pour une autre entreprise, voir l'étape 1). Il réunit :
 - **Entreprises suivies** : vue d'ensemble, concurrents, clients, prospects, fournisseurs, partenaires, actions, fiches d'entreprise (registre des entreprises, BODACC, comptes publiés, marchés gagnés, résultats BOAMP) ;
 - **Marchés publics** : derniers avis (d'après les recherches enregistrées), recherche, recherches enregistrées, marchés suivis, marchés attribués (qui gagne quoi, « Analyser » un acheteur) ;
 - **Actualités** : le brief de la semaine sur les entreprises suivies ;
@@ -22,7 +22,7 @@ L'installation publie un fichier d'environ 1 Mo, par son chemin, comme artefact 
 
 S'il manque l'un des trois, ne tentez rien d'autre : ne recopiez pas le fichier, ne publiez pas une version réduite. Dites simplement au client :
 
-> « Je ne peux pas installer votre cockpit depuis cette conversation. Ouvrez Claude sur votre ordinateur ou sur le web, vérifiez que l'exécution de code est activée (Paramètres › Capacités), puis tapez de nouveau /ai-cockpit:installer-cockpit. Si cela ne marche toujours pas, AI Cockpit fait la mise en service avec vous. »
+> « Je ne peux pas installer votre cockpit depuis cette conversation. Ouvrez Claude sur votre ordinateur ou sur le web, vérifiez que l'exécution de code est activée (Paramètres › Capacités), puis tapez de nouveau /ai-business-cockpit:installer-cockpit. Si cela ne marche toujours pas, AI Cockpit fait la mise en service avec vous. »
 
 Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. Votre rôle : la publier comme artefact dans le compte du client, **sans en changer un seul caractère**, puis l'accompagner vers le premier lancement.
 
@@ -30,13 +30,15 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 
 | Fichier | Rôle |
 |---|---|
-| `assets/ai-cockpit-1.30.0.html` | Le cockpit. Aucune donnée de client. |
-| `assets/ai-cockpit-1.30.0.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
+| `assets/ai-cockpit-1.31.0.html` | Le cockpit. Aucune donnée de client. |
+| `assets/ai-cockpit-1.31.0.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
 | `assets/capacites.json` | Les capacités à déclarer, avec le nom du connecteur (« ai-cockpit ») et la liste exacte de ses outils utilisés par le cockpit. |
 
 ## Étapes
 
 1. **Ne créez pas de doublon.** Si le client a déjà un artefact « AI Cockpit », ouvrez-le plutôt que d'en créer un autre : ses données vivent dans ce premier artefact. Ne le remplacez pas de vous-même : il peut l'avoir modifié.
+
+   **Second cockpit, pour une autre entreprise.** Seulement si le client le demande clairement (par exemple un cockpit par client qu'il suit, chacun avec sa propre clé du plugin) : publiez un **nouvel** artefact (une nouvelle publication, jamais une nouvelle version du premier : le premier et ses données restent intacts), avec un titre distinct qui nomme l'entreprise, par exemple « AI Cockpit · Client B ». Chaque artefact a son propre espace privé : les données des deux cockpits ne se mélangent pas. Dites-lui que chaque cockpit reste relié à l'entreprise de sa première synchronisation : quand la clé active du connecteur est celle de l'autre entreprise, ce cockpit le dit en haut de la page et ne synchronise rien jusqu'au retour de sa clé.
 
 2. **Vérifiez le connecteur, sans attendre.** Appelez une fois `aicockpit_info_v1`. S'il répond, tout va bien. S'il ne répond pas tout de suite, ou répond une erreur, **continuez l'installation sans attendre ni réessayer** : le cockpit explique lui-même, à son premier lancement, comment brancher le connecteur. Le connecteur créé par le plugin s'appelle « ai-cockpit » ; s'il faut l'ajouter à la main, il porte ce nom exact (voir le `README.md` du plugin).
 
@@ -46,7 +48,7 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 
 4. **Publiez l'artefact à l'identique :**
    - contenu : le fichier HTML **verbatim**, publié directement à partir de son chemin dans `assets/` (jamais retapé). Ne reformatez rien, ne traduisez rien, n'ajoutez ni exemple ni donnée ;
-   - titre : « AI Cockpit » ;
+   - titre : « AI Cockpit » (pour un second cockpit : « AI Cockpit · » suivi du nom de l'entreprise, voir l'étape 1) ;
    - capacités : celles de `assets/capacites.json`, telles quelles (pour une nouvelle page : publier, puis déclarer les capacités) :
      - `db` et `user` : toutes les données du cockpit vont dans l'**espace privé** de la personne, dans son compte Claude. Personne d'autre ne les voit, même si l'artefact est partagé ;
      - `mcp` : le connecteur « ai-cockpit » et la liste exacte de ses outils (dont la copie en ligne du cockpit, voir l'étape 5) ;
@@ -68,7 +70,7 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 - Installez le fichier à l'identique. Si le client demande une modification du cockpit, dites en une phrase qu'elle peut empêcher l'import de ses copies de sécurité de fonctionner, et attendez son accord.
 - Après l'installation, montrez au client « Télécharger une copie » (Réglages › Copie de sécurité) : sans clé du plugin activée, ses données n'existent que dans ce cockpit. Le cockpit rappelle la copie en orange après 30 jours, en rouge après 60.
 - N'appelez jamais vous-même `aicockpit_espace_v1` ni `aicockpit_espace_ecrire_v1` : ils sont réservés au cockpit, qui garde lui-même sa copie en ligne.
-- Pour supprimer le cockpit, une seule entrée : `/ai-cockpit:desinstaller-cockpit` (avertissement « toutes les données seront perdues » et confirmation écrite). Ne supprimez jamais un cockpit depuis cette compétence.
-- Ne proposez ni commande `/mon-point`, ni tâche planifiée. Seule exception : le suivi d'une demande de devis, proposé par `/ai-cockpit:demande-devis`.
+- Pour supprimer le cockpit, une seule entrée : `/ai-business-cockpit:desinstaller-cockpit` (avertissement « toutes les données seront perdues » et confirmation écrite). Ne supprimez jamais un cockpit depuis cette compétence.
+- Ne proposez ni commande `/mon-point`, ni tâche planifiée. Seule exception : le suivi d'une demande de devis, proposé par `/ai-business-cockpit:demande-devis`.
 - Ton : vouvoiement, français simple, encourageant mais honnête. Pas d'emoji.
 - N'installez jamais une version modifiée ou réduite à la place du fichier.

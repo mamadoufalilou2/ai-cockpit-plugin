@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.30.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.31.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -894,7 +894,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.30.0', date: '2026-11-30' };
+const MAQUETTE = { nom: 'entreprises', version: '1.31.0', date: '2026-12-02' };
 return { MAQUETTE };
 })();
 
@@ -2432,7 +2432,12 @@ function textesMarches(ia) {
       enLigne: {
         active: `Vos données sont aussi gardées sur les serveurs européens d’AI Cockpit (Cloudflare), pour la veille de la semaine, l’e-mail du lundi et pour retrouver votre cockpit sur le site si vous quittez ${ia}.`,
         sansCle: `La copie en ligne de votre cockpit n’est pas active. Avec la clé du plugin activée dans ${ia}, vos données sont aussi gardées sur les serveurs européens d’AI Cockpit, pour la veille de la semaine et l’e-mail du lundi.`,
-        horsLigne: `La copie en ligne n’a pas pu être mise à jour. Le cockpit réessaie seul ; vos données restent gardées dans votre compte ${ia}.`
+        horsLigne: `La copie en ligne n’a pas pu être mise à jour. Le cockpit réessaie seul ; vos données restent gardées dans votre compte ${ia}.`,
+        // Clé du connecteur d'une autre entreprise que celle du cockpit : rien n'est synchronisé (bandeau et Réglages).
+        autreCle: (cockpit, cle) => {
+          const c = cockpit || 'une autre entreprise';
+          return `Ce cockpit est celui de ${c}. La clé active est celle de ${cle || 'une autre entreprise'} : rien n’est synchronisé. Rebranchez la clé de ${c} pour reprendre la synchronisation.`;
+        }
       },
       erreurs: {
         nom: 'Écrivez le nom de votre société.',
@@ -4116,9 +4121,14 @@ const m_acces_espace_stockage_synchro = (() => {
  * - À l'ouverture : le serveur est lu, puis réuni avec la copie locale. Chaque part se réunit à trois versions
  *   (`fusion.js`) : la dernière version reçue du serveur (gardée dans le compte, document à part), celle du cockpit et
  *   celle du serveur. Ce qui a changé de chaque côté est gardé ; rien n'est écrasé en silence.
- * - Premier branchement (aucune version commune : nouvelle installation, passage Abonnement → Propriété, ou clé d'une
- *   autre entreprise), ou un des deux côtés vide : ce que le serveur garde l'emporte et la copie locale le complète
- *   (`completer`), comme au premier lancement du site. Un serveur vide ne vide jamais la copie locale, et inversement.
+ * - Premier branchement (aucune version commune : nouvelle installation, passage Abonnement → Propriété), ou un des
+ *   deux côtés vide : ce que le serveur garde l'emporte et la copie locale le complète (`completer`), comme au premier
+ *   lancement du site. Un serveur vide ne vide jamais la copie locale, et inversement. Le cockpit est alors RELIÉ à cette
+ *   entreprise : son identifiant est gardé dans le document de synchronisation.
+ * - Clé d'une AUTRE entreprise que celle du cockpit (plusieurs cockpits dans un même compte Claude, un par client, et
+ *   la clé du connecteur changée selon le client) : rien n'est synchronisé, dans un sens ni dans l'autre. Le cockpit
+ *   garde et affiche ses propres données ; `synchro().autreCle` le dit (bandeau en haut et Réglages). Les modifications
+ *   restent en attente et partent dès que la clé de l'entreprise du cockpit revient.
  * - À chaque enregistrement : écrit d'abord dans le compte, puis envoie au serveur les parts changées, avec la version
  *   connue de chacune (`_versions`). Conflit (une part a changé entre-temps : un collègue sur le site, la veille du
  *   dimanche) : le cockpit relit, réunit et renvoie ; l'écran reçoit les données réunies (`quandFusion`). Serveur qui ne
@@ -4152,6 +4162,10 @@ const ATTENTE_DEPASSEE = Symbol('attente');
 const copie = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const texte = (v) => JSON.stringify(v);
 const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+/** Nom de la société d'une donnée du cockpit (« Votre société »), ou `null`. */
+const nomDe = (d) => { const n = objet(d) && objet(d.vous) && d.vous.nom; return typeof n === 'string' && n.trim() ? n.trim() : null; };
+/** La clé active est celle d'une autre entreprise que celle du cockpit : rien n'est synchronisé. */
+const AUTRE_CLE = 'autre_cle';
 
 /** Parts synchronisées d'une donnée du cockpit (sans les clés gardées en local seulement). */
 function partsDe(d) {
@@ -4196,8 +4210,20 @@ function creerStockageSynchro(opt) {
   /** État gardé : `{ entreprise, versions, base, enAttente }`, ou `null` avant le premier branchement. */
   let suivi = null;
   let suiviLu = false;
-  /** « inconnu » (pas encore essayé), « active », « sans-cle » (refusée par le serveur), « hors-ligne » (pas de réponse). */
+  /**
+   * « inconnu » (pas encore essayé), « active », « sans-cle » (refusée par le serveur), « hors-ligne » (pas de réponse),
+   * « autre-cle » (la clé active est celle d'une autre entreprise que celle du cockpit).
+   */
   let statut = 'inconnu';
+  /** Clé d'une autre entreprise : `{ cockpit, cle }`, noms des deux entreprises (ou `null` si inconnus). */
+  let autreCle = null;
+  const veilleurs = new Set();
+  function changerStatut(x, autre = null) {
+    const avant = texte([statut, autreCle]);
+    statut = x;
+    autreCle = x === 'autre-cle' ? autre : null;
+    if (texte([statut, autreCle]) !== avant) for (const f of veilleurs) { try { f(); } catch (e) { /* l'écran ne casse pas la synchro */ } }
+  }
   /** Dernières données du cockpit qui attendent leur envoi, ou `null`. */
   let aEnvoyer = null;
   let minuterie = null;
@@ -4218,6 +4244,7 @@ function creerStockageSynchro(opt) {
   /** Classe une erreur du connecteur : refus (sans clé), conflit, ou pas de réponse. */
   function classer(e) {
     const code = String((e && e.code) || '');
+    if (code === AUTRE_CLE) return 'autre-cle';
     if (code === 'conflit') return 'conflit';
     if (CODES_SANS_CLE.has(code)) return 'sans-cle';
     return 'hors-ligne';
@@ -4248,8 +4275,13 @@ function creerStockageSynchro(opt) {
     for (let essai = 1; essai <= ESSAIS_CONFLIT; essai += 1) {
       const lu = await lireServeur();
       const s = await lireSuivi();
-      // Clé d'une autre entreprise : aucune version commune, c'est un premier branchement.
-      const base = s && s.entreprise === lu.entreprise ? s.base : null;
+      // Clé d'une AUTRE entreprise que celle du cockpit : rien n'est réuni ni envoyé (les données des deux entreprises
+      // ne se mélangent jamais) ; les modifications restent en attente jusqu'au retour de la bonne clé.
+      if (s && s.entreprise && s.entreprise !== lu.entreprise) {
+        const e = Object.assign(new Error('clé d’une autre entreprise'), { code: AUTRE_CLE, cockpit: nomDe(locale) || nomDe(s.base), cle: nomDe(lu.parts) });
+        throw e;
+      }
+      const base = s ? s.base : null;
       const reunies = reunir(locale, lu.parts, base);
       const voulues = partsDe(reunies);
       const parts = {};
@@ -4269,7 +4301,7 @@ function creerStockageSynchro(opt) {
         }
       }
       await garderSuivi({ entreprise: lu.entreprise, versions: versionsDe(etatServeur), base: copie(gardees), enAttente: false });
-      statut = 'active';
+      changerStatut('active');
       // Rien des deux côtés : c'est un premier lancement.
       if (locale === null && Object.keys(reunies).length === 0) return null;
       if (texte(reunies) !== texte(locale)) await local.ecrire(reunies);
@@ -4294,6 +4326,8 @@ function creerStockageSynchro(opt) {
     const s = await lireSuivi();
     // Jamais branché, ou copie en ligne refusée : rien ne part (le cockpit marche en local, comme avant).
     if (!s || statut === 'sans-cle') return;
+    // Clé d'une autre entreprise : rien ne part ; la modification attend le retour de la clé du cockpit.
+    if (statut === 'autre-cle') { await noterEnAttente(); relancerPlusTard(); return; }
     const mien = partsDe(d);
     if (Object.keys(mien).length === 0) return; // une copie locale vide ne vide jamais le serveur
     const parts = {};
@@ -4306,20 +4340,23 @@ function creerStockageSynchro(opt) {
       const exclues = new Set(r.refusees.map((x) => x && x.part));
       for (const [k, v] of Object.entries(parts)) { if (exclues.has(k)) continue; if (v === null) delete base[k]; else base[k] = copie(v); }
       await garderSuivi({ entreprise: s.entreprise, versions: versionsDe(r.etat), base, enAttente: false });
-      statut = 'active';
+      changerStatut('active');
     } catch (e) {
       const c = classer(e);
-      if (c === 'sans-cle') { statut = 'sans-cle'; return; }
+      // Refus du serveur (sans clé, ou clé d'une autre entreprise : l'identifiant envoyé ne correspond pas) : la
+      // modification reste en attente, et la prochaine lecture dit pourquoi.
+      if (c === 'sans-cle') { changerStatut('sans-cle'); await noterEnAttente(); return; }
       if (c === 'conflit') {
         try {
           const reunies = await synchroniser(d);
           if (texte(reunies) !== texte(d)) for (const f of fusions) { try { f(copie(reunies)); } catch (x) { /* l'écran ne casse pas l'envoi */ } }
           return;
         } catch (x) {
-          if (classer(x) === 'sans-cle') { statut = 'sans-cle'; return; }
+          if (classer(x) === 'sans-cle') { changerStatut('sans-cle'); await noterEnAttente(); return; }
+          if (classer(x) === 'autre-cle') { changerStatut('autre-cle', { cockpit: x.cockpit, cle: x.cle }); await noterEnAttente(); relancerPlusTard(); return; }
         }
       }
-      statut = 'hors-ligne';
+      changerStatut('hors-ligne');
       await noterEnAttente();
       relancerPlusTard();
     }
@@ -4344,7 +4381,9 @@ function creerStockageSynchro(opt) {
      * Où en est la copie en ligne, pour les Réglages : `etat` vaut « active », « sans-cle » (pas de clé active sur cette
      * connexion), « hors-ligne » (le serveur n'a pas répondu) ou « inconnu » ; `aEnvoyer` : une modification attend.
      */
-    synchro: () => ({ etat: statut, branche: Boolean(suivi), aEnvoyer: Boolean(suivi && suivi.enAttente) || aEnvoyer !== null }),
+    synchro: () => ({ etat: statut, branche: Boolean(suivi), aEnvoyer: Boolean(suivi && suivi.enAttente) || aEnvoyer !== null, autreCle: autreCle ? { ...autreCle } : null }),
+    /** Prévient l'écran quand l'état de la copie en ligne change (par exemple : clé d'une autre entreprise, puis retour). */
+    quandSynchro(f) { veilleurs.add(f); return () => veilleurs.delete(f); },
     /** Lit la copie locale, puis la réunit avec le serveur (si la copie en ligne est active). */
     async lire() {
       await local.pret;
@@ -4358,9 +4397,9 @@ function creerStockageSynchro(opt) {
           return await synchroniser(locale);
         } catch (e) {
           const c = classer(e);
-          statut = c === 'sans-cle' ? 'sans-cle' : 'hors-ligne';
+          changerStatut(c === 'sans-cle' || c === 'autre-cle' ? c : 'hors-ligne', c === 'autre-cle' ? { cockpit: e.cockpit, cle: e.cle } : null);
           await lireSuivi();
-          if (statut === 'hors-ligne' && suivi && suivi.enAttente) relancerPlusTard();
+          if (statut !== 'sans-cle' && suivi && suivi.enAttente) relancerPlusTard();
           return locale;
         }
       });
@@ -4394,8 +4433,9 @@ function creerStockageSynchro(opt) {
         const locale = await local.lire();
         if (!locale) return false;
         try { await synchroniser(locale); return true; } catch (e) {
-          statut = classer(e) === 'sans-cle' ? 'sans-cle' : 'hors-ligne';
-          if (statut === 'hors-ligne') relancerPlusTard();
+          const c = classer(e);
+          changerStatut(c === 'sans-cle' || c === 'autre-cle' ? c : 'hors-ligne', c === 'autre-cle' ? { cockpit: e.cockpit, cle: e.cle } : null);
+          if (statut !== 'sans-cle') relancerPlusTard();
           return false;
         }
       });
@@ -13150,6 +13190,7 @@ function creerCoquille(o) {
 
   const el = creer(html`<div class="radar">
     <div class="choix" data-bandeau><strong>${tx.artefact.titre}</strong><span class="note" data-lieu></span></div>
+    <div class="nudge2" role="status" data-autre-cle hidden></div>
     <div class="app"><aside id="menu-gauche">
       <div class="ws"><span class="wsnom">${d().vous.nom}</span><img class="wslogo" alt="${d().vous.nom}" hidden><span class="ch">⌄</span></div>
       <div class="wsact"><label class="lk"><span data-logo-libelle>${M.ajouterLogo}</span><input type="file" accept="${FORMATS_LOGO.join(',')}" hidden></label><button type="button" class="lk" data-logo-retirer hidden>${M.retirerLogo}</button></div>
@@ -13285,7 +13326,14 @@ function creerCoquille(o) {
     z.classList.toggle('ko', Boolean(echec));
   }
 
-  return { element: el, pages: el.querySelector('[data-pages]'), situer, actualiser: majComptes, lieu, alerteCopie };
+  /** Cockpit du plugin : bandeau « clé d'une autre entreprise, rien n'est synchronisé » ; `null` le cache. */
+  function autreCle(texte) {
+    const z = el.querySelector('[data-autre-cle]');
+    z.hidden = !texte;
+    z.textContent = texte || '';
+  }
+
+  return { element: el, pages: el.querySelector('[data-pages]'), situer, actualiser: majComptes, lieu, alerteCopie, autreCle };
 }
 return { creerCoquille };
 })();
@@ -13946,7 +13994,8 @@ function creerPageReglages(c) {
     if (!c.synchro) return;
     const s = c.synchro();
     const z = el.querySelector('[data-en-ligne]');
-    z.textContent = s.etat === 'active' ? G.enLigne.active : s.surServeur ? G.enLigne.horsLigne : G.enLigne.sansCle;
+    z.textContent = s.etat === 'autre-cle' ? G.enLigne.autreCle(s.autreCle && s.autreCle.cockpit, s.autreCle && s.autreCle.cle)
+      : s.etat === 'active' ? G.enLigne.active : s.surServeur ? G.enLigne.horsLigne : G.enLigne.sansCle;
     el.querySelector('[data-email-lundi]').hidden = !s.surServeur;
     const av = el.querySelector('[data-avertissement-en-ligne]');
     if (av) av.hidden = !s.surServeur;
@@ -19146,6 +19195,18 @@ async function demarrer(racine, donnees, opt = {}) {
 
   // Mode réel : chaque changement est gardé dans le compte du client (jamais sur la page d'essai des tests).
   let vider = async () => {};
+  // Cockpit du plugin : clé du connecteur d'une autre entreprise que celle du cockpit, rien n'est synchronisé. Le
+  // bandeau du haut le dit, et Réglages aussi ; il disparaît au retour de la bonne clé.
+  if (opt.synchro) {
+    const majCle = () => {
+      const s = opt.synchro();
+      coquille.autreCle(s.etat === 'autre-cle' ? tx.reglages.enLigne.autreCle(s.autreCle && s.autreCle.cockpit, s.autreCle && s.autreCle.cle) : null);
+      const reglages = pages.get(ROUTE_REGLAGES);
+      if (reglages) reglages.actualiser();
+    };
+    majCle();
+    if (opt.quandSynchro) { const arreter = opt.quandSynchro(majCle); fin.signal.addEventListener('abort', arreter); }
+  }
   if (mode === 'reel' && opt.enregistrer) {
     coquille.lieu(opt.lieu || '');
     const majRappel = () => coquille.alerteCopie(rappelCopie(etat.donnees, etat.donnees.aujourdhui));
@@ -19242,6 +19303,7 @@ async function lancer(racine, opt = {}) {
       lieu: opt.lieu || (stockage.duCompte() ? tx.lieu.compte : tx.lieu.navigateur),
       raisonEchec: typeof stockage.raisonEchec === 'function' ? () => stockage.raisonEchec() : null,
       synchro: typeof stockage.synchro === 'function' ? () => ({ ...stockage.synchro(), surServeur: Boolean(stockage.surServeur) }) : null,
+      quandSynchro: typeof stockage.quandSynchro === 'function' ? (f) => stockage.quandSynchro(f) : null,
       copie: {
         importer: (texte) => { const c = lireCopie(texte, jour(), courant && courant.etat ? courant.etat.donnees : null); if (!c) return false; garderEtOuvrir(c.donnees); return true; },
         effacer: async () => { await stockage.effacer(); ouvrirDepart(); }

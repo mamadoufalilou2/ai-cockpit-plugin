@@ -1,9 +1,9 @@
 {
-  "name": "ai-cockpit",
-  "version": "1.30.0",
-  "description": "AI Cockpit : un cockpit pour votre entreprise. Entreprises suivies (concurrents, clients, prospects, fournisseurs, partenaires), marchés publics (derniers avis, marchés suivis, qui gagne quoi), actualités de la semaine et optimisation des frais généraux. Données réelles uniquement ; vos données restent dans l'espace privé de votre compte Claude.",
+  "name": "ai-business-cockpit",
+  "version": "1.31.0",
+  "description": "AI Business Cockpit : un cockpit pour votre entreprise. Entreprises suivies (concurrents, clients, prospects, fournisseurs, partenaires), marchés publics (derniers avis, marchés suivis, qui gagne quoi), actualités de la semaine et optimisation des frais généraux. Données réelles uniquement ; vos données sont dans votre compte Claude, avec une copie sur les serveurs européens d'AI Cockpit dès que la clé du plugin est activée.",
   "author": {
-    "name": "AI Cockpit"
+    "name": "AI Business Cockpit"
   },
   "license": "LicenseRef-AI-Cockpit",
   "keywords": [

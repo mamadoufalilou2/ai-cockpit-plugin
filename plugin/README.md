@@ -1,13 +1,21 @@
-# AI Cockpit (plugin Claude)
+# AI Business Cockpit (plugin Claude)
 
-Version 1.30.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
+Identifiant du plugin : `ai-business-cockpit` (commandes `/ai-business-cockpit:…`). Le connecteur garde son nom « ai-cockpit », et le cockpit installé s'appelle toujours « AI Cockpit ».
+
+Version 1.31.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
 
 Pas à pas pour installer, vérifier et réinstaller : `INSTALLATION.md`.
+
+Dans Claude Code (2.1.275 ou plus récent), en une ligne :
+
+```
+/plugin install ai-business-cockpit --marketplace mamadoufalilou2/ai-cockpit-plugin
+```
 
 ## Prérequis
 
 - **Compte Claude payant** (Pro, Max, Team ou Enterprise) : les plugins ne sont pas proposés au niveau gratuit.
-- **Claude sur ordinateur (application) ou sur le web.** L'installation du cockpit (`/ai-cockpit:installer-cockpit`) publie un fichier d'environ 1 Mo comme artefact : elle demande **l'exécution de code activée** (Paramètres › Capacités) et **la publication d'artefacts avec capacités**. Sans cela, la compétence le dit au client et s'arrête, sans rien installer.
+- **Claude sur ordinateur (application) ou sur le web.** L'installation du cockpit (`/ai-business-cockpit:installer-cockpit`) publie un fichier d'environ 1 Mo comme artefact : elle demande **l'exécution de code activée** (Paramètres › Capacités) et **la publication d'artefacts avec capacités**. Sans cela, la compétence le dit au client et s'arrête, sans rien installer.
 
 ## Le connecteur
 
@@ -21,14 +29,14 @@ Le plugin crée le connecteur **« ai-cockpit »** (clé de `.mcp.json`), à l'a
 |---|---|
 | `.claude-plugin/plugin.json` | Nom, version (la même que le cockpit embarqué), licence |
 | `.mcp.json` | Connecteur « ai-cockpit » (serveur des données, des demandes de service et de la copie en ligne du cockpit) |
-| `skills/installer-cockpit/` | `/ai-cockpit:installer-cockpit` : publie le cockpit comme artefact dans le compte du client |
+| `skills/installer-cockpit/` | `/ai-business-cockpit:installer-cockpit` : publie le cockpit comme artefact dans le compte du client |
 | `skills/installer-cockpit/assets/` | Le fichier du cockpit, son empreinte SHA-256 et `capacites.json` |
-| `skills/desinstaller-cockpit/` | `/ai-cockpit:desinstaller-cockpit` : supprime le cockpit, après l'avertissement « toutes les données seront perdues » et une confirmation écrite |
+| `skills/desinstaller-cockpit/` | `/ai-business-cockpit:desinstaller-cockpit` : supprime le cockpit, après l'avertissement « toutes les données seront perdues » et une confirmation écrite |
 | `skills/agent-ai-cockpit/` | Règles de l'agent : données réelles, une offre par carte, accord avant toute demande |
-| `skills/economies/`, `skills/comparateur/`, `skills/demande-devis/` | `/ai-cockpit:economies`, `/ai-cockpit:comparateur`, `/ai-cockpit:demande-devis` : dans toute conversation, Claude interroge d'abord le connecteur, suit une méthode fixe et n'envoie une demande qu'avec l'accord du client |
-| `skills/trouver-mes-concurrents/` | `/ai-cockpit:trouver-mes-concurrents` : recherche en ligne hors du cockpit, chaque entreprise vérifiée au registre, liste à ajouter page « Concurrents » |
+| `skills/economies/`, `skills/comparateur/`, `skills/demande-devis/` | `/ai-business-cockpit:economies`, `/ai-business-cockpit:comparateur`, `/ai-business-cockpit:demande-devis` : dans toute conversation, Claude interroge d'abord le connecteur, suit une méthode fixe et n'envoie une demande qu'avec l'accord du client |
+| `skills/trouver-mes-concurrents/` | `/ai-business-cockpit:trouver-mes-concurrents` : recherche en ligne hors du cockpit, chaque entreprise vérifiée au registre, liste à ajouter page « Concurrents » |
 | `skills/memoire-technique/`, `skills/verification-mensuelle/` | Mémoire technique et vérification mensuelle des marchés publics |
-| `skills/analyser-un-marche`, `skills/go-no-go` | `/ai-cockpit:analyser-un-marche` et `/ai-cockpit:go-no-go` (grille rendue dans la conversation) |
+| `skills/analyser-un-marche`, `skills/go-no-go` | `/ai-business-cockpit:analyser-un-marche` et `/ai-business-cockpit:go-no-go` (grille rendue dans la conversation) |
 
 ## Règles
 
