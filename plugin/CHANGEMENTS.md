@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.33.0 · 2 décembre 2026
+
+- Cockpit embarqué réassemblé : trente sites de marché au plus dans Réglages › Brief de la semaine (aide « Trente au plus. »). Le bouton « Demander à l’IA de trouver des sites » n’apparaît pas dans Claude : `sample` du compte Claude n’offre pas de recherche web à la page, et la règle P1 exige des sites venus de pages réellement trouvées. À trancher par la conversation principale (par exemple une compétence du plugin qui cherche dans la conversation, comme `trouver-mes-concurrents`).
+
 ## 1.32.1 · 2 décembre 2026
 
 - Guide d'installation : le fichier à télécharger s'appelle `ai-business-cockpit.plugin` (avec son manifeste et son connecteur ; les fichiers 1.31.0 et 1.32.0 publiés sans eux ne déclaraient pas le connecteur).

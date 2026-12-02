@@ -2,7 +2,7 @@
 
 Identifiant du plugin : `ai-business-cockpit` (commandes `/ai-business-cockpit:…`). Le connecteur garde son nom « ai-cockpit », et le cockpit installé s'appelle toujours « AI Cockpit ».
 
-Version 1.32.1 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
+Version 1.33.0 (la version fait foi dans `.claude-plugin/plugin.json`, qui est toujours celle du cockpit embarqué) · marché France, en français · un seul cockpit par client : entreprises suivies (Vue d’ensemble, Concurrents, Clients, Prospects, Fournisseurs, Partenaires, Actions), Marchés publics, Actualités et Optimisation des coûts. Données réelles ; les données du client restent dans son compte Claude, avec une copie dans l'espace de son entreprise sur les serveurs européens d'AI Cockpit quand la clé du plugin est activée (décision 122).
 
 Pas à pas pour installer, vérifier et réinstaller : `INSTALLATION.md`.
 
