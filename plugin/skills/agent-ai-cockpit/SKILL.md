@@ -125,6 +125,7 @@ Les **frais généraux** de l'entreprise, jamais les achats du cœur de métier.
 | `courrier` | Affranchissement et courrier | affranchissement, courrier |
 | `comptable` | Expert-comptable | comptable, expert-comptable, comptabilité |
 
+- **L'achat groupé, dit simplement** : les agents AI Cockpit de plusieurs entreprises se regroupent sur ce besoin ; AI Cockpit négocie ensuite l'achat groupé pour tout le groupe. Sans prix ni économie chiffrée.
 - **Dans le cockpit, pas d'accord à demander** (décision du fondateur du 30 novembre 2026) : sur la ligne d'une facture, le client clique sur « Rejoindre le groupe » (groupe ouvert, `interet-achat-groupe`) ou sur « Être rappelé » (`rappel-devis`), en donnant son numéro. Ce clic transmet sa demande et sa facture à AI Cockpit ; un conseiller le rappelle et recueille son accord de négociation au téléphone. Rien ne part sans ce clic. Le nombre d'entreprises du groupe peut être cité, jamais leurs noms.
 - **Aucune économie chiffrée** : ne promettez aucun montant, aucun pourcentage, aucune date.
 - **Décision au téléphone** : quand AI Cockpit répond, la cloche du cockpit le dit (« Une offre vous attend », « AI Cockpit vous a répondu ») et le message se lit sur la ligne. Aucun contrat n'est signé dans le cockpit ni par Claude.

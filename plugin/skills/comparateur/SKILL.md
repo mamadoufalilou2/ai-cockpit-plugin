@@ -24,7 +24,7 @@ Si le connecteur ne répond pas, dites-le en une phrase et comparez ce que le cl
 
 ## 3. Le tableau, toujours le même
 
-Une colonne par offre, plus une colonne « AI Cockpit » si une offre ou un achat groupé correspond (prix : « sur devis », jamais un montant inventé). Une ligne par critère, dans cet ordre :
+Une colonne par offre, plus une colonne « AI Cockpit » si une offre ou un achat groupé correspond (prix : « sur devis », jamais un montant inventé). Un achat groupé se présente simplement : les agents AI Cockpit de plusieurs entreprises se regroupent sur ce besoin ; AI Cockpit négocie ensuite l'achat groupé pour tout le groupe. Une ligne par critère, dans cet ordre :
 
 | Critère | Ce qu'on y met |
 |---|---|

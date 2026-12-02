@@ -6,7 +6,7 @@ Pour l'installer, suivez le guide : [plugin/INSTALLATION.md](plugin/INSTALLATION
 
 ## Installation par téléchargement (le plus simple)
 
-1. Téléchargez le fichier : [ai-cockpit.plugin](https://github.com/mamadoufalilou2/ai-cockpit-plugin/raw/main/ai-cockpit.plugin) (version 1.29.0).
+1. Téléchargez le fichier : [ai-cockpit.plugin](https://github.com/mamadoufalilou2/ai-cockpit-plugin/raw/main/ai-cockpit.plugin) (version 1.30.0).
 2. Dans Claude (ordinateur ou web) : **Personnaliser › Plugins › Ajouter › Upload plugin**, puis choisissez le fichier téléchargé.
 3. Dans une nouvelle conversation, tapez `/ai-cockpit:installer-cockpit`.
 

@@ -2,6 +2,11 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.30.0
+
+- Cockpit embarqué réassemblé : « Agent économies » (au lieu d’« Agent achats ») sur Optimisation des coûts, nouveau récit de l’achat groupé, agent d’analyse sur Derniers avis (voir `coquilles/claude/CHANGEMENTS.md`).
+- Compétences `economies`, `comparateur`, `demande-devis` et `agent-ai-cockpit` : l’achat groupé se présente simplement, « les agents AI Cockpit de plusieurs entreprises se regroupent sur ce besoin ; AI Cockpit négocie ensuite l’achat groupé pour tout le groupe », sans prix ni économie chiffrée. Parcours inchangé (« Rejoindre le groupe » ou « Être rappelé », accord au téléphone).
+
 ## 1.29.0
 
 - Cockpit embarqué réassemblé : agents, étapes 2 et 3 (décision 126). Cinq agents, chacun avec sa couleur, son bandeau et sa conversation ; carnet commun relu par chaque agent ; passage de relais par une carte « Continuer avec l’agent … » ; l’Agent central confie des tâches aux agents spécialisés, qui préparent des propositions que le client valide d’un clic. Les conversations restent dans le compte Claude du client (jamais copiées sur le serveur). Voir `coquilles/claude/CHANGEMENTS.md`.
