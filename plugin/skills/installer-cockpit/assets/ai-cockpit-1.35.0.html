@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.34.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.35.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -423,39 +423,59 @@ button{font:inherit;cursor:pointer}
 @keyframes betoile{0%{transform:rotate(0)}100%{transform:rotate(90deg)}}
 @keyframes etoile-q{0%{transform:rotate(0)}30%,100%{transform:rotate(360deg)}}
 .radar .pr{padding:0;margin:0}
-.radar .pr-tete{display:flex;align-items:center;gap:14px;padding:12px 16px}
-.radar .pr-tete span{font-size:13px;color:var(--t2)}
-.radar .pr-corps{border-top:1px solid var(--bd2)}
 .radar .pr-res{border-top:1px solid var(--bd2)}
-.radar .pr-champs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:14px 16px}
-.radar .pr-c{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
-.radar .pr-c>span{font-weight:600;font-size:12.5px;color:var(--t2)}
-.radar .pr-c small{font-size:12px;color:var(--t3)}
-.radar .pr-c input:not([type]),.radar .pr-c select{font:inherit;font-size:13px;border:1px solid var(--bd);border-radius:8px;padding:7px 10px;background:#fff;color:var(--tx);outline:none;width:100%;box-sizing:border-box}
-.radar .pr-c input:not([type]):focus,.radar .pr-c select:focus{border-color:var(--acc)}
-.radar .pr-c input:disabled{background:var(--bg);color:var(--t3)}
-.radar .pr-l{display:flex;align-items:center;gap:7px;cursor:pointer}
 .radar .pr-pied{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:10px 16px;border-top:1px solid var(--bd2)}
 .radar .pr-msg{font-size:12.5px;color:var(--rouge)}
 .radar .pr-res ul{list-style:none;margin:0;padding:0}
 .radar .pr-res li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--bd2)}
 .radar .pr-res li:first-child{border-top:0}
-.radar .pr-e{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.radar .pr-e b{font-weight:600;font-size:14px}
-.radar .pr-e span{font-size:12.5px;color:var(--t2)}
 .radar .pr-vide{color:var(--t3);justify-content:center}
-/* Page Prospects (3 décembre 2026) : lien « ✦ Demander à l'IA » à droite du bouton, premier filtre « Nom ou SIREN »,
-   recherche en ligne avec les mots du patron sous la réponse de l'Agent commercial. */
-.radar .pr-tete .pr-acc{flex:none;white-space:nowrap}
-.radar .pr-ia{flex:none;white-space:nowrap;margin-left:-4px;color:var(--acc)}
-.radar .pr-nom{padding:14px 16px 0}
-.radar .pr-nom-c{max-width:640px}
-.radar .pr-enl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:6px}
-.radar .pr-enl-m{margin:0}
-.radar .pr-enl-m:empty{display:none}
-.radar .pr-enl-c .cpt{width:100%}
-.radar .pr-enl-c .rg-l{margin:6px 0}
-@media (max-width:600px){.radar .pr-tete{flex-wrap:wrap;row-gap:8px}.radar .pr-tete>span:last-child{flex-basis:100%}}
+/* Page Prospects (3 décembre 2026, maquette validée) : filtres toujours visibles en deux groupes, titre du groupe à
+   gauche (au-dessus sur téléphone) ; une seule liste, colonne « Trouvée par » ; accueil de l'Agent commercial. */
+.radar .dc-g{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 14px;padding:12px 16px 4px;border-top:1px solid var(--bd2)}
+.radar .r-h+.dc-g{border-top:0}
+.radar .dc-g[hidden]{display:none}
+.radar .dc-gt{display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.radar .dc-gt b{font-size:13px;font-weight:600}
+.radar .dc-gt small{font-size:11.5px;color:var(--t3);line-height:1.35}
+.radar .dc-l1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.4fr);gap:12px;align-items:start}
+.radar .dc-l1.dc-i{grid-template-columns:minmax(0,1fr)}
+.radar .dc .mp-ligne{padding:10px 0 8px;gap:12px 18px}
+.radar .dc .mp-ligne[hidden]{display:none}
+.radar .dc .mp-ligne .fchips{padding:0;border:0}
+.radar .dc .mp-champ>input{min-height:34px;box-sizing:border-box}
+.radar .dc-plus-b{align-self:center;margin-top:16px;font-size:12.5px}
+.radar .dc-mots{max-width:640px}
+.radar .dc-limite{margin:2px 0 8px}
+.radar .dc-off .dc-l1{opacity:.55}
+.radar .dc-t .dc-e{white-space:normal;min-width:240px}
+.radar .dc-t .dc-e b{font-weight:600}
+.radar .dc-t .dc-act{white-space:normal;min-width:120px;max-width:240px;font-size:12.5px}
+.radar .dc-codes .mp-mot{max-width:100%}
+.radar .dc-codes .mp-mot-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radar .dc-t .dc-e .r-s{display:block}
+.radar .dc-t .dc-pq{color:var(--t2);font-size:12px;margin-top:2px;max-width:560px}
+.radar .dc-t .pr-st:empty{display:none}
+.radar .dc-t .mp-act{display:inline-flex;align-items:center;gap:10px}
+.radar .dc-t .pr-choix td{padding:0 9px 10px;white-space:normal}
+.radar .dc-encours td,.radar .dc-net td{text-align:left}
+.radar .dc-encours .cet{font-size:13px}
+.radar .dc-encours .r-s{display:block;margin:2px 0 0 22px}
+.radar .pr-res .r-h .r-an{font-size:12px}
+.radar .pr .mp-arrive{animation-fill-mode:both}
+@media (max-width:900px){
+  .radar .dc-g{grid-template-columns:minmax(0,1fr);gap:8px}
+  .radar .dc-gt{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+}
+@media (max-width:600px){
+  .radar .dc-l1{grid-template-columns:minmax(0,1fr)}
+  .radar .dc-plus-b{margin-top:0;align-self:flex-start}
+  .radar .dc .mp-ligne>.mp-champ{flex:1 1 100%}
+  .radar .dc .mp-ligne select{width:100%}
+  .radar .dc-t .dc-e{min-width:0}
+  .radar .dc-encours .r-s{margin-left:0}
+  .radar .defile table.dc-t td[colspan]{grid-column:1/-1}
+}
 .radar .vt-zone{display:flex;flex-direction:column;gap:12px}
 .radar .vt-p{padding:0;margin:0}
 .radar .vt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;padding:14px 16px;border-bottom:1px solid var(--bd2);background:#fcfcfd}
@@ -703,7 +723,6 @@ button{font:inherit;cursor:pointer}
 @media (max-width:1100px){
   .radar .app{grid-template-columns:204px minmax(0,1fr)}
   .radar main{padding:16px 16px 40px}
-  .radar .pr-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Tablette en portrait et téléphone : le menu s'ouvre par-dessus la page */
@@ -737,7 +756,6 @@ button{font:inherit;cursor:pointer}
   .radar main{padding:12px 10px 32px;gap:12px}
   .radar .clb.hero{padding:14px 14px 12px}
   .radar .clsug .chip{white-space:normal;text-align:left}
-  .radar .pr-champs{grid-template-columns:minmax(0,1fr)}
   .radar .ac-form{grid-template-columns:minmax(0,1fr)}
   .radar .r-f input,.radar .pos-f input{width:100%}
   .radar .r-f select,.radar .pos-f select{flex:1 1 140px}
@@ -889,7 +907,7 @@ button{font:inherit;cursor:pointer}
 .radar .br-nav{display:flex;gap:12px;padding:10px 20px;border-top:1px solid var(--bd2)}
 .radar .br-nav[hidden]{display:none}
 .radar .br-nav [data-vers="suivant"]{margin-left:auto}
-/* Prospection par mots-clés (recherche en ligne). */
+/* Recherche de prospects : le repère « Rempli par l'agent » passe à la ligne si besoin. */
 .radar .pr-form .r-h{flex-wrap:wrap}
 /* Menu : « Optimisation des coûts » mise en avant (variante B « bon plan », fondateur, 29 novembre) : fond ambre, pièce € dorée qui se balance toutes les 8 s, à tout moment. */
 .radar .nv.nv-mis{background:#fef3c7;color:#92400e;font-weight:500;box-shadow:inset 0 0 0 1px #fcd34d}
@@ -908,7 +926,7 @@ button{font:inherit;cursor:pointer}
 
 /* Rôle lecteur (décision 087) : il voit seulement. Toutes les commandes d'écriture sont masquées ; les champs qui portent
    aussi une information (étape d'un marché, alertes) restent lisibles mais ne se changent pas. */
-.radar.lecture-seule :is([data-nouvelle],[data-retirer],[data-suivre],[data-ajouter-nom],[data-ajouter-coches],[data-ecarter],[data-ajouter],.r-aj,[data-supprimer],[data-demande],[data-partager],[data-partager-sujet],[data-facture],[data-encours],[data-planifier],[data-planifier-vente],[data-modifier],[data-modifier-vente],[data-fait],[data-fait-vente],[data-favori],[data-deplacer],[data-plus],[data-ignorer],[data-remettre],[data-enregistrer],[data-ajouter-mot],[data-exclure-mot],[data-retirer-site],[data-retirer-destinataire],[data-copie-importer],[data-copie-effacer],[data-copie-telecharger],[data-telecharger-copie],[data-choisir],[data-chercher-registre],[data-joindre],.rg-aj,.note-form,.wsact,.clf,.clsug,.cprop .cpa,.mp-reglages > form .pr-pied,.rg-copie,.pr-acc){display:none!important}
+.radar.lecture-seule :is([data-nouvelle],[data-retirer],[data-suivre],[data-ajouter-nom],[data-ajouter-net],[data-ecarter],[data-ecarter-net],[data-ajouter],.r-aj,[data-supprimer],[data-demande],[data-partager],[data-partager-sujet],[data-facture],[data-encours],[data-planifier],[data-planifier-vente],[data-modifier],[data-modifier-vente],[data-fait],[data-fait-vente],[data-favori],[data-deplacer],[data-plus],[data-ignorer],[data-remettre],[data-enregistrer],[data-ajouter-mot],[data-exclure-mot],[data-retirer-site],[data-retirer-destinataire],[data-copie-importer],[data-copie-effacer],[data-copie-telecharger],[data-telecharger-copie],[data-choisir],[data-chercher-registre],[data-joindre],.rg-aj,.note-form,.wsact,.clf,.clsug,.cprop .cpa,.mp-reglages > form .pr-pied,.rg-copie){display:none!important}
 .radar.lecture-seule :is(.mp-etape,[data-alerte],.mp-reglages input,.mp-reglages select){pointer-events:none}
 .radar.lecture-seule .mp-etape{appearance:none;-webkit-appearance:none;border-color:transparent;background:none}
 .radar .rg-lecteur{margin:0;padding:12px 16px;font-size:13.5px;color:var(--t2)}
@@ -924,7 +942,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.34.0', date: '2026-12-03' };
+const MAQUETTE = { nom: 'entreprises', version: '1.35.0', date: '2026-12-03' };
 return { MAQUETTE };
 })();
 
@@ -1810,22 +1828,29 @@ function textesProspection() {
   return {
     /** Onglet « Prospection » de la page Prospects. */
     prospection: {
-      /** Bouton qui ouvre la recherche (fermée à l'ouverture de l'onglet), sa ligne d'aide, et son libellé une fois ouverte. */
-      accordeon: 'Chercher de nouveaux prospects',
-      accordeonAide: 'Dans le registre des entreprises, d’après votre client idéal. Pour chercher par mots-clés, demandez-le à l’IA en haut de la page.',
-      fermer: 'Fermer la recherche',
-      /** Lien « ✦ Demander à l'IA » à droite du bouton : il ouvre l'Agent commercial en haut de la page. */
-      demanderIA: 'Demander à l’IA',
-      demanderIATitre: 'Ouvre l’Agent commercial en haut de la page : il remplit les filtres pour vous',
-      /** Texte du champ de l'agent, une fois ouvert par ce lien. */
-      champAgent: 'Décrivez les entreprises que vous cherchez',
       /** Phrase de l'Agent commercial sous son nom, sur la page Prospects. */
-      phraseAgent: 'Il remplit les filtres de votre recherche de prospects, vous la lancez',
-      titre: 'Votre client idéal',
+      phraseAgent: 'Il trouve vos futurs clients et suit vos ventes',
+      /** Accueil de l'agent sur l'onglet Prospection (boîte ouverte), texte de son champ et exemples cliquables. */
+      accueil: 'Je vous aide à trouver de nouveaux clients et à suivre vos ventes. Pour chercher, décrivez qui vous cherchez : métier, zone, taille. Je cherche dans le registre des entreprises et sur internet.',
+      /** Accueil sans recherche sur internet pour la page (plugin, site propre : décision 130). */
+      accueilSansInternet: 'Je vous aide à trouver de nouveaux clients et à suivre vos ventes. Pour chercher, décrivez qui vous cherchez : métier, zone, taille. Je cherche dans le registre des entreprises.',
+      champAgent: 'Décrivez qui vous cherchez : métier, zone, taille',
+      exemples: ['Agences immobilières dans le Rhône', 'PME de la chimie en Auvergne-Rhône-Alpes', 'Artisans du bâtiment de moins de 10 salariés en Isère'],
+      titre: 'Votre recherche',
+      /** Les deux groupes de filtres, toujours visibles : titre à gauche (au-dessus sur téléphone), courte phrase dessous. */
+      groupeRegistre: 'Registre des entreprises',
+      groupeRegistreAide: 'Entreprises actives, par code d’activité',
+      groupeInternet: 'Internet',
+      groupeInternetAide: 'Pages trouvées en ligne, chaque entreprise vérifiée au registre',
+      motsInternet: 'Mots-clés pour internet',
+      motsInvite: 'Tapez un mot, puis Entrée',
+      plusDeFiltres: 'Plus de filtres ▾',
+      moinsDeFiltres: 'Plus de filtres ▴',
+      plusDeFiltresTitre: 'Commune, chiffre d’affaires, forme juridique',
       /** Premier filtre : rempli, la recherche se fait par nom dans le registre ; vide, les autres filtres s'appliquent. */
       nom: 'Nom ou SIREN',
       nomExemple: 'Par exemple : Boulangerie Martin',
-      nomAide: 'Rempli, la recherche se fait par nom. Vide, les filtres ci-dessous s’appliquent.',
+      nomAide: 'Rempli, la recherche au registre se fait par nom ou SIREN, sans les autres filtres du registre.',
       nomCourt: 'Indiquez au moins 2 caractères du nom, ou le SIREN.',
       nomSansConnecteur: 'La recherche par nom demande le connecteur AI Cockpit.',
       nomErreur: 'La recherche n’a pas abouti. Réessayez dans un instant.',
@@ -1837,7 +1862,7 @@ function textesProspection() {
       rempli: {
         marque: '✦ Rempli par l’agent',
         fort: '✓ Filtres remplis ci-dessous',
-        suite: (c) => ` : ${c}. Vérifiez-les, puis cliquez sur Chercher des prospects.`,
+        suite: (c) => ` : ${c}. Vérifiez-les, puis cliquez sur Chercher.`,
         nom: 'nom ou SIREN',
         codes: (n) => `${n} ${n > 1 ? 'codes d’activité' : 'code d’activité'}`,
         france: 'France entière',
@@ -1847,29 +1872,34 @@ function textesProspection() {
         commune: 'commune',
         ca: 'chiffre d’affaires',
         forme: 'forme juridique',
+        mots: (n) => `${n} ${n > 1 ? 'mots-clés' : 'mot-clé'} pour internet`,
         autres: 'filtres'
       },
       questionsApresRemplissage: ['Plus large', 'Plus précise', 'Autres départements'],
-      /** Recherche en ligne avec les mots du patron, proposée sous la réponse de l'agent (objet `prospects`). */
+      /** Recherche sur internet lancée par « Chercher » avec les mots-clés (objet `prospects`), en parallèle du registre. */
       enLigne: {
-        bouton: 'Chercher aussi en ligne avec ces mots',
-        enCours: 'Recherche en ligne…',
+        enCours: 'Recherche sur internet en cours…',
+        enCoursAide: 'Les entreprises trouvées en ligne s’ajouteront à cette liste.',
         precision: (mots, zone) => `Mots-clés : ${mots.join(', ')}.${zone ? ` Zone : ${zone}.` : ''}`,
         zoneFrance: 'France entière',
         zoneDepartements: (d) => `départements ${d.join(', ')}`,
-        aucune: 'Aucune entreprise trouvée en ligne sur une page fiable. Précisez le métier ou la zone.',
-        echec: 'La recherche en ligne n’a pas abouti. Réessayez dans un instant.',
-        titre: (n) => `${n} ${n > 1 ? 'entreprises trouvées en ligne' : 'entreprise trouvée en ligne'}`,
-        ajouter: 'Ajouter les prospects cochés'
+        aucune: 'Aucune entreprise trouvée sur internet sur une page fiable. Précisez les mots-clés.',
+        echec: 'La recherche sur internet n’a pas abouti. Réessayez dans un instant.'
       },
-      codes: 'Codes d’activité (NAF)',
-      codesExemple: 'Par exemple : 56.10A, 47.11F',
-      codesAide: 'Jusqu’à 5 codes, séparés par des virgules.',
-      zone: 'Zone',
-      france: 'France entière',
+      /** Colonne « Trouvée par » de la liste unique. */
+      trouveePar: { registre: 'Registre', internet: 'Internet', deux: 'Les deux' },
+      colonnes: { entreprise: 'Entreprise', trouveePar: 'Trouvée par', activite: 'Activité', effectif: 'Effectif', ca: 'Chiffre d’affaires' },
+      voirLaPage: 'Voir la page',
+      registreSeul: (n) => `${n} ${n > 1 ? 'entreprises trouvées' : 'entreprise trouvée'} au registre`,
+      detail: (reg, net, deux) => `${reg} au registre · ${net} sur internet${deux ? `, dont ${deux} déjà au registre` : ''}`,
+      codes: 'Codes d’activité',
+      codesInvite: 'Code NAF, puis Entrée : 68.31Z',
+      /** Au survol d'un code des filtres : d'où vient son intitulé (jamais écrit par la page). */
+      libelleAgent: (code, l) => `${code} · ${l} (libellé de l’agent)`,
+      libelleRegistre: (code, l) => `${code} · ${l} (intitulé du registre des entreprises)`,
+      codesIllisibles: 'Écrivez un code NAF de sous-classe, par exemple 68.31Z.',
       departements: 'Départements',
-      departementsExemple: 'Par exemple : 69, 38',
-      taille: 'Taille (effectif)',
+      taille: 'Taille',
       tailles: { petite: '1 à 9 salariés', moyenne: '10 à 49 salariés', grande: '50 salariés et plus' },
       commune: 'Commune ou code postal',
       communeExemple: 'Par exemple : Lyon, 69100',
@@ -1878,17 +1908,15 @@ function textesProspection() {
       toutesFormes: 'Toutes les formes',
       creation: 'Création',
       creations: { 0: 'Toutes les entreprises', 12: 'Créées depuis moins de 12 mois', 24: 'Créées depuis moins de 24 mois' },
-      chercher: 'Chercher des prospects',
+      chercher: 'Chercher',
       incomplet: 'Indiquez au moins un code d’activité et une zone.',
       resultats: (n) => `${n} ${n > 1 ? 'entreprises trouvées' : 'entreprise trouvée'}`,
-      aChercher: 'Décrivez votre client idéal, puis lancez la recherche.',
-      aucun: 'Aucune entreprise à afficher. Modifiez les codes, la zone ou la taille.',
-      creeeLe: (date) => `créée le ${date}`,
-      ca: (montant, annee) => `CA ${montant} (${annee})`,
-      caNonCommunique: 'CA non communiqué',
+      aChercher: 'Décrivez à l’agent qui vous cherchez, ou remplissez les filtres, puis cliquez sur Chercher.',
+      aucun: 'Aucune entreprise à afficher. Modifiez les codes, la zone, la taille ou les mots-clés.',
       suivre: 'Ajouter à ma liste',
       ecarter: 'Écarter',
-      sources: 'Entreprises actives qui déclarent l’activité choisie, dans l’ordre du registre des entreprises (INPI). Celles que vous suivez déjà ou que vous avez écartées n’apparaissent pas.'
+      sources: 'Registre des entreprises (INPI) : entreprises actives qui déclarent les codes choisis, dans l’ordre du registre. Celles que vous suivez déjà ou que vous avez écartées n’apparaissent pas.',
+      sourcesInternet: 'Registre des entreprises (INPI) : entreprises actives qui déclarent les codes choisis. Internet : pages trouvées en ligne, avec leur adresse ; chaque entreprise y est retrouvée au registre par son SIREN, et n’apparaît qu’une fois. Celles que vous suivez déjà ou que vous avez écartées n’apparaissent pas.'
     }
   };
 }
@@ -6102,7 +6130,7 @@ function sourceDe(env) {
 function resultatsRecherche(env) {
   return (env && Array.isArray(env.donnees) ? env.donnees : [])
     .filter((x) => x && sirenValide(x.siren) && x.etat !== 'cesse')
-    .map((x) => ({ siren: x.siren, nom: texteOuNull(x.nom), commune: texteOuNull(x.commune), departement: texteOuNull(x.departement), naf: x.naf && x.naf.code ? x.naf.code : texteOuNull(x.naf) }));
+    .map((x) => ({ siren: x.siren, nom: texteOuNull(x.nom), commune: texteOuNull(x.commune), departement: texteOuNull(x.departement), naf: x.naf && x.naf.code ? x.naf.code : texteOuNull(x.naf), nafLibelle: x.naf && typeof x.naf === 'object' ? texteOuNull(x.naf.libelle) : null }));
 }
 
 
@@ -6175,7 +6203,7 @@ function prospectDepuisSimilaire(x, trouvePour = null) {
     // La source ne donne ni la forme juridique ni, depuis le 3 décembre 2026, de labels lus par la page : le filtre
     // « Forme juridique » ne s'applique pas aux entreprises sans forme connue (`filtrerProspects`).
     nom: (texteOuNull(x.nom) || sirenLisible(x.siren)).toUpperCase(), siren: sirenLisible(x.siren), forme: null,
-    activite: texteOuNull(x.naf), ville: texteOuNull(s.commune) || '', codePostal: texteOuNull(s.codePostal) || '', departement,
+    activite: texteOuNull(x.naf), activiteLibelle: texteOuNull(x.nafLibelle), ville: texteOuNull(s.commune) || '', codePostal: texteOuNull(s.codePostal) || '', departement,
     region: region ? region.nom : null, eff: indiceEffectif(x.trancheEffectif), creation: texteOuNull(x.dateCreation),
     ca: fin ? fin.chiffreAffaires : null, caAn: fin ? fin.annee : null, trouvePour
   };
@@ -10888,8 +10916,10 @@ const m_fonctions_entreprises_noyau_outils_prospection = (() => {
 /**
  * Filtres de la recherche de prospects remplis par l'Agent commercial (page Prospects, décision du fondateur du
  * 3 décembre 2026 ; exception à P4 de la décision 126) : comme l'agent de recherche des marchés publics, il remplit les
- * filtres de la recherche en cours, sous les yeux du patron, qui les vérifie puis clique lui-même sur « Chercher des
- * prospects ». Rien n'est lancé ni enregistré : la page reçoit les valeurs et ne remplit que son formulaire.
+ * filtres de la recherche en cours, sous les yeux du patron, qui les vérifie puis clique lui-même sur « Chercher ».
+ * Deux groupes : le registre des entreprises, et les mots-clés pour internet (recherche en ligne lancée par le même
+ * « Chercher », seulement si la page l'a). Rien n'est lancé ni enregistré : la page reçoit les valeurs et ne remplit
+ * que ses filtres.
  * Fonctions pures, sans navigateur.
  */
 const { CREATIONS, FORMES, MAX_CODES, MAX_DEPARTEMENTS, TAILLES, lireCodes } = m_fonctions_entreprises_noyau_prospection;
@@ -10899,10 +10929,12 @@ const { codeDepartement } = m_coeur_src_departements_cog;
 /** Longueur d'un nom cherché au registre (`aicockpit_recherche_entreprises_v1` : 2 à 100 caractères). */
 const NOM_MIN = 2;
 const NOM_MAX = 100;
-/** Mots-clés du patron gardés pour la recherche en ligne, au plus, et leur longueur. */
+/** Mots-clés pour internet gardés, au plus, et leur longueur. */
 const MOTS_MAX = 10;
 const MOT_MAX = 60;
 const COMMUNE_MAX = 100;
+/** Libellé court d'un code d'activité donné par l'agent, au plus. */
+const LIBELLE_MAX = 40;
 
 const liste = (v) => (Array.isArray(v) ? v : []);
 const texte = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
@@ -10927,10 +10959,22 @@ function departementsDe(i) {
   return { bons, mauvais };
 }
 
+/** Libellés courts donnés par l'agent (`{"68.31Z": "Agences immobilières"}`), par code retenu, 40 caractères au plus. */
+function libellesDe(i, codes) {
+  const l = {};
+  const donnes = i.libelles && typeof i.libelles === 'object' && !Array.isArray(i.libelles) ? i.libelles : {};
+  for (const [cle, valeur] of Object.entries(donnes)) {
+    const c = lireCodes(String(cle));
+    const t = texte(valeur, LIBELLE_MAX);
+    if (c.length === 1 && codes.includes(c[0]) && t) l[c[0]] = t;
+  }
+  return l;
+}
+
 /**
  * Valeurs à écrire dans le formulaire : seulement celles que l'IA a données (les autres filtres ne changent pas).
  * @param {object} i entrée de `remplir_filtres_prospects`
- * @returns {{nom?: string, naf?: string[], france?: boolean, departements?: string[], tailles?: string[], creation?: number, commune?: string, ca?: number|null, forme?: string}}
+ * @returns {{nom?: string, naf?: string[], libelles?: Record<string, string>, france?: boolean, departements?: string[], tailles?: string[], creation?: number, commune?: string, ca?: number|null, forme?: string}}
  */
 function valeursRemplies(i) {
   const v = {};
@@ -10938,6 +10982,9 @@ function valeursRemplies(i) {
   if (nom) v.nom = nom;
   const codes = codesDe(i).bons;
   if (codes.length) v.naf = codes;
+  // Libellé court de chaque code, donné par l'agent (présenté comme tel) : seulement pour les codes retenus.
+  const libelles = libellesDe(i, codes);
+  if (Object.keys(libelles).length) v.libelles = libelles;
   const deps = departementsDe(i).bons;
   if (i.france === true) { v.france = true; v.departements = []; } else if (deps.length) { v.france = false; v.departements = deps; }
   if (Array.isArray(i.tailles)) v.tailles = TAILLES.map((t) => t.cle).filter((t) => i.tailles.includes(t));
@@ -10948,7 +10995,7 @@ function valeursRemplies(i) {
   return v;
 }
 
-/** Mots-clés du patron (métier, produits), gardés pour « Chercher aussi en ligne avec ces mots ». */
+/** Mots-clés pour internet (métier, produits), avec les mots du patron. */
 function motsDuPatron(i) {
   const mots = [];
   for (const x of liste(i.mots)) { const m = texte(String(x), MOT_MAX); if (m && !mots.includes(m)) mots.push(m); }
@@ -10973,17 +11020,16 @@ const REMPLIR_PROSPECTS = {
       if (deps.mauvais.length) return err.departementsInconnus(deps.mauvais);
       if (deps.bons.length > MAX_DEPARTEMENTS) return err.tropDeDepartements(MAX_DEPARTEMENTS);
       if (typeof i.forme === 'string' && i.forme !== '' && !FORMES.includes(i.forme)) return err.formeInconnue(FORMES);
-      const v = valeursRemplies(i);
-      if (!Object.keys(v).length) return err.filtresProspectsVides;
+      if (!Object.keys(valeursRemplies(i)).length && !motsDuPatron(i).length) return err.filtresProspectsVides;
     },
     appliquer: (_etat, i, cr) => {
       const valeurs = valeursRemplies(i);
       const mots = motsDuPatron(i);
-      return { compteRendu: cr.filtresProspects(valeurs), compte: { valeurs, mots } };
+      return { compteRendu: cr.filtresProspects(valeurs, mots), compte: { valeurs, mots } };
     }
   }
 };
-return { NOM_MIN, NOM_MAX, valeursRemplies, motsDuPatron, REMPLIR_PROSPECTS };
+return { NOM_MIN, NOM_MAX, LIBELLE_MAX, valeursRemplies, motsDuPatron, REMPLIR_PROSPECTS };
 })();
 
 /* fonctions/assistant/noyau/outils.js */
@@ -11424,9 +11470,12 @@ const NOMBRE_DEMANDE = 10;
 const CANDIDATS_MAX = 3;
 /** Origine notée sur la vente ouverte pour un prospect trouvé en ligne (une des `ORIGINES` de `ventes.js`). */
 const ORIGINE_PROSPECTION = 'Prospection';
-/** Pages où la recherche en ligne d'entreprises est ouverte (décision 105). */
-const PAGES_DE_RECHERCHE = ['page.entreprises', 'page.role', 'page.fiche', 'page.prospects'];
-/** Page Prospects (Agent commercial, 3 décembre 2026) : elle ne cherche que des prospects. */
+/**
+ * Pages où la recherche en ligne d'entreprises est ouverte dans la conversation (décision 105). La page Prospects
+ * cherche sur internet par son bouton « Chercher » (décision du fondateur du 3 décembre 2026), pas par la conversation.
+ */
+const PAGES_DE_RECHERCHE = ['page.entreprises', 'page.role', 'page.fiche'];
+/** Page Prospects (Agent commercial, 3 décembre 2026). */
 const PROSPECT = 'Prospect';
 const PRECISION_MAX = 2000;
 
@@ -11443,11 +11492,9 @@ const PRECISION_MAX = 2000;
 function cadreRecherche(ctx, entree, tx, err, phrases) {
   const v = (ctx && ctx.valeurs) || {};
   if (!ctx || !PAGES_DE_RECHERCHE.includes(ctx.endroit)) return { erreur: err.rechercheFermee };
-  const prospects = ctx.endroit === 'page.prospects';
-  const role = String((entree && entree.role) || (prospects ? PROSPECT : '')).trim();
+  const role = String((entree && entree.role) || '').trim();
   if (!NOMS_DES_ROLES.includes(role)) return { erreur: err.rolePourRecherche };
   if (ctx.endroit === 'page.role' && role !== v.role) return { erreur: err.autreRole(v.pluriel || '', tx.roles[role].titre) };
-  if (prospects && role !== PROSPECT) return { erreur: err.autreRole(tx.roles[PROSPECT].plusieurs, tx.roles[role].titre) };
   const dite = String((entree && entree.precision) || '').trim();
   const precision = ctx.endroit === 'page.fiche' ? [phrases.comparables(v.nom || ''), dite].filter(Boolean).join(' : ') : dite;
   return { role, pluriel: tx.roles[role].plusieurs, precision: precision.slice(0, PRECISION_MAX), objet: role === 'Prospect' ? 'prospects' : 'entreprises' };
@@ -13873,134 +13920,17 @@ function etiqueterTableaux(racine) {
 return { etiqueter, etiqueterTableaux };
 })();
 
-/* fonctions/assistant/ui/agent.js */
-const m_fonctions_assistant_ui_agent = (() => {
+/* fonctions/commun/ui/champs.js */
+const m_fonctions_commun_ui_champs = (() => {
 'use strict';
 /**
- * Habillage « agent » du bloc d'IA (étape 1 des agents, maquette validée par le fondateur le 2 décembre 2026) : un
- * bandeau en haut de la boîte, avec l'étoile de l'IA qui tourne, le nom de l'agent en gras et une courte phrase, et une
- * couleur par agent (variables CSS posées sur la boîte : bouton d'envoi, étoiles des questions proposées, bordure,
- * bandeau clair). La boîte elle-même ne change pas (`chat.js`).
- * Une boîte « réduisible » peut ne montrer que son bandeau (« Ouvrir ▾ ») ; un clic l'ouvre (« Réduire ▴ »). L'état est
- * gardé pour la visite, par page. Une question posée par la page (« Analyser ») ou une demande reprise d'une autre page
- * ouvre la boîte.
+ * Champs à étiquettes communs (K4) : champ de mots (mots-clés des marchés publics, codes d'activité et mots-clés pour
+ * internet de la page Prospects) et champ de zone (départements et « Toute la France » : marchés publics, Réglages,
+ * page Prospects). Déplacés de `marches-publics/ui/marches-commun.js` le 3 décembre 2026, sans changer leur rendu.
  */
-const { creer, html, brut } = m_interface_ui_dom;
-
-/**
- * Classe de couleur de chaque agent (palette validée ; les couleurs sont dans `interface/styles.css`). L'Agent économies
- * garde la clé interne `achats` ; sa classe est `ag-economies` (`ag-achats` reste dans les styles, même couleur).
- */
-const AGENTS = Object.freeze({
-  central: 'ag-central',
-  veille: 'ag-veille',
-  commercial: 'ag-commercial',
-  marches: 'ag-marches',
-  achats: 'ag-economies'
-});
-
-/** État réduit ou ouvert de chaque boîte réduisible, pour la visite (clé : la page). */
-const REDUITS = new Map();
-
-/**
- * @param {{element: HTMLElement, demander?: Function, remplir?: Function}} chat bloc d'IA (`creerChat`)
- * @param {object} o
- * @param {keyof AGENTS} o.agent couleur de l'agent
- * @param {string} o.nom nom de l'agent, en gras
- * @param {string} o.phrase courte phrase après le nom
- * @param {{ouvrir: string, reduire: string}} o.tx textes `TX.ia.agent`
- * @param {{cle: string, defaut?: boolean}} [o.reduisible] la boîte peut se réduire à son bandeau (réduite par défaut)
- * @returns {{bandeau: HTMLElement, ouvrir: () => void, reduire: () => void, estReduit: () => boolean}}
- */
-function habillerAgent(chat, o) {
-  const el = chat.element;
-  const classe = AGENTS[o.agent] || AGENTS.central;
-  el.classList.add('agent', classe);
-  const contenu = html`<span class="agst" aria-hidden="true"></span><b class="agn">${o.nom}</b> <small class="agp">${o.phrase}</small>`;
-  const bandeau = o.reduisible
-    ? creer(html`<button type="button" class="agh" aria-expanded="true">${brut(contenu)} <span class="agch"></span></button>`)
-    : creer(html`<div class="agh">${brut(contenu)}</div>`);
-  el.prepend(bandeau);
-  const fleche = bandeau.querySelector('.agch');
-  const estReduit = () => el.classList.contains('reduit');
-  function poser(reduit) {
-    if (!o.reduisible) return;
-    el.classList.toggle('reduit', reduit);
-    bandeau.setAttribute('aria-expanded', String(!reduit));
-    fleche.textContent = reduit ? o.tx.ouvrir : o.tx.reduire;
-    REDUITS.set(o.reduisible.cle, reduit);
-  }
-  if (o.reduisible) {
-    poser(REDUITS.has(o.reduisible.cle) ? REDUITS.get(o.reduisible.cle) : o.reduisible.defaut !== false);
-    bandeau.onclick = () => poser(!estReduit());
-    // Une question préparée par la page ou une demande reprise d'une autre page ouvre la boîte.
-    for (const k of ['demander', 'remplir']) {
-      const f = chat[k];
-      if (typeof f === 'function') chat[k] = (...a) => { poser(false); return f(...a); };
-    }
-  }
-  return { bandeau, ouvrir: () => poser(false), reduire: () => poser(true), estReduit };
-}
-return { AGENTS, habillerAgent };
-})();
-
-/* fonctions/marches-publics/ui/marches-commun.js */
-const m_fonctions_marches_publics_ui_marches_commun = (() => {
-'use strict';
-/**
- * Morceaux communs aux pages Marchés publics et Réglages : champ de mots-clés, champ de zone (départements), nom
- * d'entreprise avec lien vers sa fiche, échéance d'une date limite, résumé d'une recherche, bandeau avec « Annuler »,
- * agent d'analyse des pages Recherches enregistrées, Marchés suivis et Marchés attribués.
- */
-const { creer, html, brut, deleguer } = m_interface_ui_dom;
-const { habillerAgent } = m_fonctions_assistant_ui_agent;
+const { creer, html, deleguer } = m_interface_ui_dom;
 const { nomDepartement, proposerDepartements } = m_fonctions_marches_publics_noyau_departements;
-const { joursEntre, normaliserMot } = m_fonctions_marches_publics_noyau_marches;
-const { dateCourte, heure } = m_interface_formats;
-
-/**
- * Nom d'une entreprise ou d'un acheteur : lien vers sa fiche s'il est suivi, étiquette « Vous » si c'est le patron.
- * @param {object} etat @param {object} tx @param {{nom: string, siren?: string|null}} o
- */
-function nomLie(etat, tx, o) {
-  const vous = etat.donnees.vous;
-  const estVous = (o.siren && vous.siren && o.siren === vous.siren) || o.nom === vous.nom;
-  if (estVous) return html`<b>${o.nom}</b> <span class="mp-vous">${tx.marches.vous}</span>`;
-  return etat.trouver(o.nom) ? html`<button type="button" class="r-nom" data-nom="${o.nom}">${o.nom}</button>` : html`<span>${o.nom}</span>`;
-}
-
-/**
- * Échéance d'une date limite : texte court et urgence (dans les 7 jours ou dépassée).
- * @returns {{texte: string, urgente: boolean}|null} `null` sans date
- */
-function echeanceDe(date, aujourdhui, tx) {
-  if (!date) return null;
-  const j = joursEntre(aujourdhui, date);
-  const E = tx.marches.echeance;
-  return { texte: j < 0 ? E.passee(-j) : j === 0 ? E.aujourdhui : j === 1 ? E.demain : E.dans(j), urgente: j <= 7 };
-}
-
-/** Cellule « date limite » : échéance puis date ; rouge si urgente. */
-function celluleDate(date, aujourdhui, tx, urgente = true) {
-  const e = echeanceDe(date, aujourdhui, tx);
-  if (!e) return html`<td class="nw r-an">${tx.marches.sansDate}</td>`;
-  return html`<td class="nw${e.urgente && urgente ? ' rouge' : ''}">${e.texte} <span class="r-an">${dateCourte(date)}</span></td>`;
-}
-
-/** Zone d'une recherche en quelques mots : « 69 Rhône, 38 Isère », « Toute la France ». */
-function zoneTexte(c, tx) {
-  if (c.toute) return tx.marches.toute;
-  return c.departements.length ? c.departements.map((x) => `${x} ${nomDepartement(x)}`).join(', ') : tx.marches.sansZone;
-}
-
-/** Recherche en quelques mots : « menuiserie, fenêtre · sans nettoyage ». */
-function resumeRecherche(c, tx) {
-  const R = tx.marches.resume;
-  return [c.mots.length ? c.mots.join(', ') : R.tous, c.exclus.length ? R.sans(c.exclus) : ''].filter(Boolean).join(' · ');
-}
-
-/** Natures d'une recherche : « Travaux, Services » ou « Toute nature ». */
-function naturesTexte(c, tx) { return c.natures.length ? c.natures.map((n) => tx.marches.natures[n]).join(', ') : tx.marches.toutesNatures; }
+const { normaliserMot } = m_fonctions_marches_publics_noyau_marches;
 
 /**
  * Champ de mots : chaque mot devient une étiquette (Entrée ou virgule) ; × ou Retour arrière sur un champ vide la retire.
@@ -14008,18 +13938,33 @@ function naturesTexte(c, tx) { return c.natures.length ? c.natures.map((n) => tx
  * @param {string} o.libelle @param {string} o.invite @param {(m: string) => string} o.retirerTitre
  * @param {string[]} o.valeurs @param {(valeurs: string[]) => void} o.surChange
  * @param {string} [o.classe] classe en plus (« mp-exclus » : étiquettes grises)
+ * @param {(texte: string) => string[]} [o.lire] lecture d'un texte saisi en étiquettes (par défaut : mots séparés par
+ *   des virgules, en minuscules) ; un texte qui ne donne rien reste dans le champ
+ * @param {(valeurs: string[], nouveaux: string[]) => string[]} [o.garder] limite appliquée à l'ajout (page Prospects :
+ *   5 codes au plus)
+ * @param {(m: string) => {texte: string, titre?: string}} [o.etiquette] texte de l'étiquette et texte au survol (page
+ *   Prospects : code et intitulé) ; par défaut, la valeur seule
  */
 function creerChampMots(o) {
   let valeurs = [...o.valeurs];
   const el = creer(html`<div class="mp-champ ${o.classe || ''}"><span class="mp-l">${o.libelle}</span><div class="mp-mots"><span class="mp-liste"></span><input placeholder="${o.invite}" aria-label="${o.libelle}" autocomplete="off"></div></div>`);
   const liste = el.querySelector('.mp-liste');
   const champ = el.querySelector('input');
-  const dessiner = () => { liste.innerHTML = valeurs.map((m) => html`<span class="mp-mot">${m}<button type="button" data-retirer="${m}" aria-label="${o.retirerTitre(m)}">×</button></span>`).join(''); };
+  const dessiner = () => {
+    liste.innerHTML = valeurs.map((m) => {
+      const e = o.etiquette ? o.etiquette(m) : { texte: m };
+      return e.titre
+        ? html`<span class="mp-mot" title="${e.titre}"><span class="mp-mot-t">${e.texte}</span><button type="button" data-retirer="${m}" aria-label="${o.retirerTitre(m)}">×</button></span>`
+        : html`<span class="mp-mot">${e.texte}<button type="button" data-retirer="${m}" aria-label="${o.retirerTitre(m)}">×</button></span>`;
+    }).join('');
+  };
   const changer = (v) => { valeurs = v; dessiner(); o.surChange([...valeurs]); };
+  const lire = o.lire || ((t) => t.split(',').map(normaliserMot));
   const ajouter = () => {
-    const nouveaux = champ.value.split(',').map(normaliserMot).filter((m) => m && !valeurs.includes(m));
-    champ.value = '';
-    if (nouveaux.length) changer([...valeurs, ...nouveaux]);
+    const lus = lire(champ.value);
+    const nouveaux = lus.filter((m, i) => m && !valeurs.includes(m) && lus.indexOf(m) === i);
+    if (!o.lire || lus.length) champ.value = '';
+    if (nouveaux.length) changer(o.garder ? o.garder(valeurs, nouveaux) : [...valeurs, ...nouveaux]);
   };
   champ.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' || ev.key === ',') { ev.preventDefault(); ajouter(); }
@@ -14033,7 +13978,9 @@ function creerChampMots(o) {
     element: el,
     /** Mots saisis, y compris celui encore en cours de frappe. */
     valeurs() { ajouter(); return [...valeurs]; },
-    remplir(v) { valeurs = [...v]; champ.value = ''; dessiner(); }
+    remplir(v) { valeurs = [...v]; champ.value = ''; dessiner(); },
+    /** Redessine les étiquettes (leur texte a changé), sans toucher à la saisie en cours. */
+    redessiner: dessiner
   };
 }
 
@@ -14104,59 +14051,7 @@ function creerChampZone(o) {
     remplir(z) { departements = [...z.departements]; toute = Boolean(z.toute); champ.value = ''; fermer(); dessiner(); }
   };
 }
-
-/**
- * Bandeau d'information sous un en-tête (« Recherche supprimée. Annuler ») : `montrer(texte, bouton?)`, `cacher()`.
- * @param {HTMLElement} el élément `.ac-fait`
- */
-function bandeau(el) {
-  return {
-    montrer(texte, bouton) {
-      el.innerHTML = html`<span>${texte}</span>${bouton ? brut(html`<button type="button" class="lk" data-bandeau="${bouton.action}">${bouton.libelle}</button>`) : ''}`;
-      el.hidden = false;
-    },
-    cacher() { el.hidden = true; el.innerHTML = ''; }
-  };
-}
-
-/**
- * Ligne d'état d'une lecture des données (mode réel) : en cours, erreur, ou sources et date de lecture.
- * @param {object|null} l lecture (`publics.etat().avis` ou `.attribues`), `null` sur la page d'essai des tests
- * @returns {{texte: string, erreur: boolean, attente?: boolean}|null} `null` : rien à dire (aucune lecture) ; `attente` : lecture
- *   en cours, montrée avec le reflet commun (classe `attente`)
- */
-function etatLecture(l, tx) {
-  const P = tx.marches.publics;
-  if (!l || !l.cle) return null;
-  if (l.enCours) return { texte: P.enCours, erreur: false, attente: true };
-  if (l.erreur) return { texte: P.erreurs[l.erreur] || P.erreurs.inconnue, erreur: true };
-  const sources = l.sources.map((s) => (s.miseAJour ? P.miseAJour(s.nom, dateCourte(s.miseAJour)) : s.nom)).join(' ; ');
-  return { texte: P.lu(sources, l.le ? `${dateCourte(l.le)} à ${heure(l.le)}` : ''), erreur: false };
-}
-
-/**
- * Agent d'analyse (étape 1 des agents) : la boîte de l'IA reste en haut de la page, réduite à son bandeau par défaut.
- * Ouverte, une ligne « Analyser : Sur ma recherche / Analyse générale » oriente ce qui est dit à l'IA avant chaque
- * question (`precision`).
- * @param {{element: HTMLElement}} chat bloc d'IA (`creerChat`) @param {object} tx textes
- * @param {{recherche: string, generale: string}} phrases phrases pour l'IA (`PHRASES.porteeRecherche`, `porteeGenerale`)
- * @param {string} cle page (état réduit gardé pour la visite)
- * @returns {{precision: () => string}}
- */
-function agentDAnalyse(chat, tx, phrases, cle) {
-  const A = tx.marches.agents;
-  habillerAgent(chat, { agent: 'marches', nom: A.analyse.nom, phrase: A.analyse.phrase, tx: tx.ia.agent, reduisible: { cle } });
-  let portee = 'recherche';
-  const ligne = creer(html`<div class="agportee fchips" role="group" aria-label="${A.portee.libelle}"><span>${A.portee.libelle}</span>${['recherche', 'generale'].map((p) => brut(html`<button type="button" class="chip${p === portee ? ' f' : ''}" data-portee="${p}" aria-pressed="${String(p === portee)}">${A.portee[p]}</button>`))}</div>`);
-  const formulaire = chat.element.querySelector('form.clf');
-  formulaire.parentNode.insertBefore(ligne, formulaire);
-  deleguer(ligne, 'click', '[data-portee]', (b) => {
-    portee = b.dataset.portee;
-    for (const x of ligne.querySelectorAll('[data-portee]')) { const on = x === b; x.classList.toggle('f', on); x.setAttribute('aria-pressed', String(on)); }
-  });
-  return { precision: () => (portee === 'generale' ? phrases.generale : phrases.recherche) };
-}
-return { nomLie, echeanceDe, celluleDate, zoneTexte, resumeRecherche, naturesTexte, creerChampMots, creerChampZone, bandeau, etatLecture, agentDAnalyse };
+return { creerChampMots, creerChampZone };
 })();
 
 /* fonctions/entreprises/ui/fraicheur.js */
@@ -14317,7 +14212,7 @@ const m_fonctions_commun_ui_page_reglages = (() => {
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
 const { dateLongue } = m_interface_formats;
-const { creerChampZone } = m_fonctions_marches_publics_ui_marches_commun;
+const { creerChampZone } = m_fonctions_commun_ui_champs;
 const { ligneFraicheur } = m_fonctions_entreprises_ui_fraicheur;
 const { creerRechercheSites } = m_fonctions_actualites_ui_recherche_sites;
 
@@ -14617,6 +14512,77 @@ async function lirePdf(octets) {
   return { texte, scanne: signes < MINIMUM_SIGNES, erreur: null };
 }
 return { LIMITES_PDF, fluxDuPdf, tablesUnicode, texteDuContenu, lirePdf };
+})();
+
+/* fonctions/assistant/ui/agent.js */
+const m_fonctions_assistant_ui_agent = (() => {
+'use strict';
+/**
+ * Habillage « agent » du bloc d'IA (étape 1 des agents, maquette validée par le fondateur le 2 décembre 2026) : un
+ * bandeau en haut de la boîte, avec l'étoile de l'IA qui tourne, le nom de l'agent en gras et une courte phrase, et une
+ * couleur par agent (variables CSS posées sur la boîte : bouton d'envoi, étoiles des questions proposées, bordure,
+ * bandeau clair). La boîte elle-même ne change pas (`chat.js`).
+ * Une boîte « réduisible » peut ne montrer que son bandeau (« Ouvrir ▾ ») ; un clic l'ouvre (« Réduire ▴ »). L'état est
+ * gardé pour la visite, par page. Une question posée par la page (« Analyser ») ou une demande reprise d'une autre page
+ * ouvre la boîte.
+ */
+const { creer, html, brut } = m_interface_ui_dom;
+
+/**
+ * Classe de couleur de chaque agent (palette validée ; les couleurs sont dans `interface/styles.css`). L'Agent économies
+ * garde la clé interne `achats` ; sa classe est `ag-economies` (`ag-achats` reste dans les styles, même couleur).
+ */
+const AGENTS = Object.freeze({
+  central: 'ag-central',
+  veille: 'ag-veille',
+  commercial: 'ag-commercial',
+  marches: 'ag-marches',
+  achats: 'ag-economies'
+});
+
+/** État réduit ou ouvert de chaque boîte réduisible, pour la visite (clé : la page). */
+const REDUITS = new Map();
+
+/**
+ * @param {{element: HTMLElement, demander?: Function, remplir?: Function}} chat bloc d'IA (`creerChat`)
+ * @param {object} o
+ * @param {keyof AGENTS} o.agent couleur de l'agent
+ * @param {string} o.nom nom de l'agent, en gras
+ * @param {string} o.phrase courte phrase après le nom
+ * @param {{ouvrir: string, reduire: string}} o.tx textes `TX.ia.agent`
+ * @param {{cle: string, defaut?: boolean}} [o.reduisible] la boîte peut se réduire à son bandeau (réduite par défaut)
+ * @returns {{bandeau: HTMLElement, ouvrir: () => void, reduire: () => void, estReduit: () => boolean}}
+ */
+function habillerAgent(chat, o) {
+  const el = chat.element;
+  const classe = AGENTS[o.agent] || AGENTS.central;
+  el.classList.add('agent', classe);
+  const contenu = html`<span class="agst" aria-hidden="true"></span><b class="agn">${o.nom}</b> <small class="agp">${o.phrase}</small>`;
+  const bandeau = o.reduisible
+    ? creer(html`<button type="button" class="agh" aria-expanded="true">${brut(contenu)} <span class="agch"></span></button>`)
+    : creer(html`<div class="agh">${brut(contenu)}</div>`);
+  el.prepend(bandeau);
+  const fleche = bandeau.querySelector('.agch');
+  const estReduit = () => el.classList.contains('reduit');
+  function poser(reduit) {
+    if (!o.reduisible) return;
+    el.classList.toggle('reduit', reduit);
+    bandeau.setAttribute('aria-expanded', String(!reduit));
+    fleche.textContent = reduit ? o.tx.ouvrir : o.tx.reduire;
+    REDUITS.set(o.reduisible.cle, reduit);
+  }
+  if (o.reduisible) {
+    poser(REDUITS.has(o.reduisible.cle) ? REDUITS.get(o.reduisible.cle) : o.reduisible.defaut !== false);
+    bandeau.onclick = () => poser(!estReduit());
+    // Une question préparée par la page ou une demande reprise d'une autre page ouvre la boîte.
+    for (const k of ['demander', 'remplir']) {
+      const f = chat[k];
+      if (typeof f === 'function') chat[k] = (...a) => { poser(false); return f(...a); };
+    }
+  }
+  return { bandeau, ouvrir: () => poser(false), reduire: () => poser(true), estReduit };
+}
+return { AGENTS, habillerAgent };
 })();
 
 /* fonctions/assistant/noyau/masquage.js */
@@ -14943,9 +14909,9 @@ function messageErreur(tx, code) { return tx.erreurs[code] || tx.erreurs.autre; 
  *   par défaut, `assistant.gratuit`
  * @param {object} [o.joindre] textes du bouton « Joindre une facture en PDF » (et photo) : un PDF est lu dans la page
  *   (`noyau/pdf-texte.js`) et son texte part avec la question ; une photo part telle quelle si l'IA sait les lire
- * @param {(compte: object) => {fort: string, suite: string, element?: HTMLElement}|null} [o.surRemplissage] filtres de la
- *   page remplis par l'agent (`remplir_filtres`, `remplir_filtres_prospects`) : la page se met à jour et rend la ligne de
- *   confirmation écrite sous la réponse, et parfois un élément à montrer dessous
+ * @param {(compte: object) => {fort: string, suite: string}|null} [o.surRemplissage] filtres de la page remplis par
+ *   l'agent (`remplir_filtres`, `remplir_filtres_prospects`) : la page se met à jour et rend la ligne de confirmation
+ *   écrite sous la réponse
  * @param {() => string} [o.precision] phrase pour l'IA avant chaque question, non montrée (orientation choisie par le patron)
  */
 /** Fichiers joints à une question, au plus (même limite que l'assistant). */
@@ -15225,8 +15191,6 @@ function creerChat(o) {
         surRemplissage: (x) => {
           const m = o.surRemplissage ? o.surRemplissage(x) : null;
           if (m) zoneProps.appendChild(creer(html`<p class="agrep"><b>${m.fort}</b>${m.suite}</p>`));
-          // Suite proposée par la page sous la ligne (« Chercher aussi en ligne avec ces mots », page Prospects).
-          if (m && m.element) zoneProps.appendChild(m.element);
         },
         ...(o.precision && o.precision() ? { precision: o.precision() } : {})
       });
@@ -15372,6 +15336,8 @@ function creerChat(o) {
     demander(question, extra = {}) { if (!conversation || enCours) return false; montrerLeBas(); poser(question, [], extra); return true; },
     /** Prépare une question dans le champ (en gris tant que le patron n'y touche pas), sans prendre la main au clavier, et signale la flèche d'envoi. */
     proposer(texte) { if (!conversation || (champ.value && !champ.classList.contains('propose'))) return; champ.value = texte; champ.classList.add('propose'); envoyer.classList.add('invite'); },
+    /** Retire la question préparée par `proposer` (le texte du patron reste) : le champ montre de nouveau son invite. */
+    retirerProposition() { if (!champ.classList.contains('propose')) return; champ.value = ''; finInvitation(); },
     /**
      * Remplace les questions proposées sous le champ (même composant) ; `envoyer` : un clic pose la question tout de suite
      * (« Plus large », « Plus précise », « Autres départements » après un remplissage des filtres).
@@ -16465,6 +16431,119 @@ const PAGES_ENTREPRISES = Object.freeze({
 return { PAGES_ENTREPRISES };
 })();
 
+/* fonctions/marches-publics/ui/marches-commun.js */
+const m_fonctions_marches_publics_ui_marches_commun = (() => {
+'use strict';
+/**
+ * Morceaux communs aux pages Marchés publics : nom d'entreprise avec lien vers sa fiche, échéance d'une date limite,
+ * résumé d'une recherche, bandeau avec « Annuler », agent d'analyse des pages Recherches enregistrées, Marchés suivis et
+ * Marchés attribués. Le champ de mots-clés et le champ de zone sont dans `fonctions/commun/ui/champs.js` (K4 : ils
+ * servent aussi aux Réglages et à la page Prospects).
+ */
+const { creer, html, brut, deleguer } = m_interface_ui_dom;
+const { habillerAgent } = m_fonctions_assistant_ui_agent;
+const { nomDepartement } = m_fonctions_marches_publics_noyau_departements;
+const { joursEntre } = m_fonctions_marches_publics_noyau_marches;
+const { dateCourte, heure } = m_interface_formats;
+
+/**
+ * Nom d'une entreprise ou d'un acheteur : lien vers sa fiche s'il est suivi, étiquette « Vous » si c'est le patron.
+ * @param {object} etat @param {object} tx @param {{nom: string, siren?: string|null}} o
+ */
+function nomLie(etat, tx, o) {
+  const vous = etat.donnees.vous;
+  const estVous = (o.siren && vous.siren && o.siren === vous.siren) || o.nom === vous.nom;
+  if (estVous) return html`<b>${o.nom}</b> <span class="mp-vous">${tx.marches.vous}</span>`;
+  return etat.trouver(o.nom) ? html`<button type="button" class="r-nom" data-nom="${o.nom}">${o.nom}</button>` : html`<span>${o.nom}</span>`;
+}
+
+/**
+ * Échéance d'une date limite : texte court et urgence (dans les 7 jours ou dépassée).
+ * @returns {{texte: string, urgente: boolean}|null} `null` sans date
+ */
+function echeanceDe(date, aujourdhui, tx) {
+  if (!date) return null;
+  const j = joursEntre(aujourdhui, date);
+  const E = tx.marches.echeance;
+  return { texte: j < 0 ? E.passee(-j) : j === 0 ? E.aujourdhui : j === 1 ? E.demain : E.dans(j), urgente: j <= 7 };
+}
+
+/** Cellule « date limite » : échéance puis date ; rouge si urgente. */
+function celluleDate(date, aujourdhui, tx, urgente = true) {
+  const e = echeanceDe(date, aujourdhui, tx);
+  if (!e) return html`<td class="nw r-an">${tx.marches.sansDate}</td>`;
+  return html`<td class="nw${e.urgente && urgente ? ' rouge' : ''}">${e.texte} <span class="r-an">${dateCourte(date)}</span></td>`;
+}
+
+/** Zone d'une recherche en quelques mots : « 69 Rhône, 38 Isère », « Toute la France ». */
+function zoneTexte(c, tx) {
+  if (c.toute) return tx.marches.toute;
+  return c.departements.length ? c.departements.map((x) => `${x} ${nomDepartement(x)}`).join(', ') : tx.marches.sansZone;
+}
+
+/** Recherche en quelques mots : « menuiserie, fenêtre · sans nettoyage ». */
+function resumeRecherche(c, tx) {
+  const R = tx.marches.resume;
+  return [c.mots.length ? c.mots.join(', ') : R.tous, c.exclus.length ? R.sans(c.exclus) : ''].filter(Boolean).join(' · ');
+}
+
+/** Natures d'une recherche : « Travaux, Services » ou « Toute nature ». */
+function naturesTexte(c, tx) { return c.natures.length ? c.natures.map((n) => tx.marches.natures[n]).join(', ') : tx.marches.toutesNatures; }
+
+/**
+ * Bandeau d'information sous un en-tête (« Recherche supprimée. Annuler ») : `montrer(texte, bouton?)`, `cacher()`.
+ * @param {HTMLElement} el élément `.ac-fait`
+ */
+function bandeau(el) {
+  return {
+    montrer(texte, bouton) {
+      el.innerHTML = html`<span>${texte}</span>${bouton ? brut(html`<button type="button" class="lk" data-bandeau="${bouton.action}">${bouton.libelle}</button>`) : ''}`;
+      el.hidden = false;
+    },
+    cacher() { el.hidden = true; el.innerHTML = ''; }
+  };
+}
+
+/**
+ * Ligne d'état d'une lecture des données (mode réel) : en cours, erreur, ou sources et date de lecture.
+ * @param {object|null} l lecture (`publics.etat().avis` ou `.attribues`), `null` sur la page d'essai des tests
+ * @returns {{texte: string, erreur: boolean, attente?: boolean}|null} `null` : rien à dire (aucune lecture) ; `attente` : lecture
+ *   en cours, montrée avec le reflet commun (classe `attente`)
+ */
+function etatLecture(l, tx) {
+  const P = tx.marches.publics;
+  if (!l || !l.cle) return null;
+  if (l.enCours) return { texte: P.enCours, erreur: false, attente: true };
+  if (l.erreur) return { texte: P.erreurs[l.erreur] || P.erreurs.inconnue, erreur: true };
+  const sources = l.sources.map((s) => (s.miseAJour ? P.miseAJour(s.nom, dateCourte(s.miseAJour)) : s.nom)).join(' ; ');
+  return { texte: P.lu(sources, l.le ? `${dateCourte(l.le)} à ${heure(l.le)}` : ''), erreur: false };
+}
+
+/**
+ * Agent d'analyse (étape 1 des agents) : la boîte de l'IA reste en haut de la page, réduite à son bandeau par défaut.
+ * Ouverte, une ligne « Analyser : Sur ma recherche / Analyse générale » oriente ce qui est dit à l'IA avant chaque
+ * question (`precision`).
+ * @param {{element: HTMLElement}} chat bloc d'IA (`creerChat`) @param {object} tx textes
+ * @param {{recherche: string, generale: string}} phrases phrases pour l'IA (`PHRASES.porteeRecherche`, `porteeGenerale`)
+ * @param {string} cle page (état réduit gardé pour la visite)
+ * @returns {{precision: () => string}}
+ */
+function agentDAnalyse(chat, tx, phrases, cle) {
+  const A = tx.marches.agents;
+  habillerAgent(chat, { agent: 'marches', nom: A.analyse.nom, phrase: A.analyse.phrase, tx: tx.ia.agent, reduisible: { cle } });
+  let portee = 'recherche';
+  const ligne = creer(html`<div class="agportee fchips" role="group" aria-label="${A.portee.libelle}"><span>${A.portee.libelle}</span>${['recherche', 'generale'].map((p) => brut(html`<button type="button" class="chip${p === portee ? ' f' : ''}" data-portee="${p}" aria-pressed="${String(p === portee)}">${A.portee[p]}</button>`))}</div>`);
+  const formulaire = chat.element.querySelector('form.clf');
+  formulaire.parentNode.insertBefore(ligne, formulaire);
+  deleguer(ligne, 'click', '[data-portee]', (b) => {
+    portee = b.dataset.portee;
+    for (const x of ligne.querySelectorAll('[data-portee]')) { const on = x === b; x.classList.toggle('f', on); x.setAttribute('aria-pressed', String(on)); }
+  });
+  return { precision: () => (portee === 'generale' ? phrases.generale : phrases.recherche) };
+}
+return { nomLie, echeanceDe, celluleDate, zoneTexte, resumeRecherche, naturesTexte, bandeau, etatLecture, agentDAnalyse };
+})();
+
 /* fonctions/marches-publics/ui/page-marches-derniers.js */
 const m_fonctions_marches_publics_ui_page_marches_derniers = (() => {
 'use strict';
@@ -16639,7 +16718,8 @@ const m_fonctions_marches_publics_ui_page_marches_recherche = (() => {
 const { creer, html, brut, deleguer, lienExterne } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
 const { habillerAgent } = m_fonctions_assistant_ui_agent;
-const { creerChampMots, creerChampZone, nomLie, celluleDate, bandeau, etatLecture } = m_fonctions_marches_publics_ui_marches_commun;
+const { nomLie, celluleDate, bandeau, etatLecture } = m_fonctions_marches_publics_ui_marches_commun;
+const { creerChampMots, creerChampZone } = m_fonctions_commun_ui_champs;
 const { NATURES, TRIS, aUneZone, filtrerAvis, motsFrequents } = m_fonctions_marches_publics_noyau_marches;
 const { MARCHES } = m_fonctions_commun_routes;
 const { dateCourte, montantCourt } = m_interface_formats;
@@ -17249,7 +17329,8 @@ const m_fonctions_marches_publics_ui_page_marches_attribues = (() => {
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
 const { creerChat } = m_fonctions_assistant_ui_chat;
-const { creerChampMots, creerChampZone, nomLie, zoneTexte, bandeau, etatLecture, agentDAnalyse } = m_fonctions_marches_publics_ui_marches_commun;
+const { nomLie, zoneTexte, bandeau, etatLecture, agentDAnalyse } = m_fonctions_marches_publics_ui_marches_commun;
+const { creerChampMots, creerChampZone } = m_fonctions_commun_ui_champs;
 const { VUES_ATTRIBUES, PERIODES, filtresAttribuesVides, filtresAttribuesValides, filtrerAttribues, regrouper, aRenouveler, enProcedure, classementVous } = m_fonctions_marches_publics_noyau_marches;
 const { lireMontant } = m_fonctions_commun_etat;
 const { faitsAcheteur } = m_fonctions_marches_publics_noyau_analyse_marche;
@@ -17932,126 +18013,181 @@ const PAGES = reunirPages(TABLES);
 return { reunirPages, PAGES };
 })();
 
-/* fonctions/entreprises/ui/prospects-en-ligne.js */
-const m_fonctions_entreprises_ui_prospects_en_ligne = (() => {
+/* fonctions/entreprises/noyau/fusion-prospects.js */
+const m_fonctions_entreprises_noyau_fusion_prospects = (() => {
 'use strict';
 /**
- * « Chercher aussi en ligne avec ces mots » (page Prospects, décision du fondateur du 3 décembre 2026) : sous la réponse
- * de l'Agent commercial qui a rempli les filtres à partir des mots du patron, un bouton lance la recherche en ligne
- * existante (consigne `rechercheEnLigne`, objet `prospects` : limites comptées par le serveur, décisions 090, 105 et 115).
- * Les entreprises trouvées (seulement celles des pages trouvées, P1) s'affichent dans une carte à cocher ; rien n'entre
- * avant le clic sur « Ajouter les prospects cochés » (P4). Chaque entreprise cochée devient alors la carte commune d'une
- * entreprise trouvée (`carte-trouvee.js`), qui la confirme au registre par son SIREN (règle D6, décision 106) : ajoutée
- * tout de suite si le registre la confirme seule, avec un choix d'établissement sinon, refusée si elle est introuvable.
- * Seulement quand l'IA peut chercher en ligne (IA incluse du site) et que le registre est branché.
+ * Recherche de prospects en parallèle (décision du fondateur du 3 décembre 2026) : un seul « Chercher » lit le registre
+ * des entreprises et, si des mots-clés sont donnés et que la recherche en ligne est possible, cherche aussi sur
+ * internet. Les deux réponses vont dans une seule liste, une ligne par entreprise (fusion par SIREN), avec la colonne
+ * « Trouvée par » (Registre, Internet, Les deux).
+ * Avant l'affichage, chaque entreprise trouvée sur internet est retrouvée au registre (recherche par son SIREN s'il est
+ * écrit sur sa page, sinon par son nom, puis tri par commune) ; le SIREN n'est retenu que s'il est sûr. Sinon la ligne
+ * reste « Internet » et le patron choisit l'établissement au moment de l'ajout (`carte-trouvee.js`). L'entrée dans le
+ * cockpit suit toujours la règle D6 et la décision 106.
+ * Fonctions pures, sans navigateur (la lecture du registre est injectée).
  */
-const { creer, html, brut, lienExterne } = m_interface_ui_dom;
-const { carteTrouvee } = m_fonctions_entreprises_ui_carte_trouvee;
-const { faitsRecherche, lireResultats } = m_fonctions_entreprises_noyau_recherche_en_ligne;
-const { NOMBRE_DEMANDE, texteLimites } = m_fonctions_assistant_noyau_competences;
+const { sirenBrut } = m_fonctions_entreprises_noyau_registre_suivi;
+const { normaliserNom } = m_fonctions_entreprises_noyau_etat_entreprises;
 
-const ROLE = 'Prospect';
-/** Numéro de chaque carte à cocher (identifiants des cases). */
-let numero = 0;
+/** Entreprises trouvées sur internet retrouvées au registre, au plus (une lecture chacune), et lectures à la fois. */
+const RESOLUTIONS_MAX = 10;
+const RESOLUTIONS_EN_MEME_TEMPS = 3;
+
+/** Commune écrite, comparable : sans code postal, sans accents ni majuscules, tirets et espaces unifiés. */
+function communeComparable(t) {
+  return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/\d+/g, ' ').replace(/\bcedex\b/g, ' ').replace(/[-'’\s]+/g, ' ').trim();
+}
 
 /**
- * @param {object} o
- * @param {object} o.etat @param {object} o.tx tous les textes @param {object} o.assistant @param {object} o.competence
- * @param {object} o.suivi registre des entreprises (`suivi-registre.js`)
- * @param {string[]} o.mots mots-clés du patron, gardés par l'agent
- * @param {() => string} o.zone la zone des filtres au moment du clic, déjà écrite
- * @returns {HTMLElement}
+ * Entreprise du registre dont on est sûr qu'elle est celle trouvée sur internet, ou `null` :
+ * - SIREN écrit sur sa page : une seule entreprise du registre a ce SIREN ;
+ * - sinon : une seule entreprise du registre dans la commune de la page ; sans commune, une seule entreprise du
+ *   registre, au nom identique.
+ * @param {{nom: string, siren?: string|null, ville?: string|null}} e entreprise trouvée sur internet
+ * @param {{siren: string, nom?: string|null, commune?: string|null}[]} candidats entreprises actives du registre
  */
-function creerProspectsEnLigne(o) {
-  const { etat, tx } = o;
-  const T = tx.prospection.enLigne;
-  const E = tx.ia.enLigne;
-  const el = creer(html`<div class="pr-enl"><button type="button" class="btn sm" data-en-ligne>${T.bouton}</button><p class="r-s pr-enl-m" role="status"></p></div>`);
-  const bouton = el.querySelector('[data-en-ligne]');
-  const message = el.querySelector('.pr-enl-m');
-  const dire = (texte, attente = false) => { message.textContent = texte || ''; message.classList.toggle('attente', attente); };
-
-  bouton.onclick = async () => {
-    bouton.disabled = true;
-    dire(T.enCours, true);
-    const d = etat.donnees;
-    try {
-      const consigne = o.competence.consigneRechercheEnLigne({ role: ROLE, pluriel: tx.roles[ROLE].plusieurs, nombre: NOMBRE_DEMANDE, faits: faitsRecherche(d, ROLE), precision: T.precision(o.mots, o.zone()) });
-      const r = await o.assistant.chercherEnLigne(consigne, o.competence.OUTIL_RECHERCHE_EN_LIGNE, 'prospects');
-      const lu = lireResultats(r.rendu, r.sources, { suivies: d.entreprises.map((x) => x.nom), nombre: (r.enLigne && r.enLigne.resultats) || NOMBRE_DEMANDE });
-      bouton.remove();
-      if (!lu.entreprises.length) { dire(T.aucune); return; }
-      dire('');
-      el.append(carte(lu, r.enLigne));
-    } catch (e) {
-      bouton.disabled = false;
-      dire((e && e.messagePatron) || T.echec);
-    }
-  };
-
-  /** Carte à cocher : une ligne par entreprise trouvée, cases non cochées. */
-  function carte(lu, enLigne) {
-    const pied = [lu.ecartees ? E.ecartees(lu.ecartees) : '', texteLimites(enLigne, E), E.sources].filter(Boolean).join(' ');
-    const id = `pr-enl-${++numero}`;
-    const c = creer(html`<div class="cprop cenl pr-enl-c"><div class="cpt"><b>${T.titre(lu.entreprises.length)}</b>
-      <ul class="rg-l rg-ia-r">${lu.entreprises.map((e, i) => {
-        const details = [e.ville, e.chiffreAffaires ? E.ca(e.chiffreAffaires) : null, e.effectif ? E.effectif(e.effectif) : null].filter(Boolean).join(' · ');
-        const liens = [e.site ? lienExterne(e.site, E.site) : '', e.source ? lienExterne(e.source, E.page) : ''].filter(Boolean).join(' · ');
-        return brut(html`<li class="rg-ia-s" data-i="${i}"><input type="checkbox" id="${id}-${i}"><div><label for="${id}-${i}"><b>${e.nom}</b></label>${details ? brut(html`<span class="r-s">${details}</span>`) : ''}<span class="r-s">${e.raison}</span>${liens ? brut(html`<span>${brut(liens)}</span>`) : ''}</div></li>`);
-      })}</ul>
-      <span class="cenl-p">${pied}</span></div>
-      <div class="cpa"><button type="button" class="btn sm p" data-ajouter-coches disabled>${T.ajouter}</button></div></div>`);
-    const cartes = creer(html`<div class="pr-enl-a"></div>`);
-    const liste = c.querySelector('ul');
-    const ajouter = c.querySelector('[data-ajouter-coches]');
-    liste.addEventListener('change', () => { ajouter.disabled = !liste.querySelector('input:checked'); });
-    ajouter.onclick = () => {
-      // Chaque entreprise cochée est confirmée au registre par sa carte (lecture dès l'affichage), puis ajoutée.
-      for (const li of [...liste.querySelectorAll('li')].filter((x) => x.querySelector('input:checked'))) {
-        const e = lu.entreprises[Number(li.dataset.i)];
-        li.remove();
-        cartes.append(carteTrouvee({ e, role: ROLE, libelleRole: tx.roles[ROLE], etat, suivi: o.suivi, E, lireDabord: true }));
-      }
-      ajouter.disabled = true;
-      if (!liste.querySelector('li')) c.remove();
-    };
-    const tout = creer(html`<div></div>`);
-    tout.append(c, cartes);
-    return tout;
+function sirenSur(e, candidats) {
+  const liste = Array.isArray(candidats) ? candidats : [];
+  if (e.siren) {
+    const memes = liste.filter((c) => sirenBrut(c.siren) === sirenBrut(e.siren));
+    return memes.length === 1 ? memes[0] : null;
   }
-
-  return el;
+  const ville = communeComparable(e.ville);
+  if (ville) {
+    const ici = liste.filter((c) => { const v = communeComparable(c.commune); return Boolean(v) && (v === ville || ` ${ville} `.includes(` ${v} `)); });
+    return ici.length === 1 ? ici[0] : null;
+  }
+  return liste.length === 1 && normaliserNom(liste[0].nom || '') === normaliserNom(e.nom) ? liste[0] : null;
 }
-return { creerProspectsEnLigne };
+
+/**
+ * Retrouve au registre les entreprises trouvées sur internet (`RESOLUTIONS_MAX` au plus, quelques-unes à la fois).
+ * Une lecture qui échoue laisse la ligne sans SIREN sûr.
+ * @param {object[]} trouvees entreprises lues par `lireResultats`
+ * @param {(q: string) => Promise<object[]>} chercher recherche au registre (`suivi.chercher`)
+ * @returns {Promise<{e: object, candidat: object|null, siren: string|null}[]>} dans l'ordre de la recherche en ligne
+ */
+async function resoudreSirens(trouvees, chercher, o = {}) {
+  const max = o.max ?? RESOLUTIONS_MAX;
+  const largeur = o.enMemeTemps ?? RESOLUTIONS_EN_MEME_TEMPS;
+  const sortie = trouvees.map((e) => ({ e, candidat: null, siren: null }));
+  let suivant = 0;
+  async function travailleur() {
+    while (suivant < Math.min(max, sortie.length)) {
+      const x = sortie[suivant++];
+      try {
+        const c = sirenSur(x.e, await chercher(x.e.siren || x.e.nom));
+        if (c) { x.candidat = c; x.siren = sirenBrut(c.siren); }
+      } catch { /* lecture impossible : pas de SIREN sûr, le choix se fera à l'ajout */ }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.max(1, largeur) }, travailleur));
+  return sortie;
+}
+
+/**
+ * Une seule liste : les entreprises trouvées des deux façons d'abord (« Les deux », avec la phrase d'internet), puis
+ * celles du registre seul, puis celles d'internet seul. Une entreprise n'apparaît qu'une fois (par SIREN) ; celles que
+ * le patron suit déjà ou a écartées n'apparaissent pas.
+ * @param {{siren: string}[]} registre résultats du registre, dans leur ordre
+ * @param {{e: object, candidat: object|null, siren: string|null}[]} internet entreprises d'internet retrouvées au registre
+ * @param {{suivis?: string[], ecartees?: string[]}} [o] SIREN déjà suivis, SIREN écartés
+ * @returns {{par: 'deux'|'registre'|'internet', registre?: object, internet?: object}[]}
+ */
+function fusionner(registre, internet, o = {}) {
+  const exclus = new Set([...(o.suivis || []), ...(o.ecartees || [])].map(sirenBrut).filter(Boolean));
+  const parSiren = new Map();
+  const seules = [];
+  for (const x of internet) {
+    if (x.siren && exclus.has(x.siren)) continue;
+    if (x.siren) { if (!parSiren.has(x.siren)) parSiren.set(x.siren, x); } else seules.push(x);
+  }
+  const deReg = new Set(registre.map((r) => sirenBrut(r.siren)));
+  const deux = []; const reg = [];
+  for (const r of registre) {
+    const i = parSiren.get(sirenBrut(r.siren));
+    if (i) deux.push({ par: 'deux', registre: r, internet: i }); else reg.push({ par: 'registre', registre: r });
+  }
+  const net = [...parSiren.values()].filter((x) => !deReg.has(x.siren)).concat(seules).sort((a, b) => internet.indexOf(a) - internet.indexOf(b));
+  return [...deux, ...reg, ...net.map((x) => ({ par: 'internet', internet: x }))];
+}
+
+/** Compte de la liste : total, au registre, sur internet, dont trouvées des deux façons. */
+function compterLignes(lignes) {
+  const deux = lignes.filter((l) => l.par === 'deux').length;
+  return { total: lignes.length, registre: lignes.filter((l) => l.par !== 'internet').length, internet: lignes.filter((l) => l.par !== 'registre').length, deux };
+}
+
+/**
+ * Le groupe « Internet » des filtres : masqué sans recherche en ligne pour la page (plugin, site propre : décision 130) ;
+ * grisé au niveau gratuit ou quand les recherches en ligne permises sont faites ; ouvert sinon.
+ * @param {{possible: boolean, gratuit: boolean, usage: {periode?: string, restants?: number|null}|null}} o
+ *   `usage` : dernier décompte rendu par le serveur
+ * @returns {'masque'|'gratuit'|'epuise'|'ouvert'}
+ */
+function etatInternet(o) {
+  if (!o.possible) return 'masque';
+  if (o.gratuit) return 'gratuit';
+  if (o.usage && o.usage.restants === 0) return 'epuise';
+  return 'ouvert';
+}
+
+/**
+ * Un « Chercher » cherche sur internet seulement avec des mots-clés et un groupe Internet ouvert ; sans mots-clés, rien
+ * n'est décompté (la recherche en ligne n'est pas appelée).
+ */
+function chercherSurInternet(mots, etat) { return etat === 'ouvert' && Array.isArray(mots) && mots.length > 0; }
+
+/**
+ * Numéro de chaque recherche : une réponse d'internet arrivée après un nouveau « Chercher » est ignorée.
+ * @returns {{lancer: () => number, courante: (n: number) => boolean}}
+ */
+function creerTours() {
+  let n = 0;
+  return { lancer: () => ++n, courante: (x) => x === n };
+}
+return { RESOLUTIONS_MAX, RESOLUTIONS_EN_MEME_TEMPS, communeComparable, sirenSur, resoudreSirens, fusionner, compterLignes, etatInternet, chercherSurInternet, creerTours };
 })();
 
 /* fonctions/entreprises/ui/prospection.js */
 const m_fonctions_entreprises_ui_prospection = (() => {
 'use strict';
 /**
- * Recherche de nouveaux prospects, dans l'onglet « Prospection » de la page Prospects : un accordéon fermé à
- * l'ouverture, placé au-dessus de la liste des prospects : le patron décrit son client idéal (codes d'activité, zone…)
- * et lance la recherche dans le registre des entreprises. Le lien « ✦ Demander à l'IA », à droite du bouton, ouvre
- * l'Agent commercial en haut de la page : il remplit les filtres, le patron les vérifie et lance la recherche
- * (décision du fondateur du 3 décembre 2026 ; exception à P4 de la décision 126).
- * Premier filtre : « Nom ou SIREN ». Rempli, la recherche se fait par nom dans le registre
- * (`aicockpit_recherche_entreprises_v1`, entreprises actives) ; vide, les autres filtres s'appliquent. Les résultats
- * vont dans une seule liste, toujours au même endroit, sous les filtres.
- * Le patron ajoute à sa liste ou écarte chaque entreprise trouvée. Une entreprise ajoutée rejoint ses prospects et ouvre
- * une vente « Prospection » ; trouvée par son nom, elle n'entre qu'après lecture de sa fiche au registre par son SIREN
- * (règle D6, décision 106).
+ * Recherche de nouveaux prospects, dans l'onglet « Prospection » de la page Prospects (décision du fondateur du
+ * 3 décembre 2026, maquette validée en rouge brique). Les filtres sont toujours visibles, condensés en deux groupes :
+ * - « Registre des entreprises » : Nom ou SIREN, codes d'activité, départements (« Toute la France »), taille,
+ *   création, et « Plus de filtres » (commune, chiffre d'affaires, forme juridique) ;
+ * - « Internet » : mots-clés pour internet. Masqué sans recherche en ligne pour la page (plugin, site propre :
+ *   décision 130) ; grisé au niveau gratuit ou quand les recherches en ligne permises sont faites.
+ * L'Agent commercial remplit les deux groupes (exception à P4 de la décision 126) ; rien n'est lancé sans clic.
+ * Un seul bouton « Chercher » lance deux recherches en parallèle : le registre (`aicockpit_entreprises_similaires_v1`,
+ * ou recherche par nom si « Nom ou SIREN » est rempli), affiché dès son retour ; internet (`chercherEnLigne`, objet
+ * `prospects`, décompté par le serveur) seulement avec des mots-clés, dont les lignes s'ajoutent à leur retour. Une
+ * nouvelle recherche ignore la réponse internet de la précédente.
+ * Une seule liste, colonne « Trouvée par » (fusion par SIREN : `noyau/fusion-prospects.js`). Une entreprise entre dans
+ * le cockpit par son SIREN confirmé au registre (règle D6, décision 106) : tout de suite si le SIREN est sûr, avec un
+ * choix d'établissement sinon (`carte-trouvee.js`).
  */
-const { creer, html, brut, deleguer } = m_interface_ui_dom;
-const { TAILLES, CREATIONS, FORMES, lireCodes, lireDepartements, ciblageComplet, filtrerProspects } = m_fonctions_entreprises_noyau_prospection;
+const { creer, html, brut, deleguer, lienExterne } = m_interface_ui_dom;
+const { TAILLES, CREATIONS, FORMES, MAX_CODES, lireCodes, ciblageComplet, filtrerProspects } = m_fonctions_entreprises_noyau_prospection;
 const { NOM_MIN, NOM_MAX } = m_fonctions_entreprises_noyau_outils_prospection;
 const { normaliserNom } = m_fonctions_entreprises_noyau_etat_entreprises;
 const { sirenLisible } = m_fonctions_entreprises_noyau_registre;
-const { creerProspectsEnLigne } = m_fonctions_entreprises_ui_prospects_en_ligne;
+const { sirenBrut } = m_fonctions_entreprises_noyau_registre_suivi;
+const { fusionner, compterLignes, resoudreSirens, etatInternet, chercherSurInternet, creerTours } = m_fonctions_entreprises_noyau_fusion_prospects;
+const { faitsRecherche, lireResultats } = m_fonctions_entreprises_noyau_recherche_en_ligne;
+const { carteTrouvee } = m_fonctions_entreprises_ui_carte_trouvee;
+const { creerChampMots, creerChampZone } = m_fonctions_commun_ui_champs;
+const { NOMBRE_DEMANDE, texteLimites } = m_fonctions_assistant_noyau_competences;
 const { TRANCHES_CA } = m_interface_noyau_selection;
-const { dateLongue, montantCourt } = m_interface_formats;
+const { montantCourt } = m_interface_formats;
 
 /** Origine notée sur la vente ouverte depuis la prospection (une des `ORIGINES` de `noyau/ventes.js`). */
 const ORIGINE_PROSPECTION = 'Prospection';
+const ROLE = 'Prospect';
+const COLONNES = 6;
 const chiffres = (s) => String(s || '').replace(/\D/g, '');
 
 /**
@@ -18060,160 +18196,305 @@ const chiffres = (s) => String(s || '').replace(/\D/g, '');
  * @param {object} o.tx tous les textes (`TX`)
  * @param {object|null} [o.publics] mode réel : lecture du registre des entreprises (`aicockpit_entreprises_similaires_v1`)
  * @param {object|null} [o.suivi] registre des entreprises (`suivi-registre.js`) : recherche par nom et fiche par SIREN
- * @param {(() => void)|null} [o.surDemanderIA] ouvre l'Agent commercial (lien « Demander à l'IA » ; absent : pas de lien)
- * @param {{assistant: object, competence: object}|null} [o.enLigne] recherche en ligne possible (IA incluse du site)
+ * @param {{assistant: object, competence: object}|null} [o.internet] recherche en ligne possible pour la page (IA
+ *   incluse du site, registre branché) ; absent : groupe Internet masqué
+ * @param {boolean} [o.gratuit] niveau gratuit : groupe Internet grisé
  */
 function creerProspection(o) {
   const { etat, tx } = o;
   const T = tx.prospection;
+  const E = tx.ia.enLigne;
   const d = () => etat.donnees;
   const depart = d().prospection.ciblage;
-  /** Dernière recherche lancée : `filtres`, `nom`, ou rien. */
-  let cherche = null;
+  const tours = creerTours();
+  /** Recherche en cours : son numéro, ce qui est lu au registre, ce qui vient d'internet. */
+  let recherche = null;
   /** Recherche par nom : texte cherché, lecture en cours, erreur, entreprises du registre. */
   let parNom = { q: '', enCours: false, erreur: false, resultats: [] };
+  /** Dernier décompte des recherches en ligne rendu par le serveur ; message de limite reçu du serveur. */
+  let usage = null;
+  let limiteServeur = '';
+  /** Lignes d'internet sans SIREN que le patron a écartées (les autres sont écartées par leur SIREN, dans l'état). */
+  const ecarteesNet = new Set();
+  /** Cartes de choix d'établissement ouvertes, par ligne (redessinées avec la liste). */
+  const cartes = new Map();
   /** Filtres tels que l'agent les a remplis ; toute modification du patron efface le repère « Rempli par l'agent ». */
   let rempli = null;
+  /**
+   * Intitulés connus des codes d'activité, par code : libellé court donné par l'agent, intitulé renvoyé par le registre.
+   * Aucun intitulé n'est écrit par le code de la page (P1).
+   */
+  const libelles = new Map();
+  function etiquetteCode(code) {
+    const l = libelles.get(code) || {};
+    const court = l.agent || l.registre;
+    return { texte: court ? `${code} ${court}` : code, titre: l.registre ? T.libelleRegistre(code, l.registre) : l.agent ? T.libelleAgent(code, l.agent) : undefined };
+  }
+  /** Intitulé lu au registre pour un code : gardé, et l'étiquette du filtre se met à jour si ce code y est. */
+  function apprendre(code, libelle) {
+    if (!code || !libelle || (libelles.get(code) || {}).registre) return false;
+    libelles.set(code, { ...(libelles.get(code) || {}), registre: libelle });
+    return true;
+  }
 
   const el = creer(html`<div class="pn pr">
-    <div class="pr-tete"><button type="button" class="btn p pr-acc" aria-expanded="false">${T.accordeon}</button>${o.surDemanderIA ? brut(html`<button type="button" class="lk mp-analyser-a ag-commercial pr-ia" title="${T.demanderIATitre}"><span class="etoile"></span>${T.demanderIA}</button>`) : ''}<span>${T.accordeonAide}</span></div>
-    <div class="pr-corps" hidden>
-    <form class="pr-form"><div class="r-h"><h2>${T.titre}</h2><span class="agmarque ag-commercial" hidden>${T.rempli.marque}</span></div>
-      <div class="pr-nom"><label class="pr-c pr-nom-c"><span>${T.nom}</span><input data-c="nom" maxlength="${NOM_MAX}" placeholder="${T.nomExemple}" autocomplete="off"><small>${T.nomAide}</small></label></div>
-      <div class="pr-champs">
-        <label class="pr-c"><span>${T.codes}</span><input data-c="naf" value="${depart.naf.join(', ')}" placeholder="${T.codesExemple}"><small>${T.codesAide}</small></label>
-        <div class="pr-c"><span>${T.zone}</span>
-          <label class="pr-l"><input type="radio" name="zone" value="france"${brut(depart.france ? ' checked' : '')}> ${T.france}</label>
-          <label class="pr-l"><input type="radio" name="zone" value="departements"${brut(depart.france ? '' : ' checked')}> ${T.departements}</label>
-          <input data-c="departements" value="${depart.departements.join(', ')}" placeholder="${T.departementsExemple}" aria-label="${T.departements}"></div>
-        <div class="pr-c"><span>${T.taille}</span>${TAILLES.map((t) => brut(html`<label class="pr-l"><input type="checkbox" data-taille="${t.cle}"${brut(depart.tailles.includes(t.cle) ? ' checked' : '')}> ${T.tailles[t.cle]}</label>`))}</div>
-        <label class="pr-c"><span>${T.creation}</span><select data-c="creation">${CREATIONS.map((m) => brut(html`<option value="${m}"${brut(depart.creation === m ? ' selected' : '')}>${T.creations[m]}</option>`))}</select></label>
-        <label class="pr-c"><span>${T.commune}</span><input data-c="commune" value="${depart.commune}" placeholder="${T.communeExemple}"></label>
-        <label class="pr-c"><span>${T.chiffreAffaires}</span><select data-c="ca"><option value="">${tx.filtres.toutCA}</option>${TRANCHES_CA.map((_, i) => brut(html`<option value="${i}"${brut(depart.ca === i ? ' selected' : '')}>${tx.filtres.tranchesCA[i]}</option>`))}</select></label>
-        <label class="pr-c"><span>${T.forme}</span><select data-c="forme"><option value="">${T.toutesFormes}</option>${FORMES.map((f) => brut(html`<option${brut(depart.forme === f ? ' selected' : '')}>${f}</option>`))}</select></label>
-      </div>
-      <div class="pr-pied"><span class="pr-msg" role="status"></span><button class="btn p">${T.chercher}</button></div>
+    <form class="pr-form dc" novalidate><div class="r-h"><h2>${T.titre}</h2><span class="agmarque ag-commercial" hidden>${T.rempli.marque}</span></div>
+      <div class="dc-g" data-groupe="registre"><div class="dc-gt"><b>${T.groupeRegistre}</b><small>${T.groupeRegistreAide}</small></div><div class="dc-gc">
+        <div class="dc-l1"><label class="mp-champ"><span class="mp-l">${T.nom}</span><input data-c="nom" maxlength="${NOM_MAX}" placeholder="${T.nomExemple}" title="${T.nomAide}" autocomplete="off"></label></div>
+        <div class="mp-ligne dc-l2">
+          <div class="mp-champ"><span class="mp-l">${T.taille}</span><div class="fchips mp-natures">${TAILLES.map((t) => brut(html`<button type="button" class="chip" data-taille="${t.cle}" aria-pressed="false">${T.tailles[t.cle]}</button>`))}</div></div>
+          <label class="mp-champ"><span class="mp-l">${T.creation}</span><select data-c="creation">${CREATIONS.map((m) => brut(html`<option value="${m}"${brut(depart.creation === m ? ' selected' : '')}>${T.creations[m]}</option>`))}</select></label>
+          <button type="button" class="lk dc-plus-b" aria-expanded="false" title="${T.plusDeFiltresTitre}">${T.plusDeFiltres}</button>
+        </div>
+        <div class="mp-ligne dc-plus" hidden>
+          <label class="mp-champ"><span class="mp-l">${T.commune}</span><input data-c="commune" value="${depart.commune}" placeholder="${T.communeExemple}"></label>
+          <label class="mp-champ"><span class="mp-l">${T.chiffreAffaires}</span><select data-c="ca"><option value="">${tx.filtres.toutCA}</option>${TRANCHES_CA.map((_, i) => brut(html`<option value="${i}"${brut(depart.ca === i ? ' selected' : '')}>${tx.filtres.tranchesCA[i]}</option>`))}</select></label>
+          <label class="mp-champ"><span class="mp-l">${T.forme}</span><select data-c="forme"><option value="">${T.toutesFormes}</option>${FORMES.map((f) => brut(html`<option${brut(depart.forme === f ? ' selected' : '')}>${f}</option>`))}</select></label>
+        </div>
+      </div></div>
+      <div class="dc-g" data-groupe="internet"><div class="dc-gt"><b>${T.groupeInternet}</b><small>${T.groupeInternetAide}</small></div><div class="dc-gc"><div class="dc-l1 dc-i"></div><p class="r-s dc-limite" hidden></p></div></div>
+      <div class="pr-pied"><span class="pr-msg" role="status"></span><button class="btn p" data-chercher>${T.chercher}</button></div>
     </form>
-    <div class="pr-res"><div class="r-h"><h2 data-total></h2></div><ul></ul><div class="r-pied"></div></div>
-    </div>
+    <div class="pr-res"><div class="r-h"><h2 data-total></h2><span class="r-an" data-detail></span></div><div class="pr-zone"></div><div class="r-pied"></div></div>
   </div>`);
-  const corps = el.querySelector('.pr-corps');
-  const bascule = el.querySelector('.pr-acc');
-  /** Ouvre ou ferme la recherche (accordéon). */
-  function ouvrirRecherche(ouverte) {
-    corps.hidden = !ouverte;
-    bascule.setAttribute('aria-expanded', String(ouverte));
-    bascule.textContent = ouverte ? T.fermer : T.accordeon;
-    bascule.classList.toggle('p', !ouverte); // ouverte : le bouton redevient discret
-  }
-  bascule.onclick = () => ouvrirRecherche(corps.hidden);
-  const lienIA = el.querySelector('.pr-ia');
-  if (lienIA) lienIA.onclick = () => o.surDemanderIA();
   const formulaire = el.querySelector('form.pr-form');
   const champ = (c) => formulaire.querySelector(`[data-c="${c}"]`);
   const message = el.querySelector('.pr-msg');
-  const liste = el.querySelector('.pr-res ul');
+  const zone = el.querySelector('.pr-zone');
   const marque = el.querySelector('.agmarque');
+  const groupeInternet = el.querySelector('[data-groupe="internet"]');
+  const limite = el.querySelector('.dc-limite');
+  const plus = el.querySelector('.dc-plus');
+  const plusB = el.querySelector('.dc-plus-b');
 
-  /** Le client idéal tel qu'il est écrit dans le formulaire. */
+  const changement = () => { message.textContent = ''; majMarque(); };
+  const champCodes = creerChampMots({
+    libelle: T.codes, invite: T.codesInvite, retirerTitre: tx.marches.recherche.retirer, valeurs: depart.naf, classe: 'dc-codes',
+    lire: lireCodes, garder: (v, n) => [...v, ...n].slice(0, MAX_CODES), etiquette: etiquetteCode, surChange: changement
+  });
+  const champZone = creerChampZone({ tx, libelle: T.departements, departements: depart.departements, toute: depart.france, surChange: changement });
+  const champMots = creerChampMots({ libelle: T.motsInternet, invite: T.motsInvite, retirerTitre: tx.marches.recherche.retirer, valeurs: [], classe: 'dc-mots', surChange: changement });
+  el.querySelector('.dc-l1').append(champCodes.element, champZone.element);
+  groupeInternet.querySelector('.dc-i').append(champMots.element);
+  // Un texte qui n'est pas un code reste dans le champ : la page le dit.
+  champCodes.element.querySelector('input').addEventListener('keydown', (ev) => {
+    if ((ev.key === 'Enter' || ev.key === ',') && ev.target.value.trim()) setTimeout(() => { if (ev.target.value.trim()) message.textContent = T.codesIllisibles; });
+  });
+  const posees = () => [...formulaire.querySelectorAll('[data-taille].f')].map((b) => b.dataset.taille);
+  function poserTailles(liste) { for (const b of formulaire.querySelectorAll('[data-taille]')) { const on = liste.includes(b.dataset.taille); b.classList.toggle('f', on); b.setAttribute('aria-pressed', String(on)); } }
+  poserTailles(depart.tailles);
+  function ouvrirPlus(ouvert) { plus.hidden = !ouvert; plusB.setAttribute('aria-expanded', String(ouvert)); plusB.textContent = ouvert ? T.moinsDeFiltres : T.plusDeFiltres; }
+  plusB.onclick = () => ouvrirPlus(plus.hidden);
+  ouvrirPlus(Boolean(depart.commune || depart.ca != null || depart.forme));
+
+  /** État du groupe Internet (masqué, grisé ou ouvert). */
+  const internet = () => (limiteServeur && o.internet && !o.gratuit ? 'epuise' : etatInternet({ possible: Boolean(o.internet), gratuit: Boolean(o.gratuit), usage }));
+  function majInternet() {
+    const e = internet();
+    groupeInternet.hidden = e === 'masque';
+    groupeInternet.classList.toggle('dc-off', e === 'gratuit' || e === 'epuise');
+    champMots.element.querySelector('input').disabled = e !== 'ouvert';
+    const texte = e === 'gratuit' ? E.gratuitFini : e === 'epuise' ? (limiteServeur || texteLimites(usage, E)) : '';
+    limite.textContent = texte;
+    limite.hidden = !texte;
+  }
+
+  /** Le client idéal tel qu'il est écrit dans les filtres du registre. */
   function lireFormulaire() {
+    const z = champZone.valeur();
     return {
-      naf: lireCodes(champ('naf').value),
-      france: formulaire.querySelector('[name="zone"]:checked').value === 'france',
-      departements: lireDepartements(champ('departements').value),
-      tailles: [...formulaire.querySelectorAll('[data-taille]:checked')].map((c) => c.dataset.taille),
+      naf: lireCodes(champCodes.valeurs().join(' ')),
+      france: z.toute,
+      departements: z.departements,
+      tailles: posees(),
       creation: Number(champ('creation').value),
       commune: champ('commune').value.trim(),
       ca: champ('ca').value === '' ? null : Number(champ('ca').value),
       forme: champ('forme').value
     };
   }
-  /** Tout ce que montre le formulaire, nom compris : sert au repère « Rempli par l'agent ». */
-  const signature = () => JSON.stringify([champ('nom').value.trim(), lireFormulaire()]);
+  const motsInternet = () => (internet() === 'ouvert' ? champMots.valeurs() : []);
+  /** Tout ce que montrent les filtres : sert au repère « Rempli par l'agent ». */
+  const signature = () => JSON.stringify([champ('nom').value.trim(), lireFormulaire(), champMots.valeurs()]);
+  function majMarque() { if (rempli && rempli !== signature()) rempli = null; marque.hidden = !rempli; }
   const suivie = (x) => d().entreprises.some((e) => (x.siren && chiffres(e.siren) === chiffres(x.siren)) || (x.nom && e.nom === normaliserNom(x.nom)));
 
-  /** Ligne d'une entreprise trouvée par les filtres (registre de prospection). */
-  const ligneFiltres = (e) => html`<li><div class="pr-e"><b>${e.nom}</b><span>${[`${e.codePostal} ${e.ville}`.trim(), e.activite, e.forme, e.eff ? tx.fiche.identite.effectifs[e.eff] : null, e.creation ? T.creeeLe(dateLongue(e.creation)) : null, e.ca != null ? T.ca(montantCourt(e.ca), e.caAn) : T.caNonCommunique].filter(Boolean).join(' · ')}</span></div>
-            <button type="button" class="btn sm p" data-suivre="${e.siren}" data-liste="entreprises" data-pastille="non">${T.suivre}</button><button type="button" class="lk" data-ecarter="${e.siren}">${T.ecarter}</button></li>`;
-  /** Ligne d'une entreprise trouvée par son nom (registre des entreprises), dans la même liste. */
-  const ligneNom = (x) => html`<li><div class="pr-e"><b>${(x.nom || sirenLisible(x.siren)).toUpperCase()}</b><span>${[x.commune, T.siren(sirenLisible(x.siren)), x.naf].filter(Boolean).join(' · ')}</span><span class="r-s" role="status"></span></div>
-            <button type="button" class="btn sm p" data-ajouter-nom="${x.siren}" data-liste="entreprises" data-pastille="non">${T.suivre}</button></li>`;
-
-  function dessiner() {
-    champ('departements').disabled = formulaire.querySelector('[name="zone"]:checked').value === 'france';
-    if (rempli && rempli !== signature()) rempli = null;
-    marque.hidden = !rempli;
-    const total = el.querySelector('[data-total]');
-    const pied = el.querySelector('.pr-res .r-pied');
-    el.querySelector('.pr-res .r-h').hidden = !cherche;
-    if (cherche === 'nom') {
-      const trouvees = parNom.resultats.filter((x) => !suivie(x));
-      total.textContent = parNom.enCours ? tx.registre.lecture.enCours : parNom.erreur ? T.nomErreur : T.resultats(trouvees.length);
-      total.classList.toggle('attente', parNom.enCours);
-      pied.textContent = T.sourcesNom;
-      liste.innerHTML = parNom.enCours ? '' : !trouvees.length ? html`<li class="pr-vide">${parNom.erreur ? T.nomErreur : tx.registre.lecture.aucune}</li>` : trouvees.map(ligneNom).join('');
-      return;
+  // ——— liste unique ———
+  /** Résultats du registre, sous une forme commune (filtres ou nom). */
+  function lignesRegistre() {
+    if (!recherche || !recherche.registre) return [];
+    if (recherche.registre === 'nom') {
+      const ecartees = d().prospection.ecartees.map(sirenBrut);
+      return parNom.enCours ? [] : parNom.resultats.filter((x) => !suivie(x) && !ecartees.includes(sirenBrut(x.siren))).map((x) => ({ siren: x.siren, nom: (x.nom || sirenLisible(x.siren)).toUpperCase(), lieu: x.commune, activite: x.naf, activiteLibelle: x.nafLibelle, eff: null, ca: null, ajout: 'fiche', x }));
     }
     const p = d().prospection;
-    const trouvees = cherche ? filtrerProspects(p.registre, p.ciblage, { suivies: d().entreprises.map((e) => e.nom), ecartees: p.ecartees, aujourdhui: d().aujourdhui }) : [];
-    const l = o.publics ? o.publics.etat().prospects : null;
-    const lecture = cherche && l && l.cle ? (l.enCours ? tx.registre.lecture.enCours : l.erreur ? (tx.marches.publics.erreurs[l.erreur] || tx.marches.publics.erreurs.inconnue) : null) : null;
-    total.textContent = lecture || T.resultats(trouvees.length);
-    total.classList.toggle('attente', Boolean(cherche && l && l.cle && l.enCours));
-    pied.textContent = T.sources;
-    liste.innerHTML = !cherche ? html`<li class="pr-vide">${T.aChercher}</li>`
-      : !trouvees.length ? html`<li class="pr-vide">${T.aucun}</li>`
-        : trouvees.map(ligneFiltres).join('');
+    return filtrerProspects(p.registre, p.ciblage, { suivies: d().entreprises.map((e) => e.nom), ecartees: p.ecartees, aujourdhui: d().aujourdhui })
+      .map((e) => ({ siren: e.siren, nom: e.nom, lieu: `${e.codePostal} ${e.ville}`.trim(), activite: e.activite, activiteLibelle: e.activiteLibelle, eff: e.eff, ca: e.ca, caAn: e.caAn, ajout: 'registre', x: e }));
+  }
+  /** Entreprises d'internet encore à montrer : ni suivies, ni écartées. */
+  function lignesInternet() {
+    if (!recherche || !recherche.internet) return [];
+    return recherche.internet.lignes.filter((l) => !ecarteesNet.has(l.cle) && !suivie({ siren: l.siren, nom: l.candidat ? l.candidat.nom : l.e.nom }) && !suivie({ nom: l.e.nom }));
   }
 
+  const badge = (par) => html`<span class="bdg ${par === 'deux' ? 'vt' : 'gr'}">${T.trouveePar[par]}</span>`;
+  const pourquoi = (i) => (i ? html`<span class="r-s dc-pq">${i.e.raison} ${brut(lienExterne(i.e.source, T.voirLaPage, 'lk'))}</span>` : '');
+  function ligne(l) {
+    const r = l.registre; const i = l.internet;
+    const c = i && i.candidat;
+    const nom = r ? r.nom : (c && c.nom) || i.e.nom;
+    const siren = r ? r.siren : i.siren;
+    const lieu = r ? r.lieu : (c && c.commune) || i.e.ville;
+    const sous = [lieu, siren ? T.siren(sirenLisible(siren)) : null].filter(Boolean).join(' · ');
+    // Activité : l'intitulé renvoyé par le registre, le code en petit ; une ligne d'internet sans SIREN retrouvé : rien.
+    const code = r ? r.activite : c ? c.naf : null;
+    const intitule = r ? r.activiteLibelle : c ? c.nafLibelle : null;
+    const activite = intitule ? html`${intitule} <span class="r-an">${code || ''}</span>` : html`${code || (r ? tx.effectifInconnu : '')}`;
+    const eff = r ? (r.eff ? tx.fiche.identite.effectifs[r.eff] : null) : i.e.effectif;
+    const ca = r ? (r.ca != null ? html`${montantCourt(r.ca)} <span class="r-an">${r.caAn}</span>` : html`<span class="r-an">${tx.role.nonPublie}</span>`) : i.e.chiffreAffaires ? html`${i.e.chiffreAffaires}` : html`<span class="r-an">${tx.role.nonPublie}</span>`;
+    const cle = r ? r.siren : i.cle;
+    const ouverte = !r && cartes.has(cle);
+    const ajouter = r ? (r.ajout === 'registre' ? html`data-suivre="${r.siren}" data-liste="entreprises" data-pastille="non"` : html`data-ajouter-nom="${r.siren}" data-liste="entreprises" data-pastille="non"`)
+      : i.siren ? html`data-ajouter-nom="${i.siren}" data-liste="entreprises" data-pastille="non"` : html`data-ajouter-net="${i.cle}" data-liste="entreprises" data-pastille="non"`;
+    const ecarter = siren ? html`data-ecarter="${sirenLisible(siren)}"` : html`data-ecarter-net="${i.cle}"`;
+    return html`<tr data-cle="${cle}"><td class="dc-e"><b>${nom}</b>${sous ? brut(html`<span class="r-s">${sous}</span>`) : ''}${brut(pourquoi(i))}<span class="r-s pr-st" role="status"></span></td>
+      <td>${brut(badge(l.par))}</td><td class="dc-act">${brut(activite)}</td><td class="nw">${eff || tx.effectifInconnu}</td><td class="num nw">${brut(ca)}</td>
+      <td class="num nw">${ouverte ? '' : brut(html`<span class="mp-act"><button type="button" class="btn sm p" ${brut(ajouter)}>${T.suivre}</button><button type="button" class="lk" ${brut(ecarter)}>${T.ecarter}</button></span>`)}</td></tr>${ouverte ? brut(html`<tr class="pr-choix" data-carte="${cle}"><td colspan="${COLONNES}"></td></tr>`) : ''}`;
+  }
+
+  /** Lignes affichées (pour les actions). */
+  let affichees = [];
+  function dessiner() {
+    majMarque();
+    majInternet();
+    const total = el.querySelector('[data-total]');
+    const detail = el.querySelector('[data-detail]');
+    const pied = el.querySelector('.pr-res .r-pied');
+    el.querySelector('.pr-res .r-h').hidden = !recherche;
+    detail.textContent = '';
+    total.classList.remove('attente');
+    if (!recherche) {
+      zone.innerHTML = html`<ul><li class="pr-vide">${T.aChercher}</li></ul>`;
+      pied.textContent = T.sources;
+      return;
+    }
+    const net = recherche.internet;
+    const p = d().prospection;
+    const ecartees = [...p.ecartees, ...d().entreprises.map((e) => e.siren).filter(Boolean)];
+    affichees = fusionner(lignesRegistre(), lignesInternet(), { ecartees });
+    // Un code tapé à la main prend l'intitulé du registre dès qu'un résultat portant ce code revient.
+    let appris = false;
+    for (const l of affichees) {
+      if (l.registre) appris = apprendre(l.registre.activite, l.registre.activiteLibelle) || appris;
+      if (l.internet && l.internet.candidat) appris = apprendre(l.internet.candidat.naf, l.internet.candidat.nafLibelle) || appris;
+    }
+    if (appris) champCodes.redessiner();
+    const n = compterLignes(affichees);
+    // Lecture du registre en cours (mode réel) ou en erreur : dite dans le titre.
+    const l = recherche.registre === 'filtres' && o.publics ? o.publics.etat().prospects : null;
+    const lecture = recherche.registre === 'nom'
+      ? (parNom.enCours ? tx.registre.lecture.enCours : parNom.erreur ? T.nomErreur : null)
+      : l && l.cle ? (l.enCours ? tx.registre.lecture.enCours : l.erreur ? (tx.marches.publics.erreurs[l.erreur] || tx.marches.publics.erreurs.inconnue) : null) : null;
+    const lectureEnCours = (recherche.registre === 'nom' && parNom.enCours) || Boolean(l && l.cle && l.enCours && recherche.registre === 'filtres');
+    if (lecture) { total.textContent = lecture; total.classList.toggle('attente', lectureEnCours); }
+    else if (net && net.enCours) total.textContent = T.registreSeul(n.registre);
+    else { total.textContent = T.resultats(n.total); if (net) detail.textContent = T.detail(n.registre, n.internet, n.deux); }
+    const enCours = net && net.enCours ? html`<tr class="dc-encours"><td colspan="${COLONNES}" class="vide-t"><span class="cet actif ag-commercial">${T.enLigne.enCours}</span><span class="r-s">${T.enLigne.enCoursAide}</span></td></tr>` : '';
+    const fin = net && !net.enCours && (net.erreur || net.aucune) ? html`<tr class="dc-net"><td colspan="${COLONNES}" class="vide-t">${net.erreur || T.enLigne.aucune}</td></tr>` : '';
+    if (!affichees.length && !enCours && !fin) {
+      zone.innerHTML = lectureEnCours ? '' : html`<ul><li class="pr-vide">${recherche.registre === 'nom' ? (parNom.erreur ? T.nomErreur : tx.registre.lecture.aucune) : T.aucun}</li></ul>`;
+    } else {
+      const c = T.colonnes;
+      zone.innerHTML = html`<div class="defile"><table class="dc-t"><thead><tr><th>${c.entreprise}</th><th>${c.trouveePar}</th><th>${c.activite}</th><th>${c.effectif}</th><th class="num">${c.ca}</th><th></th></tr></thead><tbody>${brut(affichees.map(ligne).join(''))}${brut(fin)}${brut(enCours)}</tbody></table></div>`;
+      for (const [cle, carte] of cartes) { const td = zone.querySelector(`[data-carte="${cle}"] td`); if (td) td.append(carte); }
+    }
+    pied.textContent = [net ? T.sourcesInternet : recherche.registre === 'nom' ? T.sourcesNom : T.sources, net && usage ? texteLimites(usage, E) : ''].filter(Boolean).join(' ');
+  }
+
+  // ——— recherches ———
   /** Recherche par nom ou SIREN dans le registre des entreprises (entreprises actives). */
-  async function chercherParNom(q) {
-    if (!o.suivi) { message.textContent = T.nomSansConnecteur; return; }
-    cherche = 'nom';
-    const tour = { q, enCours: true, erreur: false, resultats: [] };
-    parNom = tour;
-    dessiner();
-    try { tour.resultats = await o.suivi.chercher(q); } catch { tour.erreur = true; }
-    tour.enCours = false;
-    if (parNom === tour) dessiner();
+  async function chercherParNom(q, tour) {
+    const lecture = { q, enCours: true, erreur: false, resultats: [] };
+    parNom = lecture;
+    try { lecture.resultats = await o.suivi.chercher(q); } catch { lecture.erreur = true; }
+    lecture.enCours = false;
+    if (parNom === lecture && tours.courante(tour)) dessiner();
   }
 
-  formulaire.addEventListener('input', () => { if (rempli && rempli !== signature()) dessiner(); });
-  formulaire.addEventListener('change', () => { message.textContent = ''; dessiner(); });
+  /** La zone des filtres, écrite (pour la recherche sur internet). */
+  function zoneEcrite(c) { return c.france ? T.enLigne.zoneFrance : c.departements.length ? T.enLigne.zoneDepartements(c.departements) : ''; }
+
+  /** Recherche sur internet (objet `prospects`) ; ses lignes s'ajoutent à la liste, une fois retrouvées au registre. */
+  async function chercherInternet(tour, mots, c) {
+    const net = { enCours: true, lignes: [], erreur: '', aucune: false };
+    recherche.internet = net;
+    const { assistant, competence } = o.internet;
+    try {
+      const consigne = competence.consigneRechercheEnLigne({ role: ROLE, pluriel: tx.roles[ROLE].plusieurs, nombre: NOMBRE_DEMANDE, faits: faitsRecherche(d(), ROLE), precision: T.enLigne.precision(mots, zoneEcrite(c)) });
+      const r = await assistant.chercherEnLigne(consigne, competence.OUTIL_RECHERCHE_EN_LIGNE, 'prospects');
+      if (!tours.courante(tour)) return;
+      if (r.enLigne) usage = r.enLigne;
+      const lu = lireResultats(r.rendu, r.sources, { suivies: d().entreprises.map((x) => x.nom), nombre: (r.enLigne && r.enLigne.resultats) || NOMBRE_DEMANDE });
+      const resolues = await resoudreSirens(lu.entreprises, (q) => o.suivi.chercher(q));
+      if (!tours.courante(tour)) return;
+      net.lignes = resolues.map((x, k) => ({ ...x, cle: `i${tour}-${k}` }));
+      net.aucune = !net.lignes.length;
+    } catch (e) {
+      if (!tours.courante(tour)) return;
+      if (e && e.codeIA === 'limite') limiteServeur = e.messagePatron || E.essaiFini;
+      net.erreur = (e && e.messagePatron) || T.enLigne.echec;
+    }
+    net.enCours = false;
+    dessiner();
+  }
+
+  formulaire.addEventListener('input', majMarque);
+  formulaire.addEventListener('change', changement);
+  deleguer(formulaire, 'click', '[data-taille]', (b) => { poserTailles(b.classList.contains('f') ? posees().filter((t) => t !== b.dataset.taille) : [...posees(), b.dataset.taille]); changement(); });
   formulaire.addEventListener('submit', (ev) => {
     ev.preventDefault();
     message.textContent = '';
     const q = champ('nom').value.trim();
-    if (q) {
-      if (q.length < NOM_MIN && chiffres(q).length !== 9) { message.textContent = T.nomCourt; return; }
-      chercherParNom(q);
-      return;
-    }
     const c = lireFormulaire();
-    if (!ciblageComplet(c)) { message.textContent = T.incomplet; return; }
-    cherche = 'filtres';
-    etat.reglerCiblage(c);
-    if (o.publics) o.publics.prospects(c);
+    const mots = motsInternet();
+    const surInternet = chercherSurInternet(mots, internet());
+    if (q && q.length < NOM_MIN && chiffres(q).length !== 9) { message.textContent = T.nomCourt; return; }
+    if (q && !o.suivi && !surInternet) { message.textContent = T.nomSansConnecteur; return; }
+    const parFiltres = !q && ciblageComplet(c);
+    if (!q && !parFiltres && !surInternet) { message.textContent = T.incomplet; return; }
+    const tour = tours.lancer();
+    cartes.clear();
+    recherche = { tour, registre: q && o.suivi ? 'nom' : parFiltres ? 'filtres' : null, internet: null };
+    if (!q && !parFiltres) message.textContent = T.incomplet; // internet seul : le registre attend un code et une zone
+    if (recherche.registre === 'nom') { parNom = { q, enCours: true, erreur: false, resultats: [] }; chercherParNom(q, tour); }
+    if (recherche.registre === 'filtres') { etat.reglerCiblage(c); if (o.publics) o.publics.prospects(c); }
+    if (surInternet) chercherInternet(tour, mots, c);
     dessiner();
   });
+
+  // ——— actions sur une ligne ———
   deleguer(el, 'click', '[data-suivre]', (b) => {
     const e = d().prospection.registre.find((x) => x.siren === b.dataset.suivre);
     if (!e) return;
     // L'entreprise rejoint les prospects suivis, et une vente s'ouvre à la première étape.
-    etat.ajouterEntreprise({ nom: e.nom, roles: ['Prospect'], registre: e });
+    etat.ajouterEntreprise({ nom: e.nom, roles: [ROLE], registre: e });
     etat.ajouterVente({ entreprise: e.nom, origine: ORIGINE_PROSPECTION });
   });
-  // Trouvée par son nom : la fiche est lue au registre par son SIREN d'abord ; introuvable, elle n'entre pas.
+  // Trouvée par son nom, ou sur internet avec un SIREN sûr : la fiche est lue au registre par son SIREN d'abord ;
+  // introuvable, elle n'entre pas (règle D6, décision 106).
   deleguer(el, 'click', '[data-ajouter-nom]', async (b) => {
-    const x = parNom.resultats.find((r) => r.siren === b.dataset.ajouterNom);
-    const statut = b.parentElement.querySelector('[role="status"]');
-    const dire = (t, erreur = false) => { statut.textContent = t; statut.className = erreur ? 'pr-msg' : 'r-s'; };
-    if (!x || !o.suivi) return;
+    const siren = b.dataset.ajouterNom;
+    const l = affichees.find((x) => (x.registre && sirenBrut(x.registre.siren) === sirenBrut(siren)) || (x.internet && x.internet.siren === sirenBrut(siren)));
+    const statut = b.closest('tr').querySelector('[role="status"]');
+    const dire = (t, erreur = false) => { statut.textContent = t; statut.className = erreur ? 'pr-msg pr-st' : 'r-s pr-st'; };
+    if (!l || !o.suivi) return;
+    const nom = l.registre ? l.registre.x.nom : (l.internet.candidat && l.internet.candidat.nom) || l.internet.e.nom;
+    const commune = l.registre ? l.registre.x.commune : (l.internet.candidat && l.internet.candidat.commune) || l.internet.e.ville;
     b.disabled = true;
     dire(T.ajoutEnCours);
     try {
-      const fiche = await o.suivi.fiche(x.siren);
-      const e = etat.ajouterEntreprise({ nom: fiche.nom || x.nom || sirenLisible(x.siren), ville: fiche.ville || x.commune || '', roles: ['Prospect'] });
+      const fiche = await o.suivi.fiche(siren);
+      const e = etat.ajouterEntreprise({ nom: fiche.nom || nom || sirenLisible(siren), ville: fiche.ville || commune || '', roles: [ROLE] });
       etat.mettreAJourEntreprise(e.nom, fiche);
       etat.ajouterVente({ entreprise: e.nom, origine: ORIGINE_PROSPECTION });
       if (o.suivi.actualiser) o.suivi.actualiser(e.nom, true).catch(() => {});
@@ -18222,50 +18503,55 @@ function creerProspection(o) {
       dire(err && err.code === 'introuvable' ? T.introuvable : T.nomErreur, true);
     }
   });
+  // Trouvée sur internet sans SIREN sûr : la carte commune lit le registre et propose de choisir l'établissement.
+  deleguer(el, 'click', '[data-ajouter-net]', (b) => {
+    const l = affichees.find((x) => x.internet && x.internet.cle === b.dataset.ajouterNet);
+    if (!l) return;
+    cartes.set(l.internet.cle, carteTrouvee({ e: l.internet.e, role: ROLE, libelleRole: tx.roles[ROLE], etat, suivi: o.suivi, E, lireDabord: true }));
+    dessiner();
+  });
   deleguer(el, 'click', '[data-ecarter]', (b) => etat.ecarterProspect(b.dataset.ecarter));
-
-  /** La zone des filtres, écrite (pour la recherche en ligne avec les mots du patron). */
-  function zoneEcrite() {
-    const c = lireFormulaire();
-    return c.france ? T.enLigne.zoneFrance : c.departements.length ? T.enLigne.zoneDepartements(c.departements) : '';
-  }
+  deleguer(el, 'click', '[data-ecarter-net]', (b) => { ecarteesNet.add(b.dataset.ecarterNet); dessiner(); });
 
   /**
-   * Filtres remplis par l'Agent commercial : seules les valeurs données changent ; un nom donné passe la recherche par
-   * nom, des filtres donnés sans nom vident le champ du nom. Les champs remplis arrivent avec l'animation des marchés
+   * Filtres remplis par l'Agent commercial : seules les valeurs données changent ; un nom donné passe la recherche au
+   * registre par nom, des filtres donnés sans nom vident le champ du nom. Les mots-clés pour internet ne sont écrits que
+   * si le groupe Internet est ouvert. Les champs remplis arrivent l'un après l'autre avec l'animation des marchés
    * publics, à la couleur de l'agent ; le repère « ✦ Rempli par l'agent » reste tant que le patron n'y touche pas.
    * Rien n'est lancé ni enregistré.
    * @param {{valeurs: object, mots: string[]}} compte
-   * @returns {{fort: string, suite: string, element?: HTMLElement}}
+   * @returns {{fort: string, suite: string}}
    */
   function remplir(compte) {
     const v = (compte && compte.valeurs) || {};
+    const mots = internet() === 'ouvert' ? ((compte && compte.mots) || []) : [];
     const touches = [];
     const poser = (c, valeur) => { const x = champ(c); x.value = valeur; touches.push(x); };
     if (v.nom !== undefined) poser('nom', v.nom);
     else if (Object.keys(v).length && champ('nom').value) poser('nom', '');
-    if (v.naf) poser('naf', v.naf.join(', '));
+    for (const [code, court] of Object.entries(v.libelles || {})) libelles.set(code, { ...(libelles.get(code) || {}), agent: court });
+    if (v.naf) { champCodes.remplir(v.naf); touches.push(...champCodes.element.querySelectorAll('.mp-mot')); }
     if (v.france !== undefined) {
-      const radio = formulaire.querySelector(`[name="zone"][value="${v.france ? 'france' : 'departements'}"]`);
-      radio.checked = true;
-      touches.push(radio.closest('.pr-l'));
-      if (!v.france) poser('departements', v.departements.join(', '));
+      champZone.remplir({ departements: v.france ? [] : v.departements, toute: v.france });
+      touches.push(...(v.france ? [champZone.element.querySelector('.mp-ck')] : champZone.element.querySelectorAll('.mp-mot')));
     }
-    if (v.tailles) for (const b of formulaire.querySelectorAll('[data-taille]')) { b.checked = v.tailles.includes(b.dataset.taille); if (b.checked) touches.push(b.closest('.pr-l')); }
+    if (v.tailles) { poserTailles(v.tailles); touches.push(...formulaire.querySelectorAll('[data-taille].f')); }
     if (v.creation !== undefined) poser('creation', String(v.creation));
     if (v.commune !== undefined) poser('commune', v.commune);
     if (v.ca !== undefined) poser('ca', v.ca == null ? '' : String(v.ca));
     if (v.forme !== undefined) poser('forme', v.forme);
-    ouvrirRecherche(true);
+    if (v.commune || v.ca != null || v.forme) ouvrirPlus(true);
+    if (mots.length) { champMots.remplir(mots); touches.push(...champMots.element.querySelectorAll('.mp-mot')); }
     message.textContent = '';
     rempli = signature();
     dessiner();
-    for (const x of touches) {
+    touches.forEach((x, k) => {
       x.classList.remove('mp-arrive', 'ag-commercial');
       void x.offsetWidth; // l'animation rejoue à chaque remplissage
+      x.style.animationDelay = `${(k * 0.08).toFixed(2)}s`;
       x.classList.add('mp-arrive', 'ag-commercial');
-      x.addEventListener('animationend', () => x.classList.remove('mp-arrive', 'ag-commercial'), { once: true });
-    }
+      x.addEventListener('animationend', () => { x.classList.remove('mp-arrive', 'ag-commercial'); x.style.animationDelay = ''; }, { once: true });
+    });
     const R = T.rempli;
     const parties = [
       v.nom ? R.nom : null,
@@ -18275,17 +18561,20 @@ function creerProspection(o) {
       v.creation ? R.creation(v.creation) : null,
       v.commune ? R.commune : null,
       v.ca != null ? R.ca : null,
-      v.forme ? R.forme : null
+      v.forme ? R.forme : null,
+      mots.length ? R.mots(mots.length) : null
     ].filter(Boolean);
-    const mots = (compte && compte.mots) || [];
-    const element = o.enLigne && mots.length && !v.nom
-      ? creerProspectsEnLigne({ etat, tx, assistant: o.enLigne.assistant, competence: o.enLigne.competence, suivi: o.suivi, mots, zone: zoneEcrite })
-      : null;
-    return { fort: R.fort, suite: R.suite(parties.join(', ') || R.autres), ...(element ? { element } : {}) };
+    return { fort: R.fort, suite: R.suite(parties.join(', ') || R.autres) };
   }
 
   dessiner();
-  return { element: el, actualiser: dessiner, remplir, ouvrir: () => ouvrirRecherche(true) };
+  return {
+    element: el,
+    actualiser: dessiner,
+    remplir,
+    /** La recherche sur internet peut-elle être lancée d'ici (groupe Internet ouvert) ? */
+    internetOuvert: () => internet() === 'ouvert'
+  };
 }
 return { creerProspection };
 })();
@@ -18555,11 +18844,13 @@ const m_fonctions_entreprises_ui_page_role = (() => {
  * - En haut, le bloc d'IA : à l'ouverture, l'IA écrit un point rapide sur l'actualité du rôle, puis demande si le
  *   patron veut en savoir plus ; la suite est une conversation. La recherche en ligne se fait dans la conversation (décision 105).
  *   L'Agent veille entreprises tient la boîte, sauf sur la page Prospects : l'Agent commercial, qui remplit les filtres
- *   de la recherche de prospects (décision du fondateur du 3 décembre 2026).
+ *   de la recherche de prospects et suit les ventes (décisions du fondateur du 3 décembre 2026). Sur l'onglet
+ *   Prospection, sa boîte est ouverte, avec son accueil et trois exemples cliquables ; sur Ventes et Cartographie, elle
+ *   est réduite à son bandeau.
  * - Dessous, des onglets : la liste (filtres repliés), la cartographie du rôle et, pour les prospects, les ventes et
  *   la prospection.
  */
-const { creer, html, brut, deleguer, defilerVers } = m_interface_ui_dom;
+const { creer, html, brut, deleguer } = m_interface_ui_dom;
 const { creerChat, messageErreur } = m_fonctions_assistant_ui_chat;
 const { habillerAgent } = m_fonctions_assistant_ui_agent;
 const { creerCarte } = m_fonctions_entreprises_ui_carte;
@@ -18590,8 +18881,12 @@ function creerPageRole(c, role) {
   let texteDuPoint = ''; // le point rapide affiché : l'IA le reçoit quand le patron poursuit la conversation
   /** Page Prospects : l'Agent commercial, sa consigne et ses fonctions (il remplit les filtres de la recherche). */
   const pageProspects = role.role === 'Prospect';
-  const contexteDeLaPage = () => (pageProspects ? c.competence.CONTEXTES.prospects() : c.competence.CONTEXTES.role(role.role, R.plusieurs));
   let prospection = null;
+  /** Onglet affiché (la page Prospects change la boîte de l'agent selon l'onglet). */
+  let onglet = null;
+  /** Recherche sur internet possible pour la page (IA incluse du site, registre branché) : sinon l'agent ne remplit que le registre. */
+  const internetPossible = pageProspects && Boolean(assistant.enLigne && c.suivi);
+  const contexteDeLaPage = () => (pageProspects ? c.competence.CONTEXTES.prospects(internetPossible && (!prospection || prospection.internetOuvert())) : c.competence.CONTEXTES.role(role.role, R.plusieurs));
 
   // Pas de titre visible : le menu de gauche et le fil d'Ariane disent où l'on est ; il reste pour les lecteurs d'écran.
   const el = creer(html`<main class="ecran"><h1 class="sr">${R.titre}</h1></main>`);
@@ -18599,7 +18894,7 @@ function creerPageRole(c, role) {
   const masquage = masquageDuTexte(c.stockage, CLE_ANALYSE);
   const chat = creerChat({
     masquage,
-    refaire: { texte: T.analyse.refaire, surClic: () => ouvrirPoint(true), visible: () => duRole().length > 0 },
+    refaire: { texte: T.analyse.refaire, surClic: () => ouvrirPoint(true), visible: () => duRole().length > 0 && !(pageProspects && onglet === 'prospection') },
     assistant, tx: tx.ia, classe: 'pn clb hero', champ: P.champ, questions: P.questions, icone: 'etoile',
     ouverture: T.analyse.phrase(R),
     outils: c.competence.OUTILS_DES_PAGES[pageProspects ? 'prospects' : 'role'],
@@ -18629,9 +18924,9 @@ function creerPageRole(c, role) {
   const carte = creerCarte({ etat, tx, id: `carte-${role.cle}`, role, vue: role.vue, surFiche: c.allerFiche, memoire: c.memoire });
   prospection = onglets.includes('prospection') ? creerProspection({
     etat, tx, publics: c.publics || null, suivi: c.suivi || null,
-    surDemanderIA: pageProspects && chat.disponible && !assistant.gratuit ? demanderIA : null,
-    // Recherche en ligne avec les mots du patron : seulement si l'IA peut chercher en ligne et que le registre est branché.
-    enLigne: pageProspects && assistant.enLigne && c.suivi ? { assistant, competence: c.competence } : null
+    // Groupe « Internet » des filtres : seulement si l'IA peut chercher en ligne et que le registre est branché.
+    internet: internetPossible ? { assistant, competence: c.competence } : null,
+    gratuit: Boolean(assistant.gratuit)
   }) : null;
   const ventes = onglets.includes('ventes') ? creerVentes({ etat, tx, surFiche: c.allerFiche }) : null;
   for (const [cle, panneau] of [['carte', carte], ['prospection', prospection], ['ventes', ventes]]) {
@@ -18645,27 +18940,39 @@ function creerPageRole(c, role) {
   // Recherche en ligne : compétence de l'agent dans la conversation (décision 105), plus de bouton séparé.
   el.append(chat.element, duo);
 
-  /** « ✦ Demander à l'IA » : l'Agent commercial s'ouvre en haut de la page, le curseur dans son champ. */
-  function demanderIA() {
-    agent.ouvrir();
-    const champ = chat.element.querySelector('.clf input');
-    if (champ) { champ.placeholder = tx.prospection.champAgent; champ.setAttribute('aria-label', tx.prospection.champAgent); }
-    if (typeof chat.element.scrollIntoView === 'function') defilerVers(chat.element);
-    if (champ) champ.focus({ preventScroll: true });
-  }
+  // ——— page Prospects : accueil de l'agent sur l'onglet Prospection, à la place du point rapide ———
+  const champAgent = chat.element.querySelector('.clf input');
+  const ouvertureDuPoint = pageProspects ? [...chat.element.querySelectorAll('.clfil0 > *')] : [];
+  const accueil = pageProspects
+    ? creer(html`<div class="bc pr-accueil" hidden><div class="cm"><p>${internetPossible ? tx.prospection.accueil : tx.prospection.accueilSansInternet}</p></div></div>`)
+    : null;
+  if (accueil) { const bloc = chat.element.querySelector('.clfil0'); if (bloc) bloc.append(accueil); else ouvertureDuPoint.length = 0; }
+  /** Questions sous le champ, sur l'onglet Prospection : les exemples, puis les questions de relance après un remplissage. */
+  let questionsProspection = tx.prospection.exemples;
 
   /** Filtres remplis par l'Agent commercial : la recherche s'affiche, remplie ; les questions de relance changent. */
   function remplisParLAgent(compte) {
     if (!prospection) return null;
+    questionsProspection = tx.prospection.questionsApresRemplissage;
     montrerOnglet('prospection');
-    const m = prospection.remplir(compte);
-    chat.changerQuestions(tx.prospection.questionsApresRemplissage, { envoyer: true });
-    return m;
+    return prospection.remplir(compte);
   }
 
   function montrerOnglet(t) {
+    onglet = t;
     for (const b of duo.querySelectorAll('.r-tabs button')) { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', String(b.dataset.t === t)); }
     for (const p of duo.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== t;
+    if (!pageProspects || !accueil) return;
+    // Onglet Prospection : boîte ouverte, accueil, exemples cliquables ; ailleurs : réduite, comme avant.
+    const ici = t === 'prospection';
+    accueil.hidden = !ici;
+    for (const x of ouvertureDuPoint) x.hidden = ici;
+    const invite = ici ? tx.prospection.champAgent : P.champ;
+    if (champAgent) { champAgent.placeholder = invite; champAgent.setAttribute('aria-label', invite); }
+    if (ici) chat.retirerProposition();
+    chat.changerQuestions(ici ? questionsProspection : P.questions, { envoyer: ici });
+    if (ici) agent.ouvrir(); else agent.reduire();
+    chat.majMasquer();
   }
 
   // ——— liste ———
@@ -18738,7 +19045,7 @@ function creerPageRole(c, role) {
     pointDe = sujet;
     texteDuPoint = texte;
     zone.innerHTML = chat.rendreFinal(texte) + html`<p class="cl-suite">${T.analyse.suite}</p>`;
-    if (!chat.aConverse()) chat.proposer(T.analyse.reponse);
+    if (!chat.aConverse() && !(pageProspects && onglet === 'prospection')) chat.proposer(T.analyse.reponse);
   }
 
   async function ouvrirPoint(forcer = false) {
@@ -18749,7 +19056,7 @@ function creerPageRole(c, role) {
     // Point déjà affiché : relu seulement si la liste, la semaine ou les actualités du rôle ont changé depuis.
     const sujet = [signature, lundiDe(d().aujourdhui), ...idsDuFil(fil)].join('#');
     if (redaction) return;
-    if (!forcer && pointDe === sujet) { if (!chat.aConverse()) chat.proposer(T.analyse.reponse); return; }
+    if (!forcer && pointDe === sujet) { if (!chat.aConverse() && !(pageProspects && onglet === 'prospection')) chat.proposer(T.analyse.reponse); return; }
     if (!signature) { pointDe = sujet; texteDuPoint = ''; penser(T.analyse.aucune(R)); chat.majMasquer(); return; }
     redaction = true;
     penser(tx.ia.lecture, true);
@@ -19155,7 +19462,7 @@ const SELON_CONSIGNE = SELON;
  * entreprises (cohérent avec `HORS_ROLE`, décision 112) ; Marchés suivis, le dossier de consultation se joint par le bouton
  * « Joindre le dossier de consultation (PDF) ». Socle : l'index INSEE n'est plus annoncé (`lire_indice` retiré).
  */
-const VERSION_CONSIGNES = '1.11.0';
+const VERSION_CONSIGNES = '1.12.0';
 
 /**
  * Une action conseillée par l'IA dit qui agit (relevé du fondateur du 27 novembre) : jamais « Action : » seul.
@@ -19310,7 +19617,15 @@ const ROLES_DES_PAGES = {
     'Toujours : aucun montant d’économie ni aucun prix, ils ne sont pas connus d’avance ; aucune offre qui ne soit pas dans lire_offres ; la décision se prend au téléphone avec un conseiller, aucun contrat n’est signé dans le cockpit ; la commission seulement s’il demande comment AI Cockpit est payé. Dites « prestataire », jamais « fournisseur ».',
     OFFRE_NEGOCIATION_GROUPEE
   ].join(' '),
-  prospects: () => 'Le patron est sur la page de ses prospects. Quand il parle de « mes prospects », il s’agit des entreprises suivies avec le rôle Prospect. Votre rôle : l’aider à trouver de nouveaux prospects et à suivre ceux qu’il a. Vous remplissez les filtres de sa recherche de prospects, il la lance. Quand il décrit les entreprises qu’il cherche (métier, zone, taille, ancienneté, chiffre d’affaires, forme juridique), remplissez les filtres avec remplir_filtres_prospects, une seule fois par réponse : traduisez ses mots en codes NAF de sous-classe (5 au plus, les plus proches de ce qu’il décrit), départements s’il dit une zone (une région donne tous ses départements, 10 au plus ; au-delà, retenez les 10 principaux, dites lesquels manquent et proposez France entière), et seulement les autres filtres qu’il dit ; mots : ses mots-clés de métier, avec ses mots. S’il cite une entreprise précise (nom ou SIREN), mettez-la dans nom : la recherche se fera par nom. « Plus large » : des codes voisins ou plus généraux, moins de filtres ; « Plus précise » : des codes plus précis ou un filtre de plus ; « Autres départements » : les départements voisins, ou ceux qu’il indique. Puis répondez en une ou deux phrases : citez le libellé de chaque code choisi, puis pourquoi ces choix. Vous ne lancez jamais la recherche vous-même : il vérifie les filtres, puis clique sur Chercher des prospects. Quand il pose une autre question (lequel contacter, lequel est solide), lisez les données avec les fonctions et répondez sans toucher aux filtres. Pour chercher en ligne, utilisez chercher_en_ligne avec le rôle Prospect : les entreprises s’affichent sous votre réponse et n’entrent dans son cockpit qu’une fois confirmées au registre par leur SIREN, d’un clic du patron.',
+  prospects: (internet) => [
+    'Le patron est sur la page de ses prospects. Quand il parle de « mes prospects », il s’agit des entreprises suivies avec le rôle Prospect. Vous avez deux rôles sur cette page : trouver de nouveaux prospects, et suivre ses ventes. Jugez vous-même ce que demande chaque question.',
+    'Prospection : quand il décrit les entreprises qu’il cherche (métier, zone, taille, ancienneté, chiffre d’affaires, forme juridique), remplissez les filtres avec remplir_filtres_prospects, une seule fois par réponse. Registre des entreprises : traduisez ses mots en codes NAF de sous-classe (5 au plus, les plus proches de ce qu’il décrit), avec pour chacun un libellé court dans libelles (40 caractères au plus, l’intitulé de la nomenclature raccourci, sans rien inventer), départements s’il dit une zone (une région donne tous ses départements, 10 au plus ; au-delà, retenez les 10 principaux, dites lesquels manquent et proposez France entière), et seulement les autres filtres qu’il dit. S’il cite une entreprise précise (nom ou SIREN), mettez-la dans nom : la recherche au registre se fera par nom.',
+    internet === 'non'
+      ? 'Ici, la page n’a pas de recherche sur internet : ne donnez pas de mots, ne remplissez que le registre, et dites en une phrase que la recherche se fait seulement dans le registre des entreprises.'
+      : 'Internet : dans mots, donnez 2 à 4 mots-clés de métier, avec ses mots, pour chercher en ligne des entreprises que les codes d’activité ne trouvent pas ; le même bouton Chercher lance les deux recherches, et la recherche en ligne n’est faite et comptée que s’il y a des mots-clés.',
+    '« Plus large » : des codes voisins ou plus généraux, moins de filtres ; « Plus précise » : des codes plus précis ou un filtre de plus ; « Autres départements » : les départements voisins, ou ceux qu’il indique. Puis répondez en une ou deux phrases : citez le libellé de chaque code choisi, puis pourquoi ces choix. Vous ne lancez jamais la recherche vous-même : il vérifie les filtres, puis clique sur Chercher. Les entreprises trouvées n’entrent dans son cockpit qu’une fois confirmées au registre par leur SIREN, d’un clic du patron.',
+    'Ventes : quand il pose une question commerciale (lequel contacter, où en est une vente, lequel est solide), lisez ses ventes et ses entreprises avec les fonctions et répondez sans toucher aux filtres.'
+  ].join(' '),
   role: (role, pluriel) => `Le patron est sur la page de ses ${pluriel}. Quand il parle de « mes ${pluriel} », il s’agit des entreprises suivies avec le rôle ${role}. Votre rôle : lui dire ce qui bouge chez ses ${pluriel} et l’aider à en trouver d’autres. Lisez d’abord les données avec les fonctions. Son sujet passe d’abord : les entreprises de ce rôle (voyez les rôles de chacune dans lire_entreprises, pas son nom) ; une question sur une autre entreprise reçoit aussi sa réponse, lue dans les données. Pour trouver de nouvelles entreprises de ce rôle, utilisez chercher_en_ligne : elles s’affichent sous votre réponse et n’entrent dans son cockpit qu’une fois confirmées au registre par leur SIREN, d’un clic du patron.`
 };
 
@@ -19396,13 +19711,13 @@ const ENDROITS = {
   'page.actualites': () => CONTEXTES.actualites(),
   'page.couts': () => CONTEXTES.couts(),
   'page.role': (v) => CONTEXTES.role(v.role, v.pluriel),
-  'page.prospects': () => CONTEXTES.prospects()
+  'page.prospects': (v) => CONTEXTES.prospects(v.internet)
 };
 
 /** Valeurs permises par endroit, et longueur maximale de chacune (le serveur refuse le reste). */
 const VALEURS_PERMISES = {
   resume: {}, resumeConversation: {}, carnet: {}, 'page.entreprises': {}, 'page.actions': {}, 'page.marchesDerniers': {}, 'page.marchesRecherche': {}, 'page.marchesEnregistrees': {},
-  'page.marchesSuivis': {}, 'page.actualites': {}, 'page.prospects': {},
+  'page.marchesSuivis': {}, 'page.actualites': {},
   analyse: { role: 60, pluriel: 60 },
   analyseMarche: { faits: 60000 },
   rechercheEnLigne: { role: 60, pluriel: 60, nombre: 3, faits: 60000, precision: 2000 },
@@ -19414,7 +19729,9 @@ const VALEURS_PERMISES = {
   // Valeurs d'avant la consigne 1.2.0 (dernier échange redit), encore permises pour une page pas rechargée, mais ignorées :
   // l'historique de la conversation le redit déjà.
   'page.couts': { le: 60, question: 4000, reponse: 8000 },
-  'page.role': { role: 60, pluriel: 60 }
+  'page.role': { role: 60, pluriel: 60 },
+  // Page Prospects : « non » quand la page n'a pas de recherche sur internet (plugin, site propre, gratuit, limite atteinte).
+  'page.prospects': { internet: 3 }
 };
 
 /** Valeurs communes à tous les endroits (dates mises en forme par la page). */
@@ -19494,8 +19811,12 @@ const CONTEXTES = {
   actualites: () => ref('page.actualites'),
   couts: () => ref('page.couts', {}),
   role: (role, pluriel) => ref('page.role', { role, pluriel }),
-  /** Page Prospects : l'Agent commercial (décision du fondateur du 3 décembre 2026), qui remplit les filtres de la recherche. */
-  prospects: () => ref('page.prospects')
+  /**
+   * Page Prospects : l'Agent commercial (décisions du fondateur du 3 décembre 2026), qui remplit les filtres de la
+   * recherche et suit les ventes. `internet` faux (plugin, site propre, gratuit, recherches en ligne faites) : la page le
+   * dit à l'IA, qui ne remplit alors que le registre.
+   */
+  prospects: (internet = true) => ref('page.prospects', internet ? {} : { internet: 'non' })
 };
 
 
@@ -19525,9 +19846,10 @@ const OUTILS_DES_PAGES = {
   fiche: [...OUTILS_ENTREPRISES, CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
   actions: [...OUTILS_ENTREPRISES, 'proposer_action', ORIENTER, ...NOMS_DU_SOCLE],
   role: [...OUTILS_ENTREPRISES, CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
-  // Page Prospects (Agent commercial, 3 décembre 2026) : il remplit les filtres de la recherche de prospects ;
-  // `proposer_encours` (encours d'un client) laisse sa place (16 fonctions).
-  prospects: [...OUTILS_ENTREPRISES.filter((n) => n !== 'proposer_encours'), 'remplir_filtres_prospects', CHERCHER, ORIENTER, ...NOMS_DU_SOCLE],
+  // Page Prospects (Agent commercial, 3 décembre 2026) : il remplit les filtres de la recherche de prospects, registre
+  // et internet ; la recherche sur internet part du bouton « Chercher » de la page, plus de `chercher_en_ligne` ici ;
+  // `proposer_encours` (encours d'un client) laisse sa place.
+  prospects: [...OUTILS_ENTREPRISES.filter((n) => n !== 'proposer_encours'), 'remplir_filtres_prospects', ORIENTER, ...NOMS_DU_SOCLE],
   actualites: [...OUTILS_ENTREPRISES, 'lire_brief', ORIENTER, ...NOMS_DU_SOCLE],
   // Agent de recherche (étape 1 des agents) : il remplit les filtres (`remplir_filtres`) au lieu de les proposer.
   marchesRecherche: [...OUTILS_MARCHES.map((n) => (n === 'proposer_filtres' ? 'remplir_filtres' : n)), ORIENTER, ...NOMS_DU_SOCLE],
@@ -19630,7 +19952,7 @@ const PHRASES = {
   /** Agent de recherche des marchés (étape 1 des agents) : filtres remplis, recherche lancée par le patron. */
   filtresRemplis: 'Filtres remplis sous la conversation : le patron voit combien de mots-clés, de mots à exclure et de départements. Il les vérifie, puis lance lui-même la recherche. Ne les recopiez pas un par un : dites en une ou deux phrases pourquoi ces choix.',
   /** Agent commercial, page Prospects (3 décembre 2026) : filtres de la recherche de prospects remplis, recherche lancée par le patron. */
-  filtresProspectsRemplis: 'Filtres de la recherche de prospects remplis sous la conversation. Le patron les vérifie, puis clique lui-même sur Chercher des prospects. Répondez en une ou deux phrases : citez le libellé de chaque code d’activité choisi (« 68.31Z, agences immobilières »), puis pourquoi ces choix.',
+  filtresProspectsRemplis: 'Filtres de la recherche de prospects remplis sous la conversation. Le patron les vérifie, puis clique lui-même sur Chercher. Répondez en une ou deux phrases : citez le libellé de chaque code d’activité choisi (« 68.31Z, agences immobilières ») et les mots-clés pour internet, puis pourquoi ces choix.',
   /** Agent d’analyse des marchés : orientation choisie sous la conversation (« Analyser : … »). */
   porteeRecherche: '(Le patron veut une analyse sur sa recherche en cours : ses mots-clés et sa zone.)',
   porteeGenerale: '(Le patron veut une analyse générale : ne vous limitez pas aux mots-clés ni à la zone de sa recherche en cours.)',
@@ -19669,7 +19991,7 @@ const ERREURS = {
   roles: `Rôles possibles : ${NOMS_DES_ROLES.join(', ')}`,
   filtresVides: 'Aucun changement : donnez des mots à ajouter, à retirer ou à exclure',
   /** Filtres de la recherche de prospects (3 décembre 2026). */
-  filtresProspectsVides: 'Aucun filtre : donnez des codes d’activité, une zone, ou le nom d’une entreprise',
+  filtresProspectsVides: 'Aucun filtre : donnez des codes d’activité, une zone, des mots-clés pour internet, ou le nom d’une entreprise',
   nafInvalides: (codes) => `Codes d’activité illisibles : ${codes.join(', ')}. Donnez des codes NAF de sous-classe (« 68.31Z »)`,
   tropDeCodes: (max) => `${max} codes d’activité au plus`,
   nomTropCourt: (min) => `Nom trop court : ${min} caractères au moins`,
@@ -19712,15 +20034,16 @@ const COMPTES_RENDUS = {
   note: (nom) => `note ajoutée sur ${nom}`,
   filtresRemplis: (mots, exclus, departements) => `filtres remplis : mots-clés ${mots.join(', ') || 'aucun'} ; mots exclus ${exclus.join(', ') || 'aucun'} ; départements ${departements.join(', ') || 'toute la France ou inchangés'}`,
   filtres: (mots) => `mots-clés de la recherche : ${mots.join(', ') || 'aucun'} (le patron lance lui-même la recherche)`,
-  filtresProspects: (v) => `filtres de la recherche de prospects remplis : ${[
+  filtresProspects: (v, mots = []) => `filtres de la recherche de prospects remplis : ${[
     v.nom ? `nom ou SIREN ${v.nom}` : null,
-    v.naf ? `codes d’activité ${v.naf.join(', ')}` : null,
+    v.naf ? `codes d’activité ${v.naf.map((c) => (v.libelles && v.libelles[c] ? `${c} (${v.libelles[c]})` : c)).join(', ')}` : null,
     v.france ? 'toute la France' : v.departements ? `départements ${v.departements.join(', ')}` : null,
     v.tailles ? `tailles ${v.tailles.join(', ') || 'toutes'}` : null,
     v.creation != null ? (v.creation ? `créées depuis moins de ${v.creation} mois` : 'toutes les dates de création') : null,
     v.commune != null ? `commune ${v.commune || 'toutes'}` : null,
     v.ca !== undefined ? `tranche de chiffre d’affaires ${v.ca == null ? 'toutes' : v.ca}` : null,
-    v.forme != null ? `forme ${v.forme || 'toutes'}` : null
+    v.forme != null ? `forme ${v.forme || 'toutes'}` : null,
+    mots.length ? `mots-clés pour internet ${mots.join(', ')}` : null
   ].filter(Boolean).join(' ; ')} (le patron lance lui-même la recherche)`,
   depense: (sujet, prestataire) => `dépense ajoutée : ${sujet}, ${prestataire} (rien n’est envoyé avant son clic sur « Être rappelé » ou « Rejoindre le groupe »)`,
   rappel: (sujet) => `rappel demandé pour : ${sujet} (demande et numéro transmis à AI Cockpit)`,
@@ -19808,12 +20131,12 @@ const PROPOSITIONS = [
     description: `Propose de planifier (ou de changer) la prochaine action d’une vente en cours : entreprise, objet de la vente s’il y en a plusieurs, type d’action (${TYPES_ACTION.join(', ')}, ou un autre type donné par le patron) et date (AAAA-MM-JJ) donnée par le patron. Ne modifie rien avant validation.`,
     inputSchema: { type: 'object', properties: { entreprise: NOM, vente: { type: 'string', description: 'Objet de la vente, tel que dans lire_ventes.' }, type: { type: 'string' }, date: { type: 'string' } }, required: ['entreprise', 'type', 'date'] } },
   { name: 'remplir_filtres_prospects',
-    description: 'Page Prospects : remplit tout de suite les filtres de la recherche de prospects, sous la conversation, quand le patron décrit les entreprises qu’il cherche. naf : 5 codes NAF de sous-classe au plus, traduits de ses mots (« 68.31Z ») ; departements : 10 codes officiels au plus (une région donne ses départements) ; france : vrai pour toute la France ; tailles ; creation : 0, 12 ou 24 mois ; commune ; ca : tranche 0 (moins de 500 k€), 1 (500 k€ à 2 M€), 2 (2 à 10 M€), 3 (plus de 10 M€) ; forme. Seulement ce qu’il dit ; le reste ne change pas. nom : seulement s’il cite une entreprise précise (nom ou SIREN). mots : ses mots-clés de métier, avec ses mots. Ne lance pas la recherche.',
+    description: 'Page Prospects : remplit tout de suite les deux groupes de filtres de la recherche de prospects, sous la conversation, quand le patron décrit les entreprises qu’il cherche. Registre : naf, 5 codes NAF de sous-classe au plus, traduits de ses mots (« 68.31Z ») ; libelles, un libellé court par code (40 caractères au plus) ; departements, 10 codes officiels au plus (une région donne ses départements) ; france, vrai pour toute la France ; tailles ; creation, 0, 12 ou 24 mois ; commune ; ca, tranche 0 (moins de 500 k€), 1 (500 k€ à 2 M€), 2 (2 à 10 M€), 3 (plus de 10 M€) ; forme ; nom, seulement s’il cite une entreprise précise (nom ou SIREN). Internet : mots, 2 à 4 mots-clés de métier pour chercher en ligne, avec ses mots (seulement si la page a la recherche sur internet). Seulement ce qu’il dit ; le reste ne change pas. Ne lance pas la recherche.',
     inputSchema: { type: 'object', properties: {
-      naf: { type: 'array', items: { type: 'string' } }, france: { type: 'boolean' }, departements: { type: 'array', items: { type: 'string' } },
+      naf: { type: 'array', items: { type: 'string' } }, libelles: { type: 'object', additionalProperties: { type: 'string', maxLength: 40 }, description: 'Libellé court par code : {"68.31Z": "Agences immobilières"}' }, france: { type: 'boolean' }, departements: { type: 'array', items: { type: 'string' } },
       tailles: { type: 'array', items: { type: 'string', enum: ['petite', 'moyenne', 'grande'] }, description: 'petite : 1 à 9 salariés ; moyenne : 10 à 49 ; grande : 50 et plus' },
       creation: { type: 'integer', enum: [0, 12, 24] }, commune: { type: 'string' }, ca: { type: 'integer', enum: [0, 1, 2, 3] },
-      forme: { type: 'string', enum: ['SAS', 'SARL', 'SA', 'EURL', 'Entreprise individuelle'] }, nom: { type: 'string' }, mots: { type: 'array', items: { type: 'string' } }
+      forme: { type: 'string', enum: ['SAS', 'SARL', 'SA', 'EURL', 'Entreprise individuelle'] }, nom: { type: 'string' }, mots: { type: 'array', items: { type: 'string' }, description: 'Mots-clés pour internet' }
     } } },
   { name: 'remplir_filtres',
     description: 'Page Recherche des marchés publics : remplit tout de suite les filtres de la recherche en cours, sous la conversation, quand le patron décrit ce qu’il cherche. mots : les mots-clés (ils remplacent les actuels) ; exclus : les mots à exclure (ils remplacent les actuels) ; departements : codes officiels (« 75 », « 2A ») s’il dit une zone ; toute : vrai pour toute la France ; natures : seulement s’il les dit. Ne lance pas la recherche : le patron vérifie les filtres, puis clique sur Chercher les marchés.',

@@ -2,6 +2,12 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.35.0 · 3 décembre 2026
+
+- Cockpit embarqué réassemblé (fichier 1.34.0 réécrit sur place, numéro à fixer) : page Prospects avec un seul Agent commercial, filtres toujours visibles, une seule liste avec « Trouvée par » (voir `coquilles/claude/CHANGEMENTS.md`). Dans Claude, le groupe « Internet » est masqué (pas de recherche web pour la page, décision 130) : l’agent ne remplit que le registre et le dit.
+- Intitulés des codes d’activité dans la liste (registre) et dans les puces (libellé court de l’agent).
+
+
 ## 1.34.0 · 3 décembre 2026
 
 - Cockpit embarqué réassemblé : page Prospects avec l’Agent commercial, « ✦ Demander à l’IA », filtres remplis par l’agent, premier filtre « Nom ou SIREN » et une seule liste, labels publics retirés (voir `coquilles/claude/CHANGEMENTS.md`). Le bouton « Chercher aussi en ligne avec ces mots » n’apparaît pas dans Claude : `sample` n’offre pas de recherche web à la page. Le plugin n’a pas de compétence de recherche en ligne de prospects ; `trouver-mes-concurrents` cherche des concurrents, des clients ou des fournisseurs, hors du cockpit. À trancher par la conversation principale.
