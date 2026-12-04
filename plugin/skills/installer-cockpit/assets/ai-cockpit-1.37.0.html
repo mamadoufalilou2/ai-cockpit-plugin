@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="ai-cockpit:marche" content="fr-FR">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
-<!-- AI Cockpit · artefact entreprises 1.36.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
+<!-- AI Cockpit · artefact entreprises 1.37.0 · ne pas modifier le socle partagé (packages/core, cockpits/socle) sans le dire -->
 <style>
 /*
  * Styles de la maquette « Radar concurrentiel 2.0 ».
@@ -217,6 +217,7 @@ button{font:inherit;cursor:pointer}
 .radar .cenl-r:empty{display:none}
 .radar .cenl-c{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .radar .cenl-p{font-size:11.5px;color:#6b6860}
+.radar .cenl-s{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px}
 .radar .ajm{position:relative;display:flex;align-items:center;gap:8px}
 .radar .ajb{padding:4px 10px;font-size:12.5px;line-height:1.4}
 .radar .aj-lim{font-size:12px;color:var(--t3);white-space:nowrap;margin-right:6px}
@@ -926,7 +927,7 @@ button{font:inherit;cursor:pointer}
 
 /* Rôle lecteur (décision 087) : il voit seulement. Toutes les commandes d'écriture sont masquées ; les champs qui portent
    aussi une information (étape d'un marché, alertes) restent lisibles mais ne se changent pas. */
-.radar.lecture-seule :is([data-nouvelle],[data-retirer],[data-suivre],[data-ajouter-nom],[data-ajouter-net],[data-ecarter],[data-ecarter-net],[data-ajouter],.r-aj,[data-supprimer],[data-demande],[data-partager],[data-partager-sujet],[data-facture],[data-encours],[data-planifier],[data-planifier-vente],[data-modifier],[data-modifier-vente],[data-fait],[data-fait-vente],[data-favori],[data-deplacer],[data-plus],[data-ignorer],[data-remettre],[data-enregistrer],[data-ajouter-mot],[data-exclure-mot],[data-retirer-site],[data-retirer-destinataire],[data-copie-importer],[data-copie-effacer],[data-copie-telecharger],[data-telecharger-copie],[data-choisir],[data-chercher-registre],[data-joindre],.rg-aj,.note-form,.wsact,.clf,.clsug,.cprop .cpa,.mp-reglages > form .pr-pied,.rg-copie){display:none!important}
+.radar.lecture-seule :is([data-nouvelle],[data-retirer],[data-suivre],[data-ajouter-nom],[data-ajouter-net],[data-ecarter],[data-ecarter-net],[data-ajouter],.r-aj,[data-supprimer],[data-demande],[data-partager],[data-partager-sujet],[data-facture],[data-encours],[data-planifier],[data-planifier-vente],[data-modifier],[data-modifier-vente],[data-fait],[data-fait-vente],[data-favori],[data-deplacer],[data-plus],[data-ignorer],[data-remettre],[data-enregistrer],[data-ajouter-mot],[data-exclure-mot],[data-retirer-site],[data-retirer-destinataire],[data-copie-importer],[data-copie-effacer],[data-copie-telecharger],[data-telecharger-copie],[data-choisir],[data-chercher-registre],[data-joindre],[data-saisie],.rg-aj,.note-form,.wsact,.clf,.clsug,.cprop .cpa,.mp-reglages > form .pr-pied,.rg-copie){display:none!important}
 .radar.lecture-seule :is(.mp-etape,[data-alerte],.mp-reglages input,.mp-reglages select){pointer-events:none}
 .radar.lecture-seule .mp-etape{appearance:none;-webkit-appearance:none;border-color:transparent;background:none}
 .radar .rg-lecteur{margin:0;padding:12px 16px;font-size:13.5px;color:var(--t2)}
@@ -942,7 +943,7 @@ button{font:inherit;cursor:pointer}
 const m_coquilles_claude_src_version = (() => {
 'use strict';
 /** Version de l'artefact « AI Cockpit » (Entreprises). À changer à chaque modification visible (voir CHANGELOG.md). */
-const MAQUETTE = { nom: 'entreprises', version: '1.36.0', date: '2026-12-04' };
+const MAQUETTE = { nom: 'entreprises', version: '1.37.0', date: '2026-12-04' };
 return { MAQUETTE };
 })();
 
@@ -1502,7 +1503,16 @@ function textesIA(ia) {
         choisir: 'Choisir',
         siren: (s) => `SIREN ${s}`,
         introuvable: 'Introuvable au registre des entreprises : elle ne peut pas être ajoutée.',
-        erreurRegistre: 'Impossible de vérifier l’entreprise pour le moment. Réessayez dans quelques minutes.',
+        /** Erreur du registre (réseau, limite, accès) : jamais « introuvable » (décision 106). */
+        erreurRegistre: 'Le registre des entreprises est momentanément indisponible. Réessayez.',
+        reessayer: 'Réessayer',
+        /** Saisie du SIREN sur la carte (4 décembre 2026). */
+        champSiren: 'SIREN',
+        sirenAide: '9 chiffres',
+        verifierSiren: 'Vérifier au registre',
+        sirenIncomplet: 'Un SIREN a 9 chiffres.',
+        sirenAbsent: 'Ce SIREN n’est pas au registre des entreprises.',
+        introuvableNom: 'Introuvable au registre des entreprises par son nom. Saisissez son SIREN pour la vérifier.',
         ajoutee: '✓ Ajoutée',
         erreurAjout: 'L’entreprise n’a pas pu être ajoutée. Réessayez.',
         ecartees: (n) => `${n} résultat${n > 1 ? 's' : ''} écarté${n > 1 ? 's' : ''} : déjà suivi, ou sans page trouvée.`,
@@ -6214,6 +6224,51 @@ function prospectDepuisSimilaire(x, trouvePour = null) {
 return { sirenValide, sirenDansTexte, sirenLisible, indiceEffectif, RETARD_REGISTRE_JOURS, dateDesDonnees, fraicheurRegistre, sourceDe, resultatsRecherche, vousDepuisRegistre, CODES_TRANCHES, entreeSimilaires, prospectDepuisSimilaire };
 })();
 
+/* coeur/src/noms-et-adresses.js */
+const m_coeur_src_noms_et_adresses = (() => {
+'use strict';
+/**
+ * Noms d'entreprise et adresses web, lus de la même façon par le cockpit et par le serveur (veille du dimanche).
+ * Fonctions pures.
+ */
+
+const texte = (x, max) => (typeof x === 'string' && x.trim() ? x.trim().replace(/\s+/g, ' ').slice(0, max) : null);
+
+/**
+ * Numéro d'entreprise tiré d'une saisie (décision du fondateur du 4 décembre 2026 : « si le client met des espaces, il
+ * faut les supprimer ») : espaces (insécables compris), points et tirets retirés, 9 chiffres = SIREN, 14 chiffres =
+ * SIRET (son SIREN = ses 9 premiers chiffres). Sinon `null` : la saisie est un nom, cherché tel quel. Même lecture pour
+ * toutes les saisies du cockpit (accueil, Nom ou SIREN, cartes d'ajout) et pour le serveur (normalisation défensive).
+ * @param {unknown} saisie @returns {string|null} le SIREN (9 chiffres)
+ */
+function numeroEntreprise(saisie) {
+  const c = String(saisie ?? '').replace(/[\s.\-   ‐‑]/g, '');
+  if (/^\d{14}$/.test(c)) return c.slice(0, 9);
+  return /^\d{9}$/.test(c) ? c : null;
+}
+
+/** Nom comparable : espaces resserrés, en majuscules. */
+function normaliserNom(nom) { return String(nom || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+
+/** Nom de domaine d'une adresse, sans « www. », ou `null`. */
+function domaineDe(adresse) {
+  try {
+    const u = new URL(String(adresse || '').trim());
+    if (!/^https?:$/.test(u.protocol)) return null;
+    return u.hostname.toLowerCase().replace(/^www\./, '');
+  } catch { return null; }
+}
+
+/** Adresse http(s) bien formée, ou `null` (« exemple.fr » devient « https://exemple.fr/ »). */
+function adresseWeb(x) {
+  const t = texte(x, 300);
+  if (!t) return null;
+  const a = /^https?:\/\//i.test(t) ? t : `https://${t}`;
+  return domaineDe(a) && domaineDe(a).includes('.') ? new URL(a).toString() : null;
+}
+return { numeroEntreprise, normaliserNom, domaineDe, adresseWeb };
+})();
+
 /* fonctions/entreprises/ui/accueil-societe.js */
 const m_fonctions_entreprises_ui_accueil_societe = (() => {
 'use strict';
@@ -6223,8 +6278,9 @@ const m_fonctions_entreprises_ui_accueil_societe = (() => {
  * copie de sécurité.
  */
 const { creer, html, brut, deleguer } = m_interface_ui_dom;
-const { resultatsRecherche, sirenDansTexte, sirenLisible, vousDepuisRegistre, sourceDe } = m_fonctions_entreprises_noyau_registre;
+const { resultatsRecherche, sirenLisible, vousDepuisRegistre, sourceDe } = m_fonctions_entreprises_noyau_registre;
 const { lireCopie } = m_interface_copie;
+const { numeroEntreprise } = m_coeur_src_noms_et_adresses;
 
 /**
  * @param {object} o
@@ -6269,7 +6325,7 @@ function creerAccueilSociete(o) {
     message(A.enCours, 'acc-m attente');
     if (!(await o.connecteur.pret)) { montrerConnecteur(); return; }
     try {
-      const siren = sirenDansTexte(t);
+      const siren = numeroEntreprise(t); // espaces, points et tirets retirés (4 décembre 2026)
       const env = await o.connecteur.appeler('aicockpit_recherche_entreprises_v1', siren ? { q: siren, limite: 5 } : { q: t.slice(0, 100), limite: 10 });
       const l = resultatsRecherche(env);
       if (!l.length) { message(A.aucune); return; }
@@ -7687,7 +7743,8 @@ const m_fonctions_entreprises_noyau_suivi_registre = (() => {
  * @module entreprises/noyau/suivi-registre
  */
 const { champsDeFiche, vigilance, marchesGagnes, nouvellesActualites, aUnSiren, sirenBrut } = m_fonctions_entreprises_noyau_registre_suivi;
-const { resultatsRecherche, sirenDansTexte, sourceDe, dateDesDonnees, vousDepuisRegistre } = m_fonctions_entreprises_noyau_registre;
+const { resultatsRecherche, sourceDe, dateDesDonnees, vousDepuisRegistre } = m_fonctions_entreprises_noyau_registre;
+const { numeroEntreprise } = m_coeur_src_noms_et_adresses;
 const { entreeBoampFiche, avisBoampDeLaFiche } = m_fonctions_marches_publics_noyau_boamp;
 
 /** Âge maximal d'une fiche avant une nouvelle lecture, en jours ; SIREN par lecture de santé. */
@@ -7807,9 +7864,13 @@ function creerSuiviRegistre(o) {
       return Boolean(e && aUnSiren(e) && (lecture.enCours || enCours.has(e.nom)));
     },
 
-    /** Entreprises actives du registre pour un nom (ou un SIREN) : le patron choisit, rien n'est deviné. */
+    /**
+     * Entreprises actives du registre pour un nom (ou un SIREN) : le patron choisit, rien n'est deviné. Une saisie de 9
+     * chiffres (ou 14, un SIRET), espaces, points et tirets retirés, est cherchée par ce numéro (`numeroEntreprise`) ;
+     * sinon par le nom, tel qu'écrit.
+     */
     async chercher(q, departement = null) {
-      const siren = sirenDansTexte(q);
+      const siren = numeroEntreprise(q);
       const entree = siren ? { q: siren, limite: 5 } : { q: String(q).slice(0, 100), limite: 10, ...(departement ? { departement } : {}) };
       return resultatsRecherche(await o.appeler('aicockpit_recherche_entreprises_v1', entree));
     },
@@ -8166,38 +8227,6 @@ function couleurDe(entreprise) { return (roleParNom(entreprise.roles[0]) || {}).
 
 const NOMS_DES_ROLES = ROLES.map((r) => r.role);
 return { ROLES, ONGLETS_PAR_DEFAUT, COULEUR_VOUS, roleParCle, roleParNom, couleurDe, NOMS_DES_ROLES };
-})();
-
-/* coeur/src/noms-et-adresses.js */
-const m_coeur_src_noms_et_adresses = (() => {
-'use strict';
-/**
- * Noms d'entreprise et adresses web, lus de la même façon par le cockpit et par le serveur (veille du dimanche).
- * Fonctions pures.
- */
-
-const texte = (x, max) => (typeof x === 'string' && x.trim() ? x.trim().replace(/\s+/g, ' ').slice(0, max) : null);
-
-/** Nom comparable : espaces resserrés, en majuscules. */
-function normaliserNom(nom) { return String(nom || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
-
-/** Nom de domaine d'une adresse, sans « www. », ou `null`. */
-function domaineDe(adresse) {
-  try {
-    const u = new URL(String(adresse || '').trim());
-    if (!/^https?:$/.test(u.protocol)) return null;
-    return u.hostname.toLowerCase().replace(/^www\./, '');
-  } catch { return null; }
-}
-
-/** Adresse http(s) bien formée, ou `null` (« exemple.fr » devient « https://exemple.fr/ »). */
-function adresseWeb(x) {
-  const t = texte(x, 300);
-  if (!t) return null;
-  const a = /^https?:\/\//i.test(t) ? t : `https://${t}`;
-  return domaineDe(a) && domaineDe(a).includes('.') ? new URL(a).toString() : null;
-}
-return { normaliserNom, domaineDe, adresseWeb };
 })();
 
 /* coeur/src/veille.js */
@@ -10869,7 +10898,7 @@ const PROPOSER_COUTS = {
       if (absents.length && !ctx.photo) return err.valeursAbsentes([...new Set(absents)]);
       i.surPhoto = absents.length > 0;
       const x = dejaLa(etat.donnees.couts, i);
-      if (x && x.piece) return err.dejaSuivie;
+      if (x && x.piece) return err.depenseDejaSuivie;
     },
     decrire: (_etat, i, tx) => ({ titre: tx.depense.titre, detail: tx.depense.detail(i) }),
     appliquer: (etat, i, cr) => {
@@ -11053,6 +11082,7 @@ const { ALERTES, LIMITES, normaliserNom, rolesValides, lireMontant } = m_fonctio
 const { trierFil } = m_fonctions_actualites_noyau_fil;
 const { ventesDe, ventesEnCours, enRetard, dateValide } = m_fonctions_entreprises_noyau_ventes;
 const { creerReferentiel } = m_fonctions_assistant_noyau_verification;
+const { numeroEntreprise } = m_coeur_src_noms_et_adresses;
 const { OFFRE_NEGOCIATION_GROUPEE } = m_coeur_src_offre_negociation;
 const { LIRE_MARCHES, PROPOSER_MARCHES, REMPLIR_MARCHES, lisibleMarches } = m_fonctions_marches_publics_noyau_outils_marches;
 const { LIRE_BRIEF, lisibleBrief } = m_fonctions_actualites_noyau_outils_brief;
@@ -11174,7 +11204,9 @@ const PROPOSER = {
    * Ajout d'une entreprise : jamais appliqué tel quel (règle D6, décisions 105 et 106). L'assistant montre la carte
    * d'une entreprise trouvée (`entreprises/ui/carte-trouvee.js`), qui lit d'abord le registre des entreprises : le
    * patron choisit l'établissement et l'ajoute par son SIREN ; introuvable au registre, elle ne peut pas être ajoutée.
-   * `trouvee` : l'entreprise telle que la carte la reçoit.
+   * `trouvee` : l'entreprise telle que la carte la reçoit. Le SIREN donné (par le patron, ou lu dans les données) est
+   * remis en forme (« 798 637 385 » → « 798637385 », bug du 4 décembre 2026 : il était perdu et la carte cherchait par
+   * le nom) : la carte lit le registre par ce SIREN et affiche le nom du registre.
    */
   proposer_ajout: {
     registre: true,
@@ -11184,8 +11216,14 @@ const PROPOSER = {
       if (nom.length > LIMITES.nom) return err.tropLong(LIMITES.nom);
       if (etat.trouver(nom)) return err.dejaSuivie(nom);
       if (!rolesValides(i.roles)) return err.roles;
+      if (i.siren != null && String(i.siren).trim()) {
+        const siren = numeroEntreprise(i.siren);
+        if (!siren) return err.sirenIllisible(String(i.siren));
+        const suivie = etat.donnees.entreprises.find((e) => String(e.siren || '').replace(/\D/g, '') === siren);
+        if (suivie) return err.dejaSuivie(suivie.nom);
+      }
     },
-    trouvee: (i) => ({ nom: normaliserNom(i.nom), ville: String(i.ville || '').trim(), raison: '' })
+    trouvee: (i) => ({ nom: normaliserNom(i.nom), ville: String(i.ville || '').trim(), raison: '', siren: numeroEntreprise(i.siren) })
   },
   proposer_retrait: {
     verifier: (etat, i, err) => { if (!etat.trouver(i.nom)) return err.inconnue(i.nom); },
@@ -14693,23 +14731,30 @@ const m_fonctions_entreprises_ui_carte_trouvee = (() => {
  * nom, ville, chiffres lus, raison, liens vers son site et la page trouvée (nouvel onglet), puis « Écarter » et
  * « Ajouter comme … ». L'entreprise n'entre qu'après confirmation du registre par son SIREN (règle D6), au clic du
  * patron (P4) :
- * - le registre rend une seule entreprise au SIREN lu en ligne : elle est ajoutée tout de suite ;
+ * - après un clic sur « Ajouter comme … », le registre rend une seule entreprise au SIREN connu : elle est ajoutée ;
  * - sinon un choix est nécessaire : le bouton d'ajout devient « Choisissez l'établissement ci-dessous », et la liste
  *   du registre apparaît mise en avant (encadré, reflet bref, sans mouvement si le système le refuse), chaque ligne avec
  *   son bouton « Choisir ».
- * Ajout proposé par l'IA dans la conversation (`lireDabord`) : la carte lit le registre dès qu'elle s'affiche, puis
- * montre les mêmes boutons ; introuvable au registre, elle le dit et ne propose plus d'ajout (règle D6, décision 106).
+ * Ajout proposé par l'IA dans la conversation (`lireDabord`) : la carte lit le registre dès qu'elle s'affiche, par le
+ * SIREN donné s'il y en a un (bug du 4 décembre 2026 : il était perdu, la carte cherchait par le nom de l'agent), sinon
+ * par le nom. Trouvée par son SIREN, la carte prend le nom, la commune et l'activité du registre, et l'ajout attend le
+ * clic du patron. Introuvable au registre, elle le dit et ne propose plus d'ajout (règle D6, décision 106). Une erreur
+ * du registre n'est jamais « introuvable » : la carte dit qu'il est momentanément indisponible et propose « Réessayer ».
+ * Saisie du SIREN (`saisieSiren`, conversation, 4 décembre 2026) : sans SIREN, ou introuvable, un petit champ « SIREN »
+ * et « Vérifier au registre » laissent le patron donner lui-même le numéro ; rien n'est ajouté sans son clic.
  */
 const { creer, html, brut, deleguer, lienExterne, defilerVers } = m_interface_ui_dom;
 const { candidatsDuRegistre, ajouterTrouvee } = m_fonctions_assistant_noyau_competences;
 const { sirenLisible } = m_fonctions_entreprises_noyau_registre;
+const { numeroEntreprise } = m_coeur_src_noms_et_adresses;
 
 /**
- * Faut-il demander au patron de choisir ? Non seulement si le registre rend une seule entreprise au SIREN lu en ligne.
+ * Faut-il demander au patron de choisir ? Non seulement si le registre rend une seule entreprise au SIREN connu.
  * @param {{siren?: string|null}} e entreprise trouvée @param {{siren: string}[]} candidats
  */
 function choixNecessaire(e, candidats) {
-  return !(candidats.length === 1 && Boolean(e.siren) && String(candidats[0].siren).replace(/\D/g, '') === e.siren);
+  const siren = numeroEntreprise(e.siren);
+  return !(candidats.length === 1 && Boolean(siren) && String(candidats[0].siren).replace(/\D/g, '') === siren);
 }
 
 /**
@@ -14717,50 +14762,105 @@ function choixNecessaire(e, candidats) {
  * @param {object} o.e entreprise trouvée (`lireResultats` de `noyau/recherche-en-ligne.js`)
  * @param {string|string[]} o.role rôle donné à l'ajout (« Prospect »), ou rôles proposés par l'IA
  * @param {boolean} [o.lireDabord] lit le registre dès l'affichage (ajout proposé par l'IA)
+ * @param {boolean} [o.clicFait] la carte s'ouvre sur un clic d'ajout du patron (recherche de prospects)
+ * @param {boolean} [o.saisieSiren] champ « SIREN » quand la carte n'en a pas, ou qu'elle est introuvable
  * @param {{un: string}} o.libelleRole textes du rôle (`tx.roles[role]`)
  * @param {object} o.etat @param {object} o.suivi registre des entreprises (`suivi-registre.js`)
  * @param {object} o.E textes `tx.ia.enLigne`
  * @returns {HTMLElement}
  */
 function carteTrouvee(o) {
-  const { e, E } = o;
-  const details = [e.ville, e.chiffreAffaires ? E.ca(e.chiffreAffaires) : null, e.effectif ? E.effectif(e.effectif) : null].filter(Boolean).join(' · ');
+  const { E } = o;
+  const e = { ...o.e, siren: numeroEntreprise(o.e.siren) };
+  const detailsDe = (x) => [x.ville, x.chiffreAffaires ? E.ca(x.chiffreAffaires) : null, x.effectif ? E.effectif(x.effectif) : null].filter(Boolean).join(' · ');
+  const details = detailsDe(e);
   const liens = [e.site ? lienExterne(e.site, E.site) : '', e.source ? lienExterne(e.source, E.page) : ''].filter(Boolean).join(' · ');
-  const carte = creer(html`<div class="cprop cenl"><div class="cpt"><b>${e.nom}</b>${details ? brut(html`<span>${details}</span>`) : ''}<span>${e.raison}</span>${liens ? brut(html`<span>${brut(liens)}</span>`) : ''}<div class="cenl-r" data-registre aria-live="polite"></div></div><div class="cpa"><button type="button" class="btn sm" data-ecarter>${E.ecarter}</button><button type="button" class="btn sm p" data-ajouter>${E.ajouter(o.libelleRole)}</button></div></div>`);
+  const saisie = o.saisieSiren ? html`<form class="cenl-s" data-saisie novalidate><label class="cp-champ"><span>${E.champSiren}</span><input data-siren aria-label="${E.champSiren}" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="${E.sirenAide}"></label><button type="submit" class="btn sm">${E.verifierSiren}</button></form>` : '';
+  const carte = creer(html`<div class="cprop cenl"><div class="cpt"><b>${e.nom}</b><span data-details${details ? '' : ' hidden'}>${details}</span><span>${e.raison}</span>${liens ? brut(html`<span>${brut(liens)}</span>`) : ''}<div class="cenl-r" data-registre aria-live="polite"></div>${brut(saisie)}</div><div class="cpa"><button type="button" class="btn sm" data-ecarter>${E.ecarter}</button><button type="button" class="btn sm p" data-ajouter>${E.ajouter(o.libelleRole)}</button></div></div>`);
   const actions = carte.querySelector('.cpa');
   const registre = carte.querySelector('[data-registre]');
   const ajouter = carte.querySelector('[data-ajouter]');
+  const formulaire = carte.querySelector('[data-saisie]');
   let candidats = [];
 
   const montrer = (contenu, choix = false) => { registre.innerHTML = contenu; registre.classList.toggle('cenl-choix', choix); };
+  const montrerSaisie = (oui) => { if (formulaire) formulaire.hidden = !oui; };
+  /** Le bouton d'ajout dans son état habituel (après une liste de choix ou une erreur). */
+  function boutonAjout(action) {
+    ajouter.hidden = false;
+    ajouter.disabled = false;
+    ajouter.classList.add('p');
+    ajouter.classList.remove('cenl-attend');
+    ajouter.textContent = E.ajouter(o.libelleRole);
+    ajouter.onclick = action;
+  }
   async function garder(candidat) {
     try {
       await ajouterTrouvee(o.etat, o.suivi, candidat, e.nom, o.role);
-      carte.classList.add('ok'); actions.innerHTML = html`<span class="cok">${E.ajoutee}</span>`; montrer('');
+      carte.classList.add('ok'); actions.innerHTML = html`<span class="cok">${E.ajoutee}</span>`; montrer(''); montrerSaisie(false);
     } catch (err) { montrer(html`<span class="cno">${(err && err.message) || E.erreurAjout}</span>`, candidats.length > 1); }
+  }
+  /** Trouvée au registre par son SIREN : la carte prend le nom, la commune et l'activité du registre. */
+  function identifier(c) {
+    carte.querySelector('.cpt b').textContent = c.nom || sirenLisible(c.siren);
+    const d = carte.querySelector('[data-details]');
+    d.textContent = [c.commune, E.siren(sirenLisible(c.siren)), c.nafLibelle || c.naf].filter(Boolean).join(' · ');
+    d.hidden = false;
+    montrerSaisie(false);
   }
 
   deleguer(registre, 'click', '[data-choisir]', (b) => garder(candidats[Number(b.dataset.choisir)]));
-  carte.querySelector('[data-ecarter]').onclick = () => { carte.classList.add('non'); actions.innerHTML = html`<span class="cno">${E.ecartee}</span>`; montrer(''); };
-  async function verifier() {
+  deleguer(registre, 'click', '[data-reessayer]', () => verifier(false));
+  carte.querySelector('[data-ecarter]').onclick = () => { carte.classList.add('non'); actions.innerHTML = html`<span class="cno">${E.ecartee}</span>`; montrer(''); montrerSaisie(false); };
+  /** @param {boolean} parClic lecture lancée par un clic d'ajout du patron : une seule entreprise au SIREN est ajoutée. */
+  async function verifier(parClic) {
     montrer(html`<span class="attente">${E.lectureRegistre}</span>`);
     try {
       if (!o.suivi) throw new Error('registre absent');
       candidats = await candidatsDuRegistre(o.suivi, e);
-      // Introuvable au registre : elle ne peut pas être ajoutée (règle D6) ; seul « Écarter » reste.
-      if (!candidats.length) { montrer(html`<span class="cno">${E.introuvable}</span>`); ajouter.remove(); return; }
-      if (!choixNecessaire(e, candidats)) { await garder(candidats[0]); return; }
-      // Un choix est nécessaire : le bouton le dit, et la liste du registre se montre.
-      ajouter.disabled = true;
-      ajouter.classList.remove('p');
-      ajouter.classList.add('cenl-attend');
-      ajouter.textContent = E.choisirCi;
-      montrer(html`<b class="cenl-t">${E.candidats(candidats.length)}</b>${candidats.map((c, k) => brut(html`<span class="cenl-c"><span>${[c.nom || sirenLisible(c.siren), c.commune, E.siren(sirenLisible(c.siren)), c.naf].filter(Boolean).join(' · ')}</span><button type="button" class="btn sm p" data-choisir="${k}">${E.choisir}</button></span>`))}`, true);
-      if (typeof registre.scrollIntoView === 'function') defilerVers(registre, 'nearest');
-    } catch { montrer(html`<span class="cno">${E.erreurRegistre}</span>`); }
+    } catch {
+      // Erreur du registre (réseau, limite, accès) : jamais « introuvable » (décision 106) ; seul ce qui a échoué se relance.
+      ajouter.hidden = true;
+      montrer(html`<span class="cno">${E.erreurRegistre}</span><span><button type="button" class="btn sm" data-reessayer>${E.reessayer}</button></span>`);
+      return;
+    }
+    if (!candidats.length) {
+      // Introuvable au registre : elle ne peut pas être ajoutée (règle D6) ; « Écarter » reste, et le champ SIREN s'il est ouvert.
+      ajouter.hidden = true;
+      montrer(html`<span class="cno">${e.siren ? E.sirenAbsent : formulaire ? E.introuvableNom : E.introuvable}</span>`);
+      montrerSaisie(true);
+      return;
+    }
+    if (!choixNecessaire(e, candidats)) {
+      const c = candidats[0];
+      identifier(c);
+      montrer('');
+      if (parClic) { await garder(c); return; }
+      boutonAjout(() => garder(c)); // rien n'entre sans le clic du patron (P4)
+      return;
+    }
+    // Un choix est nécessaire : le bouton le dit, et la liste du registre se montre.
+    ajouter.hidden = false;
+    ajouter.disabled = true;
+    ajouter.classList.remove('p');
+    ajouter.classList.add('cenl-attend');
+    ajouter.textContent = E.choisirCi;
+    montrer(html`<b class="cenl-t">${E.candidats(candidats.length)}</b>${candidats.map((c, k) => brut(html`<span class="cenl-c"><span>${[c.nom || sirenLisible(c.siren), c.commune, E.siren(sirenLisible(c.siren)), c.naf].filter(Boolean).join(' · ')}</span><button type="button" class="btn sm p" data-choisir="${k}">${E.choisir}</button></span>`))}`, true);
+    if (typeof registre.scrollIntoView === 'function') defilerVers(registre, 'nearest');
   }
-  ajouter.onclick = verifier;
-  if (o.lireDabord) verifier();
+  if (formulaire) {
+    formulaire.onsubmit = (ev) => {
+      ev.preventDefault();
+      const siren = numeroEntreprise(formulaire.querySelector('[data-siren]').value);
+      if (!siren) { montrer(html`<span class="cno">${E.sirenIncomplet}</span>`); return; }
+      e.siren = siren;
+      boutonAjout(() => verifier(true));
+      verifier(false);
+    };
+    montrerSaisie(!e.siren);
+  }
+  ajouter.onclick = () => verifier(true);
+  if (o.lireDabord) verifier(Boolean(o.clicFait));
   return carte;
 }
 return { choixNecessaire, carteTrouvee };
@@ -15133,8 +15233,9 @@ function creerChat(o) {
   const E = tx.enLigne;
   /** @param {HTMLElement} zone @param {{role: string, libelleRole: object, entreprises: object[], ecartees: number, enLigne: object|null, suivi: object, etat: object}} x */
   function cartesDeRecherche(zone, x) {
-    // Carte commune (`entreprises/ui/carte-trouvee.js`) : liens en nouvel onglet, choix de l'établissement mis en avant.
-    for (const e of x.entreprises) zone.appendChild(carteTrouvee({ e, role: x.role, libelleRole: x.libelleRole, etat: x.etat, suivi: x.suivi, E, lireDabord: Boolean(x.lireDabord) }));
+    // Carte commune (`entreprises/ui/carte-trouvee.js`) : liens en nouvel onglet, choix de l'établissement mis en avant ;
+    // champ « SIREN » quand l'entreprise n'en a pas (4 décembre 2026).
+    for (const e of x.entreprises) zone.appendChild(carteTrouvee({ e, role: x.role, libelleRole: x.libelleRole, etat: x.etat, suivi: x.suivi, E, lireDabord: Boolean(x.lireDabord), saisieSiren: true }));
     if (x.lireDabord) return; // ajout proposé par l'IA : ni limites ni sources de recherche en ligne
     const pied = [x.ecartees ? E.ecartees(x.ecartees) : '', texteLimites(x.enLigne, E), x.entreprises.length ? E.sources : ''].filter(Boolean).join(' ');
     if (pied) zone.appendChild(creer(html`<div class="cenl-p">${pied}</div>`));
@@ -18565,7 +18666,7 @@ function creerProspection(o) {
   deleguer(el, 'click', '[data-ajouter-net]', (b) => {
     const l = affichees.find((x) => x.internet && x.internet.cle === b.dataset.ajouterNet);
     if (!l) return;
-    cartes.set(l.internet.cle, carteTrouvee({ e: l.internet.e, role: ROLE, libelleRole: tx.roles[ROLE], etat, suivi: o.suivi, E, lireDabord: true }));
+    cartes.set(l.internet.cle, carteTrouvee({ e: l.internet.e, role: ROLE, libelleRole: tx.roles[ROLE], etat, suivi: o.suivi, E, lireDabord: true, clicFait: true }));
     dessiner();
   });
   deleguer(el, 'click', '[data-ecarter]', (b) => etat.ecarterProspect(b.dataset.ecarter));
@@ -19526,7 +19627,7 @@ const SELON_CONSIGNE = SELON;
  * entreprises (cohérent avec `HORS_ROLE`, décision 112) ; Marchés suivis, le dossier de consultation se joint par le bouton
  * « Joindre le dossier de consultation (PDF) ». Socle : l'index INSEE n'est plus annoncé (`lire_indice` retiré).
  */
-const VERSION_CONSIGNES = '1.13.0';
+const VERSION_CONSIGNES = '1.14.0';
 
 /**
  * Une action conseillée par l'IA dit qui agit (relevé du fondateur du 27 novembre) : jamais « Action : » seul.
@@ -19700,6 +19801,14 @@ const ROLES_DES_PAGES = {
  * des coûts (un test le vérifie).
  */
 const ACTIVITE_PAR_LE_SITE = 'Description de l’activité d’après le site : quand le patron demande de décrire l’activité de son entreprise ou d’une entreprise suivie, ou quand la description de son activité manque (descriptionActivite vide) et que son site est connu (site dans lire_entreprises, ou adresse qu’il donne), lisez le site avec lire_site. Rédigez une description courte et factuelle, en 2 à 4 phrases (ce qu’elle fait, pour qui, où), seulement avec ce qui est écrit sur le site, sans rien ajouter, et dites « d’après son site, lu le … ». Pour son entreprise, proposez-la avec proposer_activite : il l’enregistre d’un clic. Pour une entreprise suivie, donnez-la dans votre réponse, et s’il veut la garder, proposez-la en note avec proposer_note. Si la page est vide ou illisible, dites-le simplement, puis proposez une autre page du site, une recherche en ligne quand cette page le permet, ou demandez-lui de la décrire.';
+/**
+ * Ajout d'entreprises par cartes (décision du fondateur du 4 décembre 2026, vu sur le site : le SIREN donné était perdu,
+ * et une liste de concurrents sans SIREN finissait par « dites-moi si vous voulez que je les propose »). Vue d'ensemble,
+ * fiche et pages de rôle. Le SIREN du patron est passé à proposer_ajout ; une liste demandée devient des cartes.
+ */
+const AJOUT_PAR_CARTES = 'Ajout d’entreprises : quand le patron demande d’ajouter une entreprise, appelez proposer_ajout avec son nom et, s’il l’a donné, son SIREN tel qu’il l’a écrit, espaces compris ; la carte le vérifie au registre et prend le nom du registre. Quand il vous demande de trouver ou de lister des entreprises à suivre et que vous en retenez qu’il ne suit pas encore, proposez chacune avec proposer_ajout, une carte par entreprise (10 au plus), même sans SIREN : il peut le saisir sur la carte. Ne lui demandez pas s’il veut que vous les proposiez, et n’écrivez jamais qu’elles sont ajoutées.';
+/** Pages qui reçoivent AJOUT_PAR_CARTES (un test le vérifie). */
+const AVEC_AJOUT_PAR_CARTES = new Set(['entreprises', 'fiche', 'role']);
 /** Pages sans `proposer_activite` (la règle ACTIVITE_PAR_LE_SITE n'y est pas). */
 const SANS_ACTIVITE = new Set(['couts']);
 
@@ -19708,7 +19817,7 @@ const CONTEXTES = Object.fromEntries(Object.entries(ROLES_DES_PAGES).map(([page,
   const ajout = page === 'entreprises' ? RECHERCHE.entreprises : page === 'fiche' ? RECHERCHE.fiche(a[0]) : '';
   const agent = agentDeLaPage(page);
   // L'Agent central ne passe pas de relais : il confie (étape 3). Les agents spécialisés passent le relais (`HORS_ROLE`).
-  return [identiteAgent(agent), f(...a), ajout, SANS_ACTIVITE.has(page) ? '' : ACTIVITE_PAR_LE_SITE, agent === 'central' ? ORCHESTRATION : HORS_ROLE].filter(Boolean).join(' ');
+  return [identiteAgent(agent), f(...a), ajout, AVEC_AJOUT_PAR_CARTES.has(page) ? AJOUT_PAR_CARTES : '', SANS_ACTIVITE.has(page) ? '' : ACTIVITE_PAR_LE_SITE, agent === 'central' ? ORCHESTRATION : HORS_ROLE].filter(Boolean).join(' ');
 }]));
 
 /**
@@ -19821,7 +19930,7 @@ function texteEndroit(c) {
   if (!estEndroit(c.endroit)) throw new Error(`Endroit inconnu : ${c.endroit}`);
   return ENDROITS[c.endroit](c.valeurs || {});
 }
-return { NOMS_DES_AGENTS, SELON_CONSIGNE, VERSION_CONSIGNES, ACTION_RECOMMANDEE, QUESTION_D_ACTUALITE, instructions, consigneAnalyseMarche, CONSIGNE_RESUME, CONSIGNE_RESUME_CONVERSATION, consigneAnalyse, COUTS_VENDEUR, COUTS_OFFRES, COUTS_INVITATION, COUTS_SANS_RETOUR, HORS_ROLE, identiteAgent, ORCHESTRATION, CONSIGNE_CARNET, ACTIVITE_PAR_LE_SITE, CONTEXTES, consigneRechercheEnLigne, consigneVeille, consigneRechercheSites, VALEURS_PERMISES, DATES_PERMISES, estEndroit, texteEndroit };
+return { NOMS_DES_AGENTS, SELON_CONSIGNE, VERSION_CONSIGNES, ACTION_RECOMMANDEE, QUESTION_D_ACTUALITE, instructions, consigneAnalyseMarche, CONSIGNE_RESUME, CONSIGNE_RESUME_CONVERSATION, consigneAnalyse, COUTS_VENDEUR, COUTS_OFFRES, COUTS_INVITATION, COUTS_SANS_RETOUR, HORS_ROLE, identiteAgent, ORCHESTRATION, CONSIGNE_CARNET, ACTIVITE_PAR_LE_SITE, AJOUT_PAR_CARTES, CONTEXTES, consigneRechercheEnLigne, consigneVeille, consigneRechercheSites, VALEURS_PERMISES, DATES_PERMISES, estEndroit, texteEndroit };
 })();
 
 /* fonctions/assistant/consignes/radar-entreprises.js */
@@ -19844,7 +19953,7 @@ const { SELON_CONSIGNE } = m_coeur_src_phrases_ia;
 const { OUTIL_RECHERCHE_SOURCE, ERREURS_SOCLE } = m_fonctions_assistant_consignes_socle;
 const SOCLE = definitionsDuSocle();
 
-const COMPETENCE = { nom: 'radar-entreprises', version: '0.22.0' };
+const COMPETENCE = { nom: 'radar-entreprises', version: '0.23.0' };
 
 /**
  * Consignes (décision 093, étape 1) : leurs textes sont dans `coeur/src/consignes-ia.js`. La page ne manipule que des
@@ -20038,7 +20147,7 @@ const PHRASES = {
   porteeRecherche: '(Le patron veut une analyse sur sa recherche en cours : ses mots-clés et sa zone.)',
   porteeGenerale: '(Le patron veut une analyse générale : ne vous limitez pas aux mots-clés ni à la zone de sa recherche en cours.)',
   /** `proposer_ajout` : la carte lit le registre des entreprises (règle D6). */
-  ajoutAuRegistre: 'La carte de l’entreprise est affichée au patron sous votre réponse : elle lit le registre des entreprises, il choisit l’établissement et l’ajoute lui-même par son SIREN. Introuvable au registre, elle ne peut pas être ajoutée : ne dites jamais qu’elle est ajoutée.',
+  ajoutAuRegistre: 'La carte de l’entreprise est affichée au patron sous votre réponse : elle lit le registre des entreprises (par le SIREN donné, sinon par le nom), il l’ajoute lui-même d’un clic, avec le nom du registre ; sans SIREN, il peut le saisir sur la carte. Introuvable au registre, elle ne peut pas être ajoutée : ne dites jamais qu’elle est ajoutée.',
   /** Compétences de la conversation (décision 105). */
   cartesAffichees: 'Ces entreprises sont affichées au patron sous votre réponse : il vérifie chacune au registre et l’ajoute lui-même, ou l’écarte. Ne les recopiez pas une par une : dites en une ou deux phrases ce que vous avez trouvé et pourquoi.',
   aucuneTrouvee: 'Aucune entreprise trouvée sur une page fiable. Dites-le au patron et proposez-lui de préciser sa demande (métier, zone, taille).',
@@ -20066,6 +20175,7 @@ const ERREURS = {
   inconnue: (nom) => `Entreprise inconnue : ${nom}`,
   dejaSuivie: (nom) => `Déjà suivie : ${nom}`,
   nomManquant: 'Nom manquant',
+  sirenIllisible: (siren) => `SIREN illisible : ${siren}. Un SIREN a 9 chiffres ; redonnez-le tel que le patron l’a écrit, ou proposez l’entreprise sans SIREN`,
   texteManquant: 'Texte manquant',
   tropLong: (max) => `Texte trop long : ${max} caractères au plus`,
   montantIllisible: (montant) => `Montant illisible : ${montant}`,
@@ -20084,7 +20194,7 @@ const ERREURS = {
   motsAbsents: (mots) => `Ces mots ne sont pas dans la recherche en cours : ${mots.join(', ')}`,
   sujet: 'Sujet hors frais généraux',
   valeursAbsentes: (champs) => `Ces valeurs ne se lisent pas dans le message du patron : ${champs.join(', ')}. Reprenez-les telles qu’elles sont écrites, ou retirez-les`,
-  dejaSuivie: 'Cette dépense est déjà dans ses frais généraux',
+  depenseDejaSuivie: 'Cette dépense est déjà dans ses frais généraux',
   sansPiece: 'Aucune dépense avec sa facture ou son contrat pour ce sujet : demandez-la d’abord',
   dejaRappel: 'Le rappel est déjà demandé pour ce sujet',
   demandeInconnue: 'demande vaut « rappel » ou « groupe »',
@@ -20188,8 +20298,8 @@ const PROPOSITIONS = [
     description: `Propose de changer les rôles d’une entreprise suivie (${NOMS_DES_ROLES.join(', ')}). Ne modifie rien avant validation.`,
     inputSchema: { type: 'object', properties: { nom: NOM, roles: ROLES }, required: ['nom', 'roles'] } },
   { name: 'proposer_ajout',
-    description: 'Propose d’ajouter une entreprise au suivi, avec ses rôles. Sa carte lit le registre des entreprises : le patron choisit l’établissement et l’ajoute lui-même par son SIREN ; introuvable au registre, elle ne peut pas être ajoutée. Ne modifie rien.',
-    inputSchema: { type: 'object', properties: { nom: NOM, ville: { type: 'string' }, roles: ROLES }, required: ['nom', 'roles'] } },
+    description: 'Propose d’ajouter une entreprise au suivi, avec ses rôles : une carte par entreprise. Sa carte lit le registre des entreprises, par le SIREN s’il est donné, sinon par le nom ; le patron l’ajoute lui-même d’un clic, avec le nom du registre. Sans SIREN, proposez-la quand même : le patron peut saisir son SIREN sur la carte. Introuvable au registre, elle ne peut pas être ajoutée. Ne modifie rien.',
+    inputSchema: { type: 'object', properties: { nom: NOM, siren: { type: 'string', description: 'SIREN (9 chiffres), tel que le patron l’a écrit ou tel qu’il est dans les données. Jamais deviné.' }, ville: { type: 'string' }, roles: ROLES }, required: ['nom', 'roles'] } },
   { name: 'proposer_retrait',
     description: 'Propose de ne plus suivre une entreprise. Ne modifie rien avant validation.',
     inputSchema: { type: 'object', properties: { nom: NOM }, required: ['nom'] } },

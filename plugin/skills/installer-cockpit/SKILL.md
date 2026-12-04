@@ -30,8 +30,8 @@ Le cockpit est une page HTML complète, déjà prête, rangée dans `assets/`. V
 
 | Fichier | Rôle |
 |---|---|
-| `assets/ai-cockpit-1.36.0.html` | Le cockpit. Aucune donnée de client. |
-| `assets/ai-cockpit-1.36.0.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
+| `assets/ai-cockpit-1.37.0.html` | Le cockpit. Aucune donnée de client. |
+| `assets/ai-cockpit-1.37.0.html.sha256` | Empreinte SHA-256 du fichier, pour vérifier qu'il est intact. |
 | `assets/capacites.json` | Les capacités à déclarer, avec le nom du connecteur (« ai-cockpit ») et la liste exacte de ses outils utilisés par le cockpit. |
 
 ## Étapes

@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.37.0 · 4 décembre 2026
+
+- Cockpit embarqué réassemblé (fichier 1.36.0 réécrit sur place) : SIREN donné à l’agent utilisé par la carte d’ajout, nom du registre, « Réessayer » sur erreur du registre, champ « SIREN » sur les cartes sans SIREN, saisies de SIREN normalisées (voir `coquilles/claude/CHANGEMENTS.md`). Aucune capacité nouvelle.
+
 ## 1.36.0 · 4 décembre 2026
 
 - Cockpit embarqué réassemblé (fichier 1.35.0 réécrit sur place) : tous les agents savent lire un site (`lire_site`, voir `coquilles/claude/CHANGEMENTS.md`). `aicockpit_lire_site_v1` ajouté aux capacités (`capacites.json`) : à reprendre à la réinstallation, sinon l’outil est refusé (`not_in_manifest`) et l’agent le dit simplement.
