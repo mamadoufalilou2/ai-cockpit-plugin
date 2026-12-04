@@ -1,6 +1,6 @@
 {
   "name": "ai-business-cockpit",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "description": "AI Business Cockpit : un cockpit pour votre entreprise. Entreprises suivies (concurrents, clients, prospects, fournisseurs, partenaires), marchés publics (derniers avis, marchés suivis, qui gagne quoi), actualités de la semaine et optimisation des frais généraux. Données réelles uniquement ; vos données sont dans votre compte Claude, avec une copie sur les serveurs européens d'AI Cockpit dès que la clé du plugin est activée.",
   "author": {
     "name": "AI Business Cockpit"

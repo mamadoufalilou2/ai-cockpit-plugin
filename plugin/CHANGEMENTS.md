@@ -2,6 +2,10 @@
 
 Le numéro du plugin est celui du cockpit embarqué (`.claude-plugin/plugin.json`), fixé par la conversation principale.
 
+## 1.36.0 · 4 décembre 2026
+
+- Cockpit embarqué réassemblé (fichier 1.35.0 réécrit sur place) : tous les agents savent lire un site (`lire_site`, voir `coquilles/claude/CHANGEMENTS.md`). `aicockpit_lire_site_v1` ajouté aux capacités (`capacites.json`) : à reprendre à la réinstallation, sinon l’outil est refusé (`not_in_manifest`) et l’agent le dit simplement.
+
 ## 1.35.0 · 3 décembre 2026
 
 - Cockpit embarqué réassemblé (fichier 1.34.0 réécrit sur place, numéro à fixer) : page Prospects avec un seul Agent commercial, filtres toujours visibles, une seule liste avec « Trouvée par » (voir `coquilles/claude/CHANGEMENTS.md`). Dans Claude, le groupe « Internet » est masqué (pas de recherche web pour la page, décision 130) : l’agent ne remplit que le registre et le dit.
